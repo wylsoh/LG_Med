@@ -105,20 +105,36 @@ python eval_agent_langguide.py --out agent_prompt/runs/eval_langguide_test.json
 
 ---
 
-## 5. 真实 LanGuide 结果（待填）
+## 5. 真实 LanGuide 结果（已跑，AutoDL）
 
-| condition | Dice | IoU | n | 备注 |
-|-----------|-----:|----:|--:|------|
-| empty_generic | | | | |
-| bad_init | | | | |
-| agent_draft | | | | |
-| agent_refined | | | | |
-| gt_text | | | | |
+产物：`runs/eval_langguide_smoke.json`（n=64）、`runs/eval_langguide_test.json`（n=2113）。
 
-记录：日期 / 机器 / ckpt 路径 / commit：
+**全量 test（n=2113，主表）**
+
+| condition | Dice | IoU | n |
+|-----------|-----:|----:|--:|
+| empty_generic | 0.497 | 0.361 | 2113 |
+| bad_init | 0.437 | 0.303 | 2113 |
+| agent_draft | 0.667 | 0.537 | 2113 |
+| **agent_refined** | **0.719** | **0.607** | 2113 |
+| gt_text | 0.839 | 0.753 | 2113 |
+
+**smoke n=64**：empty 0.534 / bad 0.376 / draft 0.665 / refined 0.725 / gt 0.829（与全量趋势一致）。
+
+解读：
+- draft 相对 empty **+0.17 Dice**；refine 再 **+0.05** → agent 提示对真实分割有帮助。
+- refined 仍低于 gt_text **约 0.12** → 提示质量/特征仍是瓶颈。
+- bad &lt; empty → 错误方位提示有害（与「方位主导」一致）。
+- 代理 painter 上 refined≈1.0 不能外推；以本表为准。
+
+记录：
 
 ```text
-（跑完后填写）
+日期：2026-11-29（Asia/Shanghai）
+机器：AutoDL /root/LG_Med
+ckpt：./save_model/medseg.ckpt
+数据：../autodl-tmp/data/QaTa-COV19-v2/
+device：cuda
 ```
 
 ---
