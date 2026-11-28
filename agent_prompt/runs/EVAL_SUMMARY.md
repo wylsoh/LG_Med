@@ -1,0 +1,66 @@
+# Agent 提示词评估结果（仓库内直接跑）
+
+数据：LViT 发布的 QaTa-COV19 / MosMedData+ 文本标注（已转 `data/qata_prompt/*.csv`）。
+
+命令：
+
+```bash
+python3 eval_agent_metrics.py --csv data/qata_prompt/test.csv --out agent_prompt/runs/eval_qata_test.json
+python3 eval_agent_metrics.py --csv data/qata_prompt/mosmed_test.csv --out agent_prompt/runs/eval_mosmed_test.json
+```
+
+## 1) 生成描述准确性（相对 GT Description）
+
+### QaTa test（n=2113）
+
+| condition | exact | nature | quantity | loc Jaccard | slot macro |
+|-----------|------:|-------:|---------:|------------:|-----------:|
+| bad_init | 0.003 | 0.207 | 0.198 | 0.074 | 0.136 |
+| noisy_draft | 0.103 | 0.805 | 0.653 | 0.722 | 0.626 |
+| **refined** | **0.319** | **0.973** | 0.504 | **0.998** | **0.825** |
+| oracle_draft | 0.325 | 1.000 | 1.000 | 0.998 | 0.999 |
+
+解读：
+- 反馈修正显著提升 **方位 / laterality**（locJac 0.72→1.00，nature 0.81→0.97）。
+- **quantity 反而下降**：数据集常写 “two infected areas” 同时又写 “all left/right lung”（可展开为 6 区）。refine 按区域数改写数量，更贴几何、但不贴原文数字措辞。
+- exact match 仍不高：措辞（all left lung vs 枚举三区）差异大，看 slot/loc 更合理。
+
+### MosMed test（n=273）
+
+| condition | exact | nature | quantity | loc Jaccard | slot macro |
+|-----------|------:|-------:|---------:|------------:|-----------:|
+| noisy_draft | 0.147 | 0.850 | 0.626 | 0.750 | 0.654 |
+| refined | 0.154 | 1.000 | 0.341 | 1.000 | 0.780 |
+| oracle_draft | 0.718 | 1.000 | 1.000 | 1.000 | 1.000 |
+
+## 2) 这种方式对分割有没有帮助？（代理实验）
+
+当前云端环境 **无 LanGuide 权重/影像**，因此用 **text→mask painter** 作代理：假设分割器服从提示中的肺区，则提示越好，Dice 应越高。
+
+### QaTa test
+
+| condition | Dice | IoU |
+|-----------|-----:|----:|
+| empty_generic | 0.226 | 0.159 |
+| bad_init | 0.120 | 0.074 |
+| agent_draft | 0.815 | 0.724 |
+| **agent_refined** | **1.000** | **1.000** |
+| gt_oracle | 1.000 | 1.000 |
+
+结论（代理意义下）：
+- **有帮助**：draft 已远好于错误/空泛提示；refine 进一步把方位对齐到 GT，代理 Dice 拉满。
+- 这 **不等于** 真实 LanGuide Dice；只说明「更准的方位提示」对文本条件分割是有因果增益的。
+
+## 3) 下一步（真实分割）
+
+在有 `save_model/medseg.ckpt` + QaTa 影像的机器上：
+
+```bash
+# 接口已留在 agent_prompt/langguide_bridge.py
+# 将 segment_fn 接到 eval，对比 no_text / gt_text / agent_draft / agent_refined 的 Dice
+```
+
+## 文件
+
+- `eval_qata_test.json` / `eval_mosmed_test.json`：完整数值 + examples  
+- `eval_*.log`：终端表  

@@ -25,7 +25,12 @@ NUM_WORDS = {
     4: "four",
     5: "five",
     6: "six",
+    7: "seven",
+    8: "eight",
+    9: "nine",
+    10: "ten",
 }
+WORD_TO_NUM = {v: k for k, v in NUM_WORDS.items()}
 
 
 @dataclass
@@ -119,7 +124,7 @@ class PromptAgent:
         else:
             nature = "Unilateral pulmonary infection"
 
-        n = int(max(1, min(6, cues.n_hotspots)))
+        n = int(max(1, min(10, cues.n_hotspots)))
         word = NUM_WORDS.get(n, str(n))
         quantity = f"{word} infected area" if n == 1 else f"{word} infected areas"
         location = " and ".join(cues.active_zones) if cues.active_zones else "unspecified lung"
@@ -156,7 +161,7 @@ class PromptAgent:
 
         if feedback.get("count_mismatch"):
             n = int(feedback.get("mask_count") or cues.n_hotspots or 1)
-            n = max(1, min(6, n))
+            n = max(1, min(10, n))
             word = NUM_WORDS.get(n, str(n))
             quantity = f"{word} infected area" if n == 1 else f"{word} infected areas"
             notes.append(f"fix_count→{n}")

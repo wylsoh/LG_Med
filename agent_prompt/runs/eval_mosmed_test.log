@@ -1,0 +1,17 @@
+processed 200/273
+=== Prompt accuracy (vs GT Description) ===
+condition          exact  nature     qty  locJac    slot      n
+noisy_draft        0.147   0.850   0.626   0.750   0.654    273
+refined            0.154   1.000   0.341   1.000   0.780    273
+oracle_draft       0.718   1.000   1.000   1.000   1.000    273
+bad_init           0.000   0.388   0.172   0.071   0.187    273
+
+=== Proxy segmentation (painter Dice / IoU) ===
+condition           Dice     IoU      n
+empty_generic      0.382   0.322    273
+bad_init           0.098   0.071    273
+agent_draft        0.831   0.750    273
+agent_refined      1.000   1.000    273
+gt_oracle          1.000   1.000    273
+
+Wrote agent_prompt/runs/eval_mosmed_test.json

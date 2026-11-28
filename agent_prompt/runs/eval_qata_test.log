@@ -1,0 +1,26 @@
+processed 200/2113
+processed 400/2113
+processed 600/2113
+processed 800/2113
+processed 1000/2113
+processed 1200/2113
+processed 1400/2113
+processed 1600/2113
+processed 1800/2113
+processed 2000/2113
+=== Prompt accuracy (vs GT Description) ===
+condition          exact  nature     qty  locJac    slot      n
+noisy_draft        0.103   0.805   0.653   0.722   0.626   2113
+refined            0.319   0.973   0.504   0.998   0.825   2113
+oracle_draft       0.325   1.000   1.000   0.998   0.999   2113
+bad_init           0.003   0.207   0.198   0.074   0.136   2113
+
+=== Proxy segmentation (painter Dice / IoU) ===
+condition           Dice     IoU      n
+empty_generic      0.226   0.159   2113
+bad_init           0.120   0.074   2113
+agent_draft        0.815   0.724   2113
+agent_refined      1.000   1.000   2113
+gt_oracle          1.000   1.000   2113
+
+Wrote agent_prompt/runs/eval_qata_test.json
