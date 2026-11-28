@@ -12,6 +12,8 @@
 
 **后续研究主线**（见 `experiments/docs/`）：论文消融曾报告「单独方位句优于完整三句」——我们在同一数据上系统复现、解释，并尝试辅助监督 / 结构改动以提升分割与区域计数。
 
+**Agent 提示词闭环（最小原型）**：`agent_prompt/` + `python3 demo_agent_loop.py`（详见 `agent_prompt/README.md`）。流程为粗特征 → 智能体生成三句提示 → 一致性反馈修正；可选接入真实 LanGuide 分割。
+
 ---
 
 ## 2. 目录架构
