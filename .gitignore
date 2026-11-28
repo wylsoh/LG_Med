@@ -11,6 +11,9 @@ save_model/
 *.pth
 *.ckpt
 
+# 评估可视化输出
+eval_vis/
+
 # 本机运行日志（归档副本在 experiments/local_autodl/）
 lightning_logs/
 log_file/
