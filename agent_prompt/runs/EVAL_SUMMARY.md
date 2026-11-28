@@ -53,14 +53,16 @@ python3 eval_agent_metrics.py --csv data/qata_prompt/mosmed_test.csv --out agent
 
 ## 3) 下一步（真实分割）
 
-在有 `save_model/medseg.ckpt` + QaTa 影像的机器上：
+会话交接与完整命令见 **`../CONTINUE.md`**。在 AutoDL 上：
 
 ```bash
-# 接口已留在 agent_prompt/langguide_bridge.py
-# 将 segment_fn 接到 eval，对比 no_text / gt_text / agent_draft / agent_refined 的 Dice
+bash scripts/run_agent_eval_on_autodl.sh 64
+python eval_agent_langguide.py --out agent_prompt/runs/eval_langguide_test.json
 ```
 
 ## 文件
 
+- `EVAL_SUMMARY.md`：本摘要  
+- `../CONTINUE.md`：实验记忆 / 接着跑  
 - `eval_qata_test.json` / `eval_mosmed_test.json`：完整数值 + examples  
 - `eval_*.log`：终端表  

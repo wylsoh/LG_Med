@@ -1,5 +1,8 @@
 # Agent Prompt Loop（简单接入）
 
+> **新会话接着做实验**：先读 [`CONTINUE.md`](./CONTINUE.md)（实验记忆 / 命令 / 待填真实 Dice）。  
+> 已有代理结果：[`runs/EVAL_SUMMARY.md`](./runs/EVAL_SUMMARY.md)。
+
 最小原型：从影像粗特征生成 QaTa 风格三句提示（性质 / 数量 / 方位），再用 mask 一致性反馈做 1–2 轮修正。
 
 ```
