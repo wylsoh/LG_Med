@@ -1,0 +1,159 @@
+# Agent Prompt Loop Test Results
+Time (UTC): 2026-11-28 19:46:20
+Branch: cursor/agent-prompt-loop-6758
+
+## bilateral --bad-init
+=== Agent Prompt Loop Demo ===
+backend=rule  profile=bilateral
+cues: laterality_hint=bilateral; hotspots≈4; active_zones=[upper left lung, lower left lung, middle right lung, lower right lung]; top_scores=[upper left lung=0.800; lower left lung=0.750; middle right lung=0.700]; mean_intensity=0.420; notes=['mock_features', 'profile=bilateral']
+
+[round 0] prompt: Unilateral pulmonary infection, one infected area, upper right lung.
+  rationale: user_or_demo_initial_prompt
+  feedback: ok=False loc_mis=True count_mis=True lat_mis=True
+  mask_zones=['upper left lung', 'lower left lung', 'middle right lung', 'lower right lung']  mask_count=4  mask_lat=bilateral
+
+[round 1] prompt: Bilateral pulmonary infection, four infected areas, upper left lung and lower left lung and middle right lung and lower right lung.
+  rationale: rule_refine: fix_nature→bilateral, fix_location←mask_zones, fix_count→4
+  feedback: ok=True loc_mis=False count_mis=False lat_mis=False
+  mask_zones=['upper left lung', 'lower left lung', 'middle right lung', 'lower right lung']  mask_count=4  mask_lat=bilateral
+
+FINAL PROMPT: Bilateral pulmonary infection, four infected areas, upper left lung and lower left lung and middle right lung and lower right lung.
+
+## left --bad-init
+=== Agent Prompt Loop Demo ===
+backend=rule  profile=left
+cues: laterality_hint=unilateral; hotspots≈2; active_zones=[upper left lung, middle left lung]; top_scores=[upper left lung=0.900; middle left lung=0.700; lower left lung=0.100]; mean_intensity=0.420; notes=['mock_features', 'profile=left']
+
+[round 0] prompt: Unilateral pulmonary infection, one infected area, upper right lung.
+  rationale: user_or_demo_initial_prompt
+  feedback: ok=False loc_mis=True count_mis=True lat_mis=False
+  mask_zones=['upper left lung', 'middle left lung']  mask_count=2  mask_lat=unilateral
+
+[round 1] prompt: Unilateral pulmonary infection, two infected areas, upper left lung and middle left lung.
+  rationale: rule_refine: fix_location←mask_zones, fix_count→2
+  feedback: ok=True loc_mis=False count_mis=False lat_mis=False
+  mask_zones=['upper left lung', 'middle left lung']  mask_count=2  mask_lat=unilateral
+
+FINAL PROMPT: Unilateral pulmonary infection, two infected areas, upper left lung and middle left lung.
+
+## right
+=== Agent Prompt Loop Demo ===
+backend=rule  profile=right
+cues: laterality_hint=unilateral; hotspots≈1; active_zones=[lower right lung]; top_scores=[lower right lung=0.850; upper left lung=0.100; middle left lung=0.100]; mean_intensity=0.420; notes=['mock_features', 'profile=right']
+
+[round 0] prompt: Unilateral pulmonary infection, one infected area, lower right lung.
+  rationale: rule: fill nature/quantity/location from visual cues
+  feedback: ok=True loc_mis=False count_mis=False lat_mis=False
+  mask_zones=['lower right lung']  mask_count=1  mask_lat=unilateral
+
+FINAL PROMPT: Unilateral pulmonary infection, one infected area, lower right lung.
+
+## sparse --bad-init (json)
+{
+  "final_prompt": "Unilateral pulmonary infection, one infected area, middle left lung.",
+  "cues": {
+    "active_zones": [
+      "middle left lung"
+    ],
+    "zone_scores": {
+      "upper left lung": 0.1,
+      "middle left lung": 0.6,
+      "lower left lung": 0.1,
+      "upper right lung": 0.1,
+      "middle right lung": 0.1,
+      "lower right lung": 0.1
+    },
+    "n_hotspots": 1,
+    "laterality": "unilateral",
+    "intensity_mean": 0.42,
+    "notes": [
+      "mock_features",
+      "profile=sparse"
+    ]
+  },
+  "history": [
+    {
+      "round": 0,
+      "prompt": {
+        "nature": "Unilateral pulmonary infection",
+        "quantity": "one infected area",
+        "location": "upper right lung",
+        "raw": "Unilateral pulmonary infection, one infected area, upper right lung.",
+        "rationale": "user_or_demo_initial_prompt",
+        "meta": {
+          "seed": "initial_prompt"
+        }
+      },
+      "feedback": {
+        "ok": false,
+        "location_mismatch": true,
+        "count_mismatch": false,
+        "laterality_mismatch": false,
+        "prompt_zones": [
+          "upper right lung"
+        ],
+        "mask_zones": [
+          "middle left lung"
+        ],
+        "prompt_count": 1,
+        "mask_count": 1,
+        "prompt_laterality": "unilateral",
+        "mask_laterality": "unilateral",
+        "score": 0.0
+      },
+      "mask_summary": {
+        "source": "pseudo_from_cues"
+      }
+    },
+    {
+      "round": 1,
+      "prompt": {
+        "nature": "Unilateral pulmonary infection",
+        "quantity": "one infected area",
+        "location": "middle left lung",
+        "raw": "Unilateral pulmonary infection, one infected area, middle left lung.",
+        "rationale": "rule_refine: fix_location←mask_zones",
+        "meta": {
+          "backend": "rule",
+          "feedback": {
+            "ok": false,
+            "location_mismatch": true,
+            "count_mismatch": false,
+            "laterality_mismatch": false,
+            "prompt_zones": [
+              "upper right lung"
+            ],
+            "mask_zones": [
+              "middle left lung"
+            ],
+            "prompt_count": 1,
+            "mask_count": 1,
+            "prompt_laterality": "unilateral",
+            "mask_laterality": "unilateral",
+            "score": 0.0
+          }
+        }
+      },
+      "feedback": {
+        "ok": true,
+        "location_mismatch": false,
+        "count_mismatch": false,
+        "laterality_mismatch": false,
+        "prompt_zones": [
+          "middle left lung"
+        ],
+        "mask_zones": [
+          "middle left lung"
+        ],
+        "prompt_count": 1,
+        "mask_count": 1,
+        "prompt_laterality": "unilateral",
+        "mask_laterality": "unilateral",
+        "score": 1.0
+      },
+      "mask_summary": {
+        "source": "pseudo_from_cues"
+      }
+    }
+  ]
+}
