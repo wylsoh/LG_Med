@@ -1,0 +1,173 @@
+{
+  "config": {
+    "csv": "../autodl-tmp/data/QaTa-COV19-v2/prompt/test.csv",
+    "root": "../autodl-tmp/data/QaTa-COV19-v2/Test",
+    "ckpt": "./save_model/medseg.ckpt",
+    "n": 2113,
+    "device": "cuda",
+    "note": "Real LanGuideMedSeg Dice/IoU under different text prompts."
+  },
+  "prompt_accuracy": {
+    "agent_draft": {
+      "n": 2113.0,
+      "exact_match": 0.025082820634169428,
+      "nature_acc": 0.6374822527212494,
+      "quantity_acc": 0.2513014671083767,
+      "location_jaccard": 0.4431771572803281,
+      "location_f1": 0.5718835983388751,
+      "slot_macro_acc": 0.3251301467108377
+    },
+    "agent_refined": {
+      "n": 2113.0,
+      "exact_match": 0.0416469474680549,
+      "nature_acc": 0.7917652626597255,
+      "quantity_acc": 0.14955040227165167,
+      "location_jaccard": 0.5431850449597728,
+      "location_f1": 0.6321518887065504,
+      "slot_macro_acc": 0.4044802019245938
+    }
+  },
+  "langguide_segmentation": {
+    "empty_generic": {
+      "name": "empty_generic",
+      "dice_mean": 0.49740812319444305,
+      "iou_mean": 0.361255121705318,
+      "n": 2113,
+      "prompt_metrics": {}
+    },
+    "bad_init": {
+      "name": "bad_init",
+      "dice_mean": 0.43681742533555923,
+      "iou_mean": 0.3031204519999487,
+      "n": 2113,
+      "prompt_metrics": {}
+    },
+    "agent_draft": {
+      "name": "agent_draft",
+      "dice_mean": 0.6669569081295684,
+      "iou_mean": 0.5365980626682907,
+      "n": 2113,
+      "prompt_metrics": {}
+    },
+    "agent_refined": {
+      "name": "agent_refined",
+      "dice_mean": 0.718606138891166,
+      "iou_mean": 0.6069972569111273,
+      "n": 2113,
+      "prompt_metrics": {}
+    },
+    "gt_text": {
+      "name": "gt_text",
+      "dice_mean": 0.8385233894504137,
+      "iou_mean": 0.7528777407113046,
+      "n": 2113,
+      "prompt_metrics": {}
+    }
+  },
+  "examples": [
+    {
+      "image": "mask_sub-S08047_ses-E16280_run-1_bp-chest_vp-ap_dx.png",
+      "gt": "Bilateral pulmonary infection, two infected areas, all left lung and all right lung.",
+      "draft": "Unilateral pulmonary infection, three infected areas, upper left lung and middle left lung and lower left lung.",
+      "refined": "Bilateral pulmonary infection, six infected areas, upper left lung and middle left lung and lower left lung and upper right lung and middle right lung and lower right lung.",
+      "dice": {
+        "empty_generic": 0.3956077474915657,
+        "bad_init": 0.4719622778765352,
+        "agent_draft": 0.44359012276773696,
+        "agent_refined": 0.7254688445417139,
+        "gt_text": 0.9746799159194209
+      }
+    },
+    {
+      "image": "mask_sub-S08047_ses-E16628_run-1_bp-chest_vp-ap_dx.png",
+      "gt": "Bilateral pulmonary infection, two infected areas, all left lung and all right lung.",
+      "draft": "Bilateral pulmonary infection, two infected areas, lower left lung and lower right lung.",
+      "refined": "Bilateral pulmonary infection, six infected areas, upper left lung and middle left lung and lower left lung and upper right lung and middle right lung and lower right lung.",
+      "dice": {
+        "empty_generic": 0.4442257218303621,
+        "bad_init": 0.580168313239651,
+        "agent_draft": 0.753718369728046,
+        "agent_refined": 0.9324671070627031,
+        "gt_text": 0.9682963894582457
+      }
+    },
+    {
+      "image": "mask_sub-S08047_ses-E16837_run-1_bp-chest_cr.png",
+      "gt": "Bilateral pulmonary infection, two infected areas, all left lung and all right lung.",
+      "draft": "Unilateral pulmonary infection, two infected areas, upper left lung and lower left lung.",
+      "refined": "Bilateral pulmonary infection, six infected areas, upper left lung and middle left lung and lower left lung and upper right lung and middle right lung and lower right lung.",
+      "dice": {
+        "empty_generic": 0.6480637813462369,
+        "bad_init": 0.5913184704273351,
+        "agent_draft": 0.6809395136367394,
+        "agent_refined": 0.9589888249995123,
+        "gt_text": 0.9776103787414935
+      }
+    },
+    {
+      "image": "mask_sub-S08047_ses-E17130_run-1_bp-chest_cr.png",
+      "gt": "Bilateral pulmonary infection, two infected areas, all left lung and lower right lung.",
+      "draft": "Bilateral pulmonary infection, three infected areas, middle left lung and lower left lung and lower right lung.",
+      "refined": "Bilateral pulmonary infection, five infected areas, upper left lung and middle left lung and upper right lung and middle right lung and lower right lung.",
+      "dice": {
+        "empty_generic": 0.7711200857355048,
+        "bad_init": 0.27853933886896215,
+        "agent_draft": 0.884236815051841,
+        "agent_refined": 0.9365358878681034,
+        "gt_text": 0.9456379084101929
+      }
+    },
+    {
+      "image": "mask_sub-S08047_ses-E17511_run-1_bp-chest_vp-ap_dx.png",
+      "gt": "Bilateral pulmonary infection, two infected areas,lower left lung and all right lung.",
+      "draft": "Unilateral pulmonary infection, three infected areas, upper right lung and middle right lung and lower right lung.",
+      "refined": "Bilateral pulmonary infection, five infected areas, middle left lung and lower left lung and upper right lung and middle right lung and lower right lung.",
+      "dice": {
+        "empty_generic": 0.5147996357565119,
+        "bad_init": 0.6211153682821291,
+        "agent_draft": 0.6931216931506877,
+        "agent_refined": 0.6898647324358101,
+        "gt_text": 0.9537963961224553
+      }
+    },
+    {
+      "image": "mask_sub-S08047_ses-E17539_run-1_bp-chest_vp-ap_dx.png",
+      "gt": "Bilateral pulmonary infection, two infected areas, all left lung and lower right lung.",
+      "draft": "Unilateral pulmonary infection, three infected areas, upper right lung and middle right lung and lower right lung.",
+      "refined": "Bilateral pulmonary infection, five infected areas, upper left lung and middle left lung and upper right lung and middle right lung and lower right lung.",
+      "dice": {
+        "empty_generic": 0.48351898164542867,
+        "bad_init": 0.2726269316476129,
+        "agent_draft": 0.7931473157668436,
+        "agent_refined": 0.8711433756907486,
+        "gt_text": 0.9280469897262814
+      }
+    },
+    {
+      "image": "mask_sub-S08047_ses-E17682_run-1_bp-chest_vp-ap_dx.png",
+      "gt": "Bilateral pulmonary infection, two infected areas, all left lung and all right lung.",
+      "draft": "Unilateral pulmonary infection, three infected areas, upper left lung and middle left lung and lower left lung.",
+      "refined": "Bilateral pulmonary infection, six infected areas, upper left lung and middle left lung and lower left lung and upper right lung and middle right lung and lower right lung.",
+      "dice": {
+        "empty_generic": 0.6574439201204058,
+        "bad_init": 0.5445399287679354,
+        "agent_draft": 0.7057431169985211,
+        "agent_refined": 0.9210104871663476,
+        "gt_text": 0.9777927645851056
+      }
+    },
+    {
+      "image": "mask_sub-S08047_ses-E17934_run-1_bp-chest_vp-ap_dx.png",
+      "gt": "Bilateral pulmonary infection, two infected areas, all left lung and all right lung.",
+      "draft": "Bilateral pulmonary infection, three infected areas, lower left lung and middle right lung and lower right lung.",
+      "refined": "Bilateral pulmonary infection, six infected areas, upper left lung and middle left lung and lower left lung and upper right lung and middle right lung and lower right lung.",
+      "dice": {
+        "empty_generic": 0.2638136977516702,
+        "bad_init": 0.4125461835223217,
+        "agent_draft": 0.4302659121303771,
+        "agent_refined": 0.7439463554114029,
+        "gt_text": 0.9683490162548005
+      }
+    }
+  ]
+}
