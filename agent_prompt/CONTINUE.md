@@ -1,0 +1,173 @@
+# Agent 提示词实验 — 会话交接（接着跑）
+
+> 新开 Cursor 会话时：**先读本文**，再读 `runs/EVAL_SUMMARY.md`。  
+> 分支：`cursor/agent-prompt-loop-6758` · PR：https://github.com/wylsoh/LG_Med/pull/3
+
+---
+
+## 1. 在做什么
+
+在 LanGuideMedSeg（QaTa 三句提示：性质 / 数量 / 方位）上接一个**最小自修正智能体**：
+
+```
+影像粗特征 → PromptAgent.draft →（伪 mask 或真实分割）反馈 → refine → FINAL PROMPT
+```
+
+研究动机（与论文线衔接）：
+- 方位句对分割贡献最大；推理时可用图像估计方位先验，不必依赖报告。
+- 文本依赖 / extent leakage：更好提示是否真能提升分割，需 **real Dice** 验证。
+- 目标不是完整 Cap2Seg，而是先把「生成提示 → 回灌」接口与评估跑通。
+
+---
+
+## 2. 两套环境（别混）
+
+| 环境 | 有什么 | 能跑什么 |
+|------|--------|----------|
+| **本仓库 Cloud / 无 GPU** | 仅代码 +（可选）文本 CSV | `demo_agent_loop.py`、`eval_agent_metrics.py`（**代理** painter Dice） |
+| **AutoDL `/root/LG_Med`** | `../autodl-tmp/data/QaTa-COV19-v2/`、`save_model/medseg.ckpt`、GPU | 上列全部 + **`eval_agent_langguide.py`（真实 LanGuide Dice）** |
+
+Cloud Agent **无法** SSH 到 AutoDL；真实分割必须在服务器终端跑，或在 AutoDL 上 `agent worker start` 后再让 Cloud Agent 代跑。
+
+服务器数据路径（见 `config/training.yaml`）：
+
+```text
+../autodl-tmp/data/QaTa-COV19-v2/prompt/{train,test}.csv
+../autodl-tmp/data/QaTa-COV19-v2/{Train,Test}/Images|GTs
+./save_model/medseg.ckpt
+./lib/BiomedVLP-CXR-BERT-specialized   # 需 pytorch_model.bin
+./lib/convnext-tiny-224                # 需 pytorch_model.bin
+```
+
+---
+
+## 3. 一键命令
+
+### A. 无 GPU：提示准确性 + 代理 Dice
+
+```bash
+cd /root/LG_Med   # 或仓库根目录
+# 若还没有文本 CSV（data/ 被 gitignore）：
+pip install pandas openpyxl gdown
+python3 scripts/prepare_qata_prompt_csv.py
+
+python3 demo_agent_loop.py --profile bilateral --bad-init --rounds 2
+python3 eval_agent_metrics.py --csv data/qata_prompt/test.csv \
+  --out agent_prompt/runs/eval_qata_test.json
+python3 eval_agent_metrics.py --csv data/qata_prompt/mosmed_test.csv \
+  --out agent_prompt/runs/eval_mosmed_test.json
+```
+
+### B. AutoDL：真实 LanGuide Dice（优先下一步）
+
+```bash
+cd /root/LG_Med
+git fetch origin && git checkout cursor/agent-prompt-loop-6758 && git pull
+
+bash scripts/run_agent_eval_on_autodl.sh 64
+# 全量 test ≈2113：
+python eval_agent_langguide.py --out agent_prompt/runs/eval_langguide_test.json
+```
+
+对比条件：`empty_generic` / `bad_init` / `agent_draft` / `agent_refined` / `gt_text`。
+
+跑完后把 `eval_langguide_*.json` 与终端表贴进 `runs/`，并更新本文 §5「待填」。
+
+---
+
+## 4. 已有结果（代理，已入库）
+
+详见 `runs/EVAL_SUMMARY.md`。摘要：
+
+**QaTa test n=2113 — prompt vs GT**
+
+| condition | nature | qty | locJac | slot |
+|-----------|-------:|----:|-------:|-----:|
+| noisy_draft | 0.805 | 0.653 | 0.722 | 0.626 |
+| refined | **0.973** | 0.504 | **0.998** | **0.825** |
+
+**Proxy Dice（painter，非 LanGuide）**
+
+| condition | Dice |
+|-----------|-----:|
+| empty_generic | 0.226 |
+| agent_draft | 0.815 |
+| agent_refined | **1.000** |
+
+要点：
+- refine **强修方位 / laterality**；quantity 常下降（GT 写 “two areas” 却列 “all left/right lung”）。
+- 代理 Dice 说明「方位对齐的提示」对**服从文本的分割器**有增益；**不等于**真实模型 Dice。
+
+产物文件：
+- `runs/demo_results.txt` — dry-run
+- `runs/eval_qata_test.{json,log}` / `eval_mosmed_test.{json,log}`
+- `runs/EVAL_SUMMARY.md`
+
+---
+
+## 5. 真实 LanGuide 结果（待填）
+
+| condition | Dice | IoU | n | 备注 |
+|-----------|-----:|----:|--:|------|
+| empty_generic | | | | |
+| bad_init | | | | |
+| agent_draft | | | | |
+| agent_refined | | | | |
+| gt_text | | | | |
+
+记录：日期 / 机器 / ckpt 路径 / commit：
+
+```text
+（跑完后填写）
+```
+
+---
+
+## 6. 代码地图
+
+| 路径 | 作用 |
+|------|------|
+| `agent_prompt/features.py` | 粗视觉线索（区/侧别/热点） |
+| `agent_prompt/cues_from_text.py` | 从 GT 文本构造/扰动线索 |
+| `agent_prompt/prompt_agent.py` | rule / openai 生成与 refine |
+| `agent_prompt/feedback.py` | 提示 vs mask 一致性 |
+| `agent_prompt/metrics.py` | slot 分 + painter Dice |
+| `agent_prompt/loop.py` | 闭环调度 |
+| `agent_prompt/langguide_bridge.py` | `segment_fn` 钩子 |
+| `demo_agent_loop.py` | 无 torch demo |
+| `eval_agent_metrics.py` | 文本/代理评估 |
+| `eval_agent_langguide.py` | **服务器真实 Dice** |
+| `scripts/prepare_qata_prompt_csv.py` | LViT xlsx → CSV |
+| `scripts/run_agent_eval_on_autodl.sh` | AutoDL smoke |
+
+---
+
+## 7. 已知坑
+
+1. **`data/` 被 gitignore**：文本 CSV 不进库，新机器需 `prepare_qata_prompt_csv.py`。  
+2. **代理 ≠ 真实**：painter 只画肺区，refine 对 GT 几何几乎必满分。  
+3. **quantity 指标**：几何一致与原文数字措辞冲突；汇报时以 locJac / nature 为主，qty 单独解释。  
+4. **粗特征很弱**：`extract_visual_cues` 是亮度启发式，不是 ConvNeXt；上真实实验后应用更强特征或用分割反馈闭环。  
+5. **权重未入库**：`*.ckpt` / `pytorch_model.bin` gitignore；AutoDL 本机应已有。  
+6. **`experiments/` 大量文档被 gitignore**：进度长文在本机 `experiments/docs/`，不依赖 Cloud 可见。
+
+---
+
+## 8. 建议的下一刀实验（按优先级）
+
+1. **AutoDL 跑通** `eval_agent_langguide.py`（至少 limit=64），填 §5。  
+2. 若 refined Dice 相对 draft/gt 有差距：改 refine 策略（少改 quantity、多用 laterality/location）。  
+3. 闭环用真实 `segment_fn` 反馈（非 GT mask oracle），更接近「无文本推理」。  
+4. 与基线 `evaluate.py`（gt 文本）并表：no-text / gt / agent_refined。  
+5. 可选：OpenAI backend（`OPENAI_API_KEY`）做措辞多样性，不作为主结果。
+
+---
+
+## 9. 给新会话的开场提示（可复制）
+
+```text
+请读 agent_prompt/CONTINUE.md 和 agent_prompt/runs/EVAL_SUMMARY.md。
+当前在分支 cursor/agent-prompt-loop-6758。
+目标：在 AutoDL 上跑 eval_agent_langguide.py，把真实 Dice 填进 CONTINUE.md §5，
+并提交 runs/eval_langguide_*.json。
+```
