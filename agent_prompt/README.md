@@ -28,9 +28,20 @@ export OPENAI_API_KEY=sk-...
 python3 demo_agent_loop.py --backend openai --bad-init
 ```
 
-## 接回 LanGuideMedSeg
+## 接回 LanGuideMedSeg（AutoDL / 服务器）
 
-在有 checkpoint 与依赖的环境：
+Cloud Agent 没有 `autodl-tmp` 数据与 `medseg.ckpt`，真实 Dice 需在服务器上跑：
+
+```bash
+cd /root/LG_Med
+git pull   # 或 checkout cursor/agent-prompt-loop-6758
+bash scripts/run_agent_eval_on_autodl.sh 64    # 先 smoke 64 张
+python eval_agent_langguide.py --out agent_prompt/runs/eval_langguide_test.json  # 全量
+```
+
+对比条件：`empty_generic` / `bad_init` / `agent_draft` / `agent_refined` / `gt_text` 的真实 LanGuide Dice。
+
+代码钩子：
 
 ```python
 from agent_prompt.loop import AgentPromptLoop, LoopConfig
