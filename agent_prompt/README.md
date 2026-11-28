@@ -46,18 +46,50 @@ loop = AgentPromptLoop(LoopConfig(max_rounds=2, backend="rule"), segment_fn=seg)
 # result = loop.run(image_ndarray)
 ```
 
+## 评估（仓库内可直接跑）
+
+准备 LViT 文本标注 CSV（`data/` 被 gitignore，需本机生成一次）：
+
+```bash
+pip install pandas openpyxl gdown
+python3 scripts/prepare_qata_prompt_csv.py
+```
+
+跑提示准确性 + **代理分割 Dice**（text→mask painter，不需要权重）：
+
+```bash
+python3 eval_agent_metrics.py \
+  --csv data/qata_prompt/test.csv \
+  --out agent_prompt/runs/eval_qata_test.json
+
+python3 eval_agent_metrics.py \
+  --csv data/qata_prompt/mosmed_test.csv \
+  --out agent_prompt/runs/eval_mosmed_test.json
+```
+
+结果摘要见 `agent_prompt/runs/EVAL_SUMMARY.md`。
+
+指标含义：
+- **Prompt accuracy**：相对 GT Description 的 nature / quantity / location Jaccard / slot macro
+- **Proxy Dice**：假设分割器服从提示肺区时，更好提示是否提升 Dice（**不是** LanGuide 真实 Dice）
+
 ## 文件
 
 | 文件 | 作用 |
 |------|------|
 | `features.py` | 粗视觉线索（区/侧别/热点数） |
+| `cues_from_text.py` | 从 GT 文本构造 / 扰动线索 |
 | `prompt_agent.py` | rule / openai 生成与修正提示 |
 | `feedback.py` | 提示 vs mask 一致性 |
+| `metrics.py` | prompt 槽位分 + painter Dice/IoU |
 | `loop.py` | 闭环调度 |
 | `langguide_bridge.py` | 真实分割钩子（可选） |
+| `../eval_agent_metrics.py` | 批量评估入口 |
+| `../scripts/prepare_qata_prompt_csv.py` | 下载并导出文本 CSV |
 
 ## 现状与边界
 
 - 当前默认是 **rule agent + 伪 mask**，用来验证闭环接口。
 - 粗特征不是 ConvNeXt；真实实验请换 `segment_fn` / 更强特征。
+- 代理 Dice 已在全量 QaTa/MosMed test 上跑通；真实 LanGuide Dice 需 `medseg.ckpt` + 影像。
 - 这不是完整 Cap2Seg；目标是先把「智能体生成提示 → 回灌」跑通。

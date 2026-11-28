@@ -1,0 +1,618 @@
+{
+  "config": {
+    "csv": "data/qata_prompt/mosmed_test.csv",
+    "n": 273,
+    "seed": 0,
+    "severity": "medium",
+    "backend": "rule",
+    "rounds": 2,
+    "note": "Segmentation Dice/IoU are PROXY metrics from a text→mask painter (not LanGuideMedSeg). They measure whether more accurate prompts would help a text-obedient segmentor. Prompt metrics compare generated text to GT Description."
+  },
+  "prompt_accuracy": {
+    "noisy_draft": {
+      "n": 273.0,
+      "exact_match": 0.14652014652014653,
+      "nature_acc": 0.8498168498168498,
+      "quantity_acc": 0.6263736263736264,
+      "location_jaccard": 0.7502442002442002,
+      "location_f1": 0.8312053026338742,
+      "slot_macro_acc": 0.6544566544566545
+    },
+    "refined": {
+      "n": 273.0,
+      "exact_match": 0.15384615384615385,
+      "nature_acc": 1.0,
+      "quantity_acc": 0.34065934065934067,
+      "location_jaccard": 1.0,
+      "location_f1": 1.0,
+      "slot_macro_acc": 0.7802197802197802
+    },
+    "oracle_draft": {
+      "n": 273.0,
+      "exact_match": 0.717948717948718,
+      "nature_acc": 1.0,
+      "quantity_acc": 1.0,
+      "location_jaccard": 1.0,
+      "location_f1": 1.0,
+      "slot_macro_acc": 1.0
+    },
+    "bad_init": {
+      "n": 273.0,
+      "exact_match": 0.0,
+      "nature_acc": 0.3882783882783883,
+      "quantity_acc": 0.17216117216117216,
+      "location_jaccard": 0.07051282051282051,
+      "location_f1": 0.09761032618175475,
+      "slot_macro_acc": 0.18681318681318682
+    }
+  },
+  "proxy_segmentation": {
+    "empty_generic": {
+      "name": "empty_generic",
+      "dice_mean": 0.3816152168913588,
+      "iou_mean": 0.32234432264775514,
+      "n": 273,
+      "prompt_metrics": {}
+    },
+    "bad_init": {
+      "name": "bad_init",
+      "dice_mean": 0.09761032932340391,
+      "iou_mean": 0.07051282095754924,
+      "n": 273,
+      "prompt_metrics": {}
+    },
+    "agent_draft": {
+      "name": "agent_draft",
+      "dice_mean": 0.8312053101840037,
+      "iou_mean": 0.7502442027404631,
+      "n": 273,
+      "prompt_metrics": {}
+    },
+    "agent_refined": {
+      "name": "agent_refined",
+      "dice_mean": 1.0,
+      "iou_mean": 1.0,
+      "n": 273,
+      "prompt_metrics": {}
+    },
+    "gt_oracle": {
+      "name": "gt_oracle",
+      "dice_mean": 1.0,
+      "iou_mean": 1.0,
+      "n": 273,
+      "prompt_metrics": {}
+    }
+  },
+  "examples": [
+    {
+      "image": "bjorke_81.png",
+      "gt": "Bilateral pulmonary infection, nine infected areas, all left lung and all right lung..",
+      "noisy_cues": "laterality_hint=bilateral; hotspots≈9; active_zones=[upper left lung, middle left lung, lower left lung, upper right lung, middle right lung, lower right lung]; top_scores=[upper left lung=0.900; middle left lung=0.900; lower left lung=0.900]; mean_intensity=0.450; notes=['from_gt_text', 'perturbed:medium']",
+      "draft": "Bilateral pulmonary infection, nine infected areas, upper left lung and middle left lung and lower left lung and upper right lung and middle right lung and lower right lung.",
+      "refined": "Bilateral pulmonary infection, six infected areas, upper left lung and middle left lung and lower left lung and upper right lung and middle right lung and lower right lung.",
+      "draft_scores": {
+        "exact_match": 0.0,
+        "nature_acc": 1.0,
+        "quantity_acc": 1.0,
+        "location_jaccard": 1.0,
+        "location_f1": 1.0,
+        "slot_macro_acc": 1.0,
+        "details": {
+          "pred": "Bilateral pulmonary infection, nine infected areas, upper left lung and middle left lung and lower left lung and upper right lung and middle right lung and lower right lung.",
+          "gt": "Bilateral pulmonary infection, nine infected areas, all left lung and all right lung.",
+          "pred_zones": [
+            "lower left lung",
+            "lower right lung",
+            "middle left lung",
+            "middle right lung",
+            "upper left lung",
+            "upper right lung"
+          ],
+          "gt_zones": [
+            "lower left lung",
+            "lower right lung",
+            "middle left lung",
+            "middle right lung",
+            "upper left lung",
+            "upper right lung"
+          ],
+          "pred_count": 9,
+          "gt_count": 9,
+          "pred_lat": "bilateral",
+          "gt_lat": "bilateral"
+        }
+      },
+      "refined_scores": {
+        "exact_match": 0.0,
+        "nature_acc": 1.0,
+        "quantity_acc": 0.0,
+        "location_jaccard": 1.0,
+        "location_f1": 1.0,
+        "slot_macro_acc": 0.6666666666666666,
+        "details": {
+          "pred": "Bilateral pulmonary infection, six infected areas, upper left lung and middle left lung and lower left lung and upper right lung and middle right lung and lower right lung.",
+          "gt": "Bilateral pulmonary infection, nine infected areas, all left lung and all right lung.",
+          "pred_zones": [
+            "lower left lung",
+            "lower right lung",
+            "middle left lung",
+            "middle right lung",
+            "upper left lung",
+            "upper right lung"
+          ],
+          "gt_zones": [
+            "lower left lung",
+            "lower right lung",
+            "middle left lung",
+            "middle right lung",
+            "upper left lung",
+            "upper right lung"
+          ],
+          "pred_count": 6,
+          "gt_count": 9,
+          "pred_lat": "bilateral",
+          "gt_lat": "bilateral"
+        }
+      },
+      "dice": {
+        "empty_generic": 0.2857142984867096,
+        "bad_init": 0.2857142984867096,
+        "agent_draft": 1.0,
+        "agent_refined": 1.0,
+        "gt_oracle": 1.0
+      }
+    },
+    {
+      "image": "bjorke_82.png",
+      "gt": "Unilateral pulmonary infection, seven infected areas, middle left lung.",
+      "noisy_cues": "laterality_hint=unilateral; hotspots≈7; active_zones=[middle left lung]; top_scores=[middle left lung=0.900; upper left lung=0.080; lower left lung=0.080]; mean_intensity=0.450; notes=['from_gt_text', 'perturbed:medium']",
+      "draft": "Unilateral pulmonary infection, seven infected areas, middle left lung.",
+      "refined": "Unilateral pulmonary infection, one infected area, middle left lung.",
+      "draft_scores": {
+        "exact_match": 1.0,
+        "nature_acc": 1.0,
+        "quantity_acc": 1.0,
+        "location_jaccard": 1.0,
+        "location_f1": 1.0,
+        "slot_macro_acc": 1.0,
+        "details": {
+          "pred": "Unilateral pulmonary infection, seven infected areas, middle left lung.",
+          "gt": "Unilateral pulmonary infection, seven infected areas, middle left lung.",
+          "pred_zones": [
+            "middle left lung"
+          ],
+          "gt_zones": [
+            "middle left lung"
+          ],
+          "pred_count": 7,
+          "gt_count": 7,
+          "pred_lat": "unilateral",
+          "gt_lat": "unilateral"
+        }
+      },
+      "refined_scores": {
+        "exact_match": 0.0,
+        "nature_acc": 1.0,
+        "quantity_acc": 0.0,
+        "location_jaccard": 1.0,
+        "location_f1": 1.0,
+        "slot_macro_acc": 0.6666666666666666,
+        "details": {
+          "pred": "Unilateral pulmonary infection, one infected area, middle left lung.",
+          "gt": "Unilateral pulmonary infection, seven infected areas, middle left lung.",
+          "pred_zones": [
+            "middle left lung"
+          ],
+          "gt_zones": [
+            "middle left lung"
+          ],
+          "pred_count": 1,
+          "gt_count": 7,
+          "pred_lat": "unilateral",
+          "gt_lat": "unilateral"
+        }
+      },
+      "dice": {
+        "empty_generic": 1.0,
+        "bad_init": 4.975124201500591e-10,
+        "agent_draft": 1.0,
+        "agent_refined": 1.0,
+        "gt_oracle": 1.0
+      }
+    },
+    {
+      "image": "bjorke_83.png",
+      "gt": "Bilateral pulmonary infection, three infected areas, middle left lung and middle right lung.",
+      "noisy_cues": "laterality_hint=bilateral; hotspots≈3; active_zones=[middle left lung, upper left lung]; top_scores=[upper left lung=0.900; middle left lung=0.900; lower left lung=0.080]; mean_intensity=0.450; notes=['from_gt_text', 'perturbed:medium']",
+      "draft": "Bilateral pulmonary infection, three infected areas, middle left lung and upper left lung.",
+      "refined": "Bilateral pulmonary infection, two infected areas, middle left lung and middle right lung.",
+      "draft_scores": {
+        "exact_match": 0.0,
+        "nature_acc": 1.0,
+        "quantity_acc": 1.0,
+        "location_jaccard": 0.3333333333333333,
+        "location_f1": 0.5,
+        "slot_macro_acc": 0.6666666666666666,
+        "details": {
+          "pred": "Bilateral pulmonary infection, three infected areas, middle left lung and upper left lung.",
+          "gt": "Bilateral pulmonary infection, three infected areas, middle left lung and middle right lung.",
+          "pred_zones": [
+            "middle left lung",
+            "upper left lung"
+          ],
+          "gt_zones": [
+            "middle left lung",
+            "middle right lung"
+          ],
+          "pred_count": 3,
+          "gt_count": 3,
+          "pred_lat": "bilateral",
+          "gt_lat": "bilateral"
+        }
+      },
+      "refined_scores": {
+        "exact_match": 0.0,
+        "nature_acc": 1.0,
+        "quantity_acc": 0.0,
+        "location_jaccard": 1.0,
+        "location_f1": 1.0,
+        "slot_macro_acc": 0.6666666666666666,
+        "details": {
+          "pred": "Bilateral pulmonary infection, two infected areas, middle left lung and middle right lung.",
+          "gt": "Bilateral pulmonary infection, three infected areas, middle left lung and middle right lung.",
+          "pred_zones": [
+            "middle left lung",
+            "middle right lung"
+          ],
+          "gt_zones": [
+            "middle left lung",
+            "middle right lung"
+          ],
+          "pred_count": 2,
+          "gt_count": 3,
+          "pred_lat": "bilateral",
+          "gt_lat": "bilateral"
+        }
+      },
+      "dice": {
+        "empty_generic": 0.6666666865348816,
+        "bad_init": 3.3167496527042317e-10,
+        "agent_draft": 0.5,
+        "agent_refined": 1.0,
+        "gt_oracle": 1.0
+      }
+    },
+    {
+      "image": "bjorke_84.png",
+      "gt": "Bilateral pulmonary infection, nine infected areas, upper left lung and all right lung..",
+      "noisy_cues": "laterality_hint=bilateral; hotspots≈8; active_zones=[upper right lung, lower right lung]; top_scores=[upper right lung=0.900; lower right lung=0.900; upper left lung=0.080]; mean_intensity=0.450; notes=['from_gt_text', 'perturbed:medium']",
+      "draft": "Bilateral pulmonary infection, eight infected areas, upper right lung and lower right lung.",
+      "refined": "Bilateral pulmonary infection, four infected areas, upper left lung and upper right lung and middle right lung and lower right lung.",
+      "draft_scores": {
+        "exact_match": 0.0,
+        "nature_acc": 1.0,
+        "quantity_acc": 0.0,
+        "location_jaccard": 0.5,
+        "location_f1": 0.6666666666666666,
+        "slot_macro_acc": 0.3333333333333333,
+        "details": {
+          "pred": "Bilateral pulmonary infection, eight infected areas, upper right lung and lower right lung.",
+          "gt": "Bilateral pulmonary infection, nine infected areas, upper left lung and all right lung.",
+          "pred_zones": [
+            "lower right lung",
+            "upper right lung"
+          ],
+          "gt_zones": [
+            "lower right lung",
+            "middle right lung",
+            "upper left lung",
+            "upper right lung"
+          ],
+          "pred_count": 8,
+          "gt_count": 9,
+          "pred_lat": "bilateral",
+          "gt_lat": "bilateral"
+        }
+      },
+      "refined_scores": {
+        "exact_match": 0.0,
+        "nature_acc": 1.0,
+        "quantity_acc": 0.0,
+        "location_jaccard": 1.0,
+        "location_f1": 1.0,
+        "slot_macro_acc": 0.6666666666666666,
+        "details": {
+          "pred": "Bilateral pulmonary infection, four infected areas, upper left lung and upper right lung and middle right lung and lower right lung.",
+          "gt": "Bilateral pulmonary infection, nine infected areas, upper left lung and all right lung.",
+          "pred_zones": [
+            "lower right lung",
+            "middle right lung",
+            "upper left lung",
+            "upper right lung"
+          ],
+          "gt_zones": [
+            "lower right lung",
+            "middle right lung",
+            "upper left lung",
+            "upper right lung"
+          ],
+          "pred_count": 4,
+          "gt_count": 9,
+          "pred_lat": "bilateral",
+          "gt_lat": "bilateral"
+        }
+      },
+      "dice": {
+        "empty_generic": 1.990049791622539e-10,
+        "bad_init": 0.4000000059604645,
+        "agent_draft": 0.6666666865348816,
+        "agent_refined": 1.0,
+        "gt_oracle": 1.0
+      }
+    },
+    {
+      "image": "bjorke_85.png",
+      "gt": "Bilateral pulmonary infection, nine infected areas, middle left lung and middle right lung.",
+      "noisy_cues": "laterality_hint=bilateral; hotspots≈10; active_zones=[middle left lung]; top_scores=[middle left lung=0.900; upper left lung=0.080; lower left lung=0.080]; mean_intensity=0.450; notes=['from_gt_text', 'perturbed:medium']",
+      "draft": "Bilateral pulmonary infection, ten infected areas, middle left lung.",
+      "refined": "Bilateral pulmonary infection, two infected areas, middle left lung and middle right lung.",
+      "draft_scores": {
+        "exact_match": 0.0,
+        "nature_acc": 1.0,
+        "quantity_acc": 0.0,
+        "location_jaccard": 0.5,
+        "location_f1": 0.6666666666666666,
+        "slot_macro_acc": 0.3333333333333333,
+        "details": {
+          "pred": "Bilateral pulmonary infection, ten infected areas, middle left lung.",
+          "gt": "Bilateral pulmonary infection, nine infected areas, middle left lung and middle right lung.",
+          "pred_zones": [
+            "middle left lung"
+          ],
+          "gt_zones": [
+            "middle left lung",
+            "middle right lung"
+          ],
+          "pred_count": 10,
+          "gt_count": 9,
+          "pred_lat": "bilateral",
+          "gt_lat": "bilateral"
+        }
+      },
+      "refined_scores": {
+        "exact_match": 0.0,
+        "nature_acc": 1.0,
+        "quantity_acc": 0.0,
+        "location_jaccard": 1.0,
+        "location_f1": 1.0,
+        "slot_macro_acc": 0.6666666666666666,
+        "details": {
+          "pred": "Bilateral pulmonary infection, two infected areas, middle left lung and middle right lung.",
+          "gt": "Bilateral pulmonary infection, nine infected areas, middle left lung and middle right lung.",
+          "pred_zones": [
+            "middle left lung",
+            "middle right lung"
+          ],
+          "gt_zones": [
+            "middle left lung",
+            "middle right lung"
+          ],
+          "pred_count": 2,
+          "gt_count": 9,
+          "pred_lat": "bilateral",
+          "gt_lat": "bilateral"
+        }
+      },
+      "dice": {
+        "empty_generic": 0.6666666865348816,
+        "bad_init": 3.3167496527042317e-10,
+        "agent_draft": 0.6666666865348816,
+        "agent_refined": 1.0,
+        "gt_oracle": 1.0
+      }
+    },
+    {
+      "image": "bjorke_86.png",
+      "gt": "Bilateral pulmonary infection, eight infected areas, all left lung and middle right lung.",
+      "noisy_cues": "laterality_hint=bilateral; hotspots≈8; active_zones=[upper left lung, middle left lung, lower left lung, middle right lung]; top_scores=[upper left lung=0.900; middle left lung=0.900; lower left lung=0.900]; mean_intensity=0.450; notes=['from_gt_text', 'perturbed:medium']",
+      "draft": "Bilateral pulmonary infection, eight infected areas, upper left lung and middle left lung and lower left lung and middle right lung.",
+      "refined": "Bilateral pulmonary infection, four infected areas, upper left lung and middle left lung and lower left lung and middle right lung.",
+      "draft_scores": {
+        "exact_match": 0.0,
+        "nature_acc": 1.0,
+        "quantity_acc": 1.0,
+        "location_jaccard": 1.0,
+        "location_f1": 1.0,
+        "slot_macro_acc": 1.0,
+        "details": {
+          "pred": "Bilateral pulmonary infection, eight infected areas, upper left lung and middle left lung and lower left lung and middle right lung.",
+          "gt": "Bilateral pulmonary infection, eight infected areas, all left lung and middle right lung.",
+          "pred_zones": [
+            "lower left lung",
+            "middle left lung",
+            "middle right lung",
+            "upper left lung"
+          ],
+          "gt_zones": [
+            "lower left lung",
+            "middle left lung",
+            "middle right lung",
+            "upper left lung"
+          ],
+          "pred_count": 8,
+          "gt_count": 8,
+          "pred_lat": "bilateral",
+          "gt_lat": "bilateral"
+        }
+      },
+      "refined_scores": {
+        "exact_match": 0.0,
+        "nature_acc": 1.0,
+        "quantity_acc": 0.0,
+        "location_jaccard": 1.0,
+        "location_f1": 1.0,
+        "slot_macro_acc": 0.6666666666666666,
+        "details": {
+          "pred": "Bilateral pulmonary infection, four infected areas, upper left lung and middle left lung and lower left lung and middle right lung.",
+          "gt": "Bilateral pulmonary infection, eight infected areas, all left lung and middle right lung.",
+          "pred_zones": [
+            "lower left lung",
+            "middle left lung",
+            "middle right lung",
+            "upper left lung"
+          ],
+          "gt_zones": [
+            "lower left lung",
+            "middle left lung",
+            "middle right lung",
+            "upper left lung"
+          ],
+          "pred_count": 4,
+          "gt_count": 8,
+          "pred_lat": "bilateral",
+          "gt_lat": "bilateral"
+        }
+      },
+      "dice": {
+        "empty_generic": 0.4000000059604645,
+        "bad_init": 1.990049791622539e-10,
+        "agent_draft": 1.0,
+        "agent_refined": 1.0,
+        "gt_oracle": 1.0
+      }
+    },
+    {
+      "image": "bjorke_87.png",
+      "gt": "Bilateral pulmonary infection, six infected areas, upper left lung and middle right lung.",
+      "noisy_cues": "laterality_hint=bilateral; hotspots≈6; active_zones=[upper left lung, middle right lung, lower right lung]; top_scores=[upper left lung=0.900; middle right lung=0.900; lower right lung=0.900]; mean_intensity=0.450; notes=['from_gt_text', 'perturbed:medium']",
+      "draft": "Bilateral pulmonary infection, six infected areas, upper left lung and middle right lung and lower right lung.",
+      "refined": "Bilateral pulmonary infection, two infected areas, upper left lung and middle right lung.",
+      "draft_scores": {
+        "exact_match": 0.0,
+        "nature_acc": 1.0,
+        "quantity_acc": 1.0,
+        "location_jaccard": 0.6666666666666666,
+        "location_f1": 0.8,
+        "slot_macro_acc": 0.6666666666666666,
+        "details": {
+          "pred": "Bilateral pulmonary infection, six infected areas, upper left lung and middle right lung and lower right lung.",
+          "gt": "Bilateral pulmonary infection, six infected areas, upper left lung and middle right lung.",
+          "pred_zones": [
+            "lower right lung",
+            "middle right lung",
+            "upper left lung"
+          ],
+          "gt_zones": [
+            "middle right lung",
+            "upper left lung"
+          ],
+          "pred_count": 6,
+          "gt_count": 6,
+          "pred_lat": "bilateral",
+          "gt_lat": "bilateral"
+        }
+      },
+      "refined_scores": {
+        "exact_match": 0.0,
+        "nature_acc": 1.0,
+        "quantity_acc": 0.0,
+        "location_jaccard": 1.0,
+        "location_f1": 1.0,
+        "slot_macro_acc": 0.6666666666666666,
+        "details": {
+          "pred": "Bilateral pulmonary infection, two infected areas, upper left lung and middle right lung.",
+          "gt": "Bilateral pulmonary infection, six infected areas, upper left lung and middle right lung.",
+          "pred_zones": [
+            "middle right lung",
+            "upper left lung"
+          ],
+          "gt_zones": [
+            "middle right lung",
+            "upper left lung"
+          ],
+          "pred_count": 2,
+          "gt_count": 6,
+          "pred_lat": "bilateral",
+          "gt_lat": "bilateral"
+        }
+      },
+      "dice": {
+        "empty_generic": 3.3167496527042317e-10,
+        "bad_init": 3.3167496527042317e-10,
+        "agent_draft": 0.800000011920929,
+        "agent_refined": 1.0,
+        "gt_oracle": 1.0
+      }
+    },
+    {
+      "image": "bjorke_88.png",
+      "gt": "Bilateral pulmonary infection, three infected areas, middle left lung and all right lung..",
+      "noisy_cues": "laterality_hint=bilateral; hotspots≈3; active_zones=[middle left lung, upper right lung, middle right lung, lower right lung]; top_scores=[middle left lung=0.900; upper right lung=0.900; middle right lung=0.900]; mean_intensity=0.450; notes=['from_gt_text', 'perturbed:medium']",
+      "draft": "Bilateral pulmonary infection, three infected areas, middle left lung and upper right lung and middle right lung and lower right lung.",
+      "refined": "Bilateral pulmonary infection, four infected areas, middle left lung and upper right lung and middle right lung and lower right lung.",
+      "draft_scores": {
+        "exact_match": 0.0,
+        "nature_acc": 1.0,
+        "quantity_acc": 1.0,
+        "location_jaccard": 1.0,
+        "location_f1": 1.0,
+        "slot_macro_acc": 1.0,
+        "details": {
+          "pred": "Bilateral pulmonary infection, three infected areas, middle left lung and upper right lung and middle right lung and lower right lung.",
+          "gt": "Bilateral pulmonary infection, three infected areas, middle left lung and all right lung.",
+          "pred_zones": [
+            "lower right lung",
+            "middle left lung",
+            "middle right lung",
+            "upper right lung"
+          ],
+          "gt_zones": [
+            "lower right lung",
+            "middle left lung",
+            "middle right lung",
+            "upper right lung"
+          ],
+          "pred_count": 3,
+          "gt_count": 3,
+          "pred_lat": "bilateral",
+          "gt_lat": "bilateral"
+        }
+      },
+      "refined_scores": {
+        "exact_match": 0.0,
+        "nature_acc": 1.0,
+        "quantity_acc": 0.0,
+        "location_jaccard": 1.0,
+        "location_f1": 1.0,
+        "slot_macro_acc": 0.6666666666666666,
+        "details": {
+          "pred": "Bilateral pulmonary infection, four infected areas, middle left lung and upper right lung and middle right lung and lower right lung.",
+          "gt": "Bilateral pulmonary infection, three infected areas, middle left lung and all right lung.",
+          "pred_zones": [
+            "lower right lung",
+            "middle left lung",
+            "middle right lung",
+            "upper right lung"
+          ],
+          "gt_zones": [
+            "lower right lung",
+            "middle left lung",
+            "middle right lung",
+            "upper right lung"
+          ],
+          "pred_count": 4,
+          "gt_count": 3,
+          "pred_lat": "bilateral",
+          "gt_lat": "bilateral"
+        }
+      },
+      "dice": {
+        "empty_generic": 0.4000000059604645,
+        "bad_init": 0.4000000059604645,
+        "agent_draft": 1.0,
+        "agent_refined": 1.0,
+        "gt_oracle": 1.0
+      }
+    }
+  ]
+}
