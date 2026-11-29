@@ -1,6 +1,7 @@
 # Agent 提示词实验 — 会话交接（接着跑）
 
 > 新开 Cursor 会话时：**先读本文**，再读 `runs/EVAL_SUMMARY.md`。  
+> 文献与 QaTa SOTA 对照：`LITERATURE.md`。  
 > 分支：`cursor/agent-prompt-loop-6758` · PR：https://github.com/wylsoh/LG_Med/pull/3
 
 ---

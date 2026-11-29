@@ -5,8 +5,9 @@
 Before continuing agent-prompt / text-guided segmentation experiments, read:
 
 1. **`agent_prompt/CONTINUE.md`** — session handoff (commands, environments, next steps, result tables to fill)
-2. **`agent_prompt/runs/EVAL_SUMMARY.md`** — proxy eval numbers already committed
-3. **`agent_prompt/README.md`** — module overview
+2. **`agent_prompt/runs/EVAL_SUMMARY.md`** — proxy + real LanGuide numbers
+3. **`agent_prompt/LITERATURE.md`** — curated refs, what helps this work, QaTa SOTA ladder
+4. **`agent_prompt/README.md`** — module overview
 
 Branch: `cursor/agent-prompt-loop-6758` · PR: https://github.com/wylsoh/LG_Med/pull/3
 
