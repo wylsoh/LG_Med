@@ -53,12 +53,7 @@ python3 eval_agent_metrics.py --csv data/qata_prompt/mosmed_test.csv --out agent
 
 ## 3) 真实 LanGuide 分割（AutoDL，已跑）
 
-```bash
-bash scripts/run_agent_eval_on_autodl.sh 64
-python eval_agent_langguide.py --out agent_prompt/runs/eval_langguide_test.json
-```
-
-### QaTa test（n=2113，`medseg.ckpt`）
+QaTa test（n=2113，`medseg.ckpt`）：
 
 | condition | Dice | IoU |
 |-----------|-----:|----:|
@@ -77,4 +72,5 @@ python eval_agent_langguide.py --out agent_prompt/runs/eval_langguide_test.json
 - `eval_qata_test.json` / `eval_mosmed_test.json`：代理评估  
 - `eval_langguide_smoke.json` / `eval_langguide_test.json`：真实 LanGuide Dice  
 - `eval_*.log`：终端表  
+
 
