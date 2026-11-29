@@ -51,18 +51,30 @@ python3 eval_agent_metrics.py --csv data/qata_prompt/mosmed_test.csv --out agent
 - **有帮助**：draft 已远好于错误/空泛提示；refine 进一步把方位对齐到 GT，代理 Dice 拉满。
 - 这 **不等于** 真实 LanGuide Dice；只说明「更准的方位提示」对文本条件分割是有因果增益的。
 
-## 3) 下一步（真实分割）
-
-会话交接与完整命令见 **`../CONTINUE.md`**。在 AutoDL 上：
+## 3) 真实 LanGuide 分割（AutoDL，已跑）
 
 ```bash
 bash scripts/run_agent_eval_on_autodl.sh 64
 python eval_agent_langguide.py --out agent_prompt/runs/eval_langguide_test.json
 ```
 
+### QaTa test（n=2113，`medseg.ckpt`）
+
+| condition | Dice | IoU |
+|-----------|-----:|----:|
+| empty_generic | 0.497 | 0.361 |
+| bad_init | 0.437 | 0.303 |
+| agent_draft | 0.667 | 0.537 |
+| **agent_refined** | **0.719** | **0.607** |
+| gt_text | 0.839 | 0.753 |
+
+结论：agent 提示相对 empty/bad **有真实增益**；refine 再 +~0.05，但仍低于 gt_text ~0.12。详见 `CONTINUE.md` §5。
+
 ## 文件
 
 - `EVAL_SUMMARY.md`：本摘要  
-- `../CONTINUE.md`：实验记忆 / 接着跑  
-- `eval_qata_test.json` / `eval_mosmed_test.json`：完整数值 + examples  
+- `../CONTINUE.md`：实验记忆 / 接着跑（§5 已填真实 Dice）  
+- `eval_qata_test.json` / `eval_mosmed_test.json`：代理评估  
+- `eval_langguide_smoke.json` / `eval_langguide_test.json`：真实 LanGuide Dice  
 - `eval_*.log`：终端表  
+

@@ -105,20 +105,34 @@ python eval_agent_langguide.py --out agent_prompt/runs/eval_langguide_test.json
 
 ---
 
-## 5. 真实 LanGuide 结果（待填）
+## 5. 真实 LanGuide 结果（已填）
+
+全量 QaTa test，`eval_agent_langguide.py` → `runs/eval_langguide_test.json`。
 
 | condition | Dice | IoU | n | 备注 |
 |-----------|-----:|----:|--:|------|
-| empty_generic | | | | |
-| bad_init | | | | |
-| agent_draft | | | | |
-| agent_refined | | | | |
-| gt_text | | | | |
+| empty_generic | 0.497 | 0.361 | 2113 | 空泛模板提示 |
+| bad_init | 0.437 | 0.303 | 2113 | 固定错误方位 |
+| agent_draft | 0.667 | 0.537 | 2113 | 粗特征 draft |
+| agent_refined | **0.719** | **0.607** | 2113 | GT-mask oracle 反馈 refine |
+| gt_text | 0.839 | 0.753 | 2113 | 数据集原文（上界参考） |
+
+要点：
+- **refined > draft > empty > bad**：真实分割上也有提示质量增益，但远低于代理 painter 的 1.0。
+- refined 距 gt_text 仍有 **~0.12 Dice**；闭环目前用 GT mask 作反馈，偏乐观。
+- smoke（n=64）趋势一致：见 `runs/eval_langguide_smoke.json`。
 
 记录：日期 / 机器 / ckpt 路径 / commit：
 
 ```text
-（跑完后填写）
+2026-11-29 AutoDL /root/LG_Med  (full rerun verified)
+ckpt: ./save_model/medseg.ckpt
+device: cuda
+n: 2113 / 2113 test
+branch: cursor/agent-prompt-loop-6758
+artifact: agent_prompt/runs/eval_langguide_test.json
+log: agent_prompt/runs/eval_langguide_test.log
+smoke: agent_prompt/runs/eval_langguide_smoke.json (n=64)
 ```
 
 ---
@@ -155,7 +169,7 @@ python eval_agent_langguide.py --out agent_prompt/runs/eval_langguide_test.json
 
 ## 8. 建议的下一刀实验（按优先级）
 
-1. **AutoDL 跑通** `eval_agent_langguide.py`（至少 limit=64），填 §5。  
+1. ~~**AutoDL 跑通** `eval_agent_langguide.py`，填 §5。~~ **已完成**（全量 n=2113）。  
 2. 若 refined Dice 相对 draft/gt 有差距：改 refine 策略（少改 quantity、多用 laterality/location）。  
 3. 闭环用真实 `segment_fn` 反馈（非 GT mask oracle），更接近「无文本推理」。  
 4. 与基线 `evaluate.py`（gt 文本）并表：no-text / gt / agent_refined。  
