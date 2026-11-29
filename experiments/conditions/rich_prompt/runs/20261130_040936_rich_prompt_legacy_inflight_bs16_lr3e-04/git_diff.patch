@@ -1,0 +1,900 @@
+diff --git a/.gitignore b/.gitignore
+index e551004..73eb0d2 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -14,6 +14,18 @@ save_model/
+ # 评估可视化输出
+ eval_vis/
+ 
++# 按实验分目录的运行产物（README / REGISTRY / meta 可提交）
++experiments/conditions/*/runs/*/checkpoints/
++experiments/conditions/*/runs/*/lightning_logs/
++experiments/conditions/*/runs/*/logs/
++experiments/conditions/*/runs/*/eval/vis/
++experiments/conditions/*/runs/*/eval/**/*.png
++experiments/conditions/*/runs/*/*.ckpt
++experiments/conditions/*/runs/*/code_snapshot/
++experiments/runs/*/checkpoints/
++experiments/runs/*/lightning_logs/
++experiments/runs/*/logs/
++
+ # 本机运行日志（归档副本在 experiments/local_autodl/）
+ lightning_logs/
+ log_file/
+diff --git a/agent_prompt/CONTINUE.md b/agent_prompt/CONTINUE.md
+index e842521..1819e23 100644
+--- a/agent_prompt/CONTINUE.md
++++ b/agent_prompt/CONTINUE.md
+@@ -185,21 +185,62 @@ smoke: agent_prompt/runs/eval_langguide_smoke.json (n=64)
+ 
+ ---
+ 
+-## 8. 建议的下一刀实验（按优先级）
++## 8. Mask 接地的更准/更丰富训练提示（进行中）
++
++原 QaTa 文本几乎只有 Bilateral/Unilateral + 数量 + 肺区。已从 **GT mask** 生成几何对齐提示，并加短 extent 词（仍适配 CXR-BERT `max_length=24`）：
++
++| 变体 | 例子 | 用途 |
++|------|------|------|
++| `Description` | 原 LViT 标注 | 基线 |
++| `Description_mask_classic` | 同模板，方位/侧别来自 mask | 更准的三槽训练标签 |
++| `Description_mask_rich` | `Extensive/Moderate/Focal` + 同上 | 比「就两个性质词」更有区分度 |
++
++产物（`data/` gitignore，仅本机）：
++- `data/qata_prompt_enriched/{train,test}.csv` — 三列并存  
++- `data/qata_prompt_enriched/train_{classic,rich}.csv` — 可直接当 `Description` 训练  
++- `scripts/generate_training_prompts.py` / `export_prompt_csv_for_training.py`  
++- `agent_prompt/rich_prompts.py`  
++- smoke：`runs/eval_prompt_variants_smoke.json`（n=128，**未重训**）
++
++| condition | Dice | IoU | n |
++|-----------|-----:|----:|--:|
++| gt_original | 0.798 | 0.703 | 128 |
++| mask_classic | 0.781 | 0.679 | 128 |
++| mask_rich | 0.745 | 0.635 | 128 |
++
++解读：当前 `medseg.ckpt` 在 **原分布** 上最好；rich 的 extent 词对旧权重是 OOD，推理直接换文会掉点。**要用更准/更丰富提示，需要按新 CSV 重训。**
++
++重训示例：
++
++```bash
++# 1) 已生成 enriched CSV 后，导出 drop-in：
++python scripts/export_prompt_csv_for_training.py \
++  --src data/qata_prompt_enriched/train.csv \
++  --column Description_mask_rich \
++  --out data/qata_prompt_enriched/train_rich.csv
++
++# 2) 改 config/training.yaml 的 DATA.train_csv_path / test_csv_path
++#    指向 train_rich.csv / test_rich.csv（root 路径不变）
++# 3) python train.py --config ./config/training.yaml
++```
++
++---
++
++## 9. 建议的下一刀实验（按优先级）
+ 
+ 1. ~~**AutoDL 跑通** `eval_agent_langguide.py`，填 §5。~~ **已完成**（全量 n=2113）。  
+-2. 若 refined Dice 相对 draft/gt 有差距：改 refine 策略（少改 quantity、多用 laterality/location）。  
+-3. 闭环用真实 `segment_fn` 反馈（非 GT mask oracle），更接近「无文本推理」。  
+-4. 与基线 `evaluate.py`（gt 文本）并表：no-text / gt / agent_refined。  
+-5. 可选：OpenAI backend（`OPENAI_API_KEY`）做措辞多样性，不作为主结果。
++2. ~~生成 mask-classic / mask-rich 训练 CSV。~~ **已完成**；下一步：**用 classic 或 rich 重训** 再 `evaluate.py` / `eval_prompt_variants.py`。  
++3. 若 refined Dice 相对 draft/gt 有差距：改 refine 策略（少改 quantity、多用 laterality/location）。  
++4. 闭环用真实 `segment_fn` 反馈（非 GT mask oracle）。  
++5. 可选：OpenAI backend 做措辞多样性（非主结果）。
+ 
+ ---
+ 
+-## 9. 给新会话的开场提示（可复制）
++## 10. 给新会话的开场提示（可复制）
+ 
+ ```text
+ 请读 agent_prompt/CONTINUE.md 和 agent_prompt/runs/EVAL_SUMMARY.md。
+ 当前在分支 cursor/agent-prompt-loop-6758。
+-目标：在 AutoDL 上跑 eval_agent_langguide.py，把真实 Dice 填进 CONTINUE.md §5，
+-并提交 runs/eval_langguide_*.json。
++已有 data/qata_prompt_enriched/ 与 eval_prompt_variants_smoke.json。
++下一步：用 Description_mask_classic 或 Description_mask_rich 重训 LanGuide，再比 Dice。
+ ```
+diff --git a/agent_prompt/README.md b/agent_prompt/README.md
+index 1cee69a..b9432b5 100644
+--- a/agent_prompt/README.md
++++ b/agent_prompt/README.md
+@@ -31,6 +31,22 @@ export OPENAI_API_KEY=sk-...
+ python3 demo_agent_loop.py --backend openai --bad-init
+ ```
+ 
++## 更准 / 更丰富的训练提示（mask 接地）
++
++不满足于只有 Bilateral/Unilateral 两档时，可从 GT mask 生成几何对齐提示，并加 Focal/Moderate/Extensive：
++
++```bash
++python scripts/generate_training_prompts.py --split both
++python scripts/export_prompt_csv_for_training.py \
++  --src data/qata_prompt_enriched/train.csv \
++  --column Description_mask_rich \
++  --out data/qata_prompt_enriched/train_rich.csv
++# 将 training.yaml 的 train/test csv 指到 train_rich.csv / test_rich.csv 后重训
++python eval_prompt_variants.py --limit 128   # 旧权重上推理换文对比（预期原标注更高）
++```
++
++详见 `CONTINUE.md` §8。
++
+ ## 接回 LanGuideMedSeg（AutoDL / 服务器）
+ 
+ Cloud Agent 没有 `autodl-tmp` 数据与 `medseg.ckpt`，真实 Dice 需在服务器上跑：
+diff --git a/agent_prompt/rich_prompts.py b/agent_prompt/rich_prompts.py
+index cfe2b6a..8a87e13 100644
+--- a/agent_prompt/rich_prompts.py
++++ b/agent_prompt/rich_prompts.py
+@@ -11,11 +11,11 @@ word (Focal / Moderate / Extensive) that still fits CXR-BERT max_length=24.
+ from __future__ import annotations
+ 
+ from dataclasses import dataclass
+-from typing import List, Optional, Sequence, Tuple
++from typing import List, Optional, Sequence
+ 
+ import numpy as np
+ 
+-from .features import ZONES, mask_zone_occupation
++from .features import mask_zone_occupation
+ from .prompt_agent import NUM_WORDS, compose_prompt
+ 
+ 
+diff --git a/agent_prompt/runs/EVAL_SUMMARY.md b/agent_prompt/runs/EVAL_SUMMARY.md
+index 0fac646..d82c175 100644
+--- a/agent_prompt/runs/EVAL_SUMMARY.md
++++ b/agent_prompt/runs/EVAL_SUMMARY.md
+@@ -65,12 +65,26 @@ QaTa test（n=2113，`medseg.ckpt`）：
+ 
+ 结论：agent 提示相对 empty/bad **有真实增益**；refine 再 +~0.05，但仍低于 gt_text ~0.12。详见 `CONTINUE.md` §5。
+ 
++## 4) Mask 接地提示变体（推理换文，未重训）
++
++`eval_prompt_variants.py` smoke n=128：
++
++| condition | Dice | IoU |
++|-----------|-----:|----:|
++| gt_original | 0.798 | 0.703 |
++| mask_classic | 0.781 | 0.679 |
++| mask_rich | 0.745 | 0.635 |
++
++旧权重偏好原标注分布；rich/classic 需重训才有意义。见 `CONTINUE.md` §8。
++
+ ## 文件
+ 
+ - `EVAL_SUMMARY.md`：本摘要  
+-- `../CONTINUE.md`：实验记忆 / 接着跑（§5 已填真实 Dice）  
++- `../CONTINUE.md`：实验记忆 / 接着跑  
+ - `eval_qata_test.json` / `eval_mosmed_test.json`：代理评估  
+ - `eval_langguide_smoke.json` / `eval_langguide_test.json`：真实 LanGuide Dice  
++- `eval_prompt_variants_smoke.json`：mask classic/rich 推理对比  
+ - `eval_*.log`：终端表  
+ 
+ 
++
+diff --git a/agent_prompt/runs/eval_prompt_variants_smoke.json b/agent_prompt/runs/eval_prompt_variants_smoke.json
+index d4aa88c..144fb1a 100644
+--- a/agent_prompt/runs/eval_prompt_variants_smoke.json
++++ b/agent_prompt/runs/eval_prompt_variants_smoke.json
+@@ -1,6 +1,6 @@
+ {
+   "config": {
+-    "n": 64,
++    "n": 128,
+     "ckpt": "./save_model/medseg.ckpt",
+     "device": "cuda",
+     "note": "Inference-only prompt swap; not a retrained model."
+@@ -8,23 +8,23 @@
+   "langguide_segmentation": {
+     "gt_original": {
+       "name": "gt_original",
+-      "dice_mean": 0.8285154091584588,
+-      "iou_mean": 0.7421052498565095,
+-      "n": 64,
++      "dice_mean": 0.7980534202767022,
++      "iou_mean": 0.7033762540657948,
++      "n": 128,
+       "prompt_metrics": {}
+     },
+     "mask_classic": {
+       "name": "mask_classic",
+-      "dice_mean": 0.8127399188040682,
+-      "iou_mean": 0.7179698487811514,
+-      "n": 64,
++      "dice_mean": 0.7812988358250156,
++      "iou_mean": 0.6787324229290853,
++      "n": 128,
+       "prompt_metrics": {}
+     },
+     "mask_rich": {
+       "name": "mask_rich",
+-      "dice_mean": 0.7656252609936007,
+-      "iou_mean": 0.6597724630766283,
+-      "n": 64,
++      "dice_mean": 0.7454730669278322,
++      "iou_mean": 0.6349340064182178,
++      "n": 128,
+       "prompt_metrics": {}
+     }
+   },
+@@ -33,13 +33,13 @@
+       "image": "mask_sub-S08047_ses-E16280_run-1_bp-chest_vp-ap_dx.png",
+       "prompts": {
+         "gt_original": "Bilateral pulmonary infection, two infected areas, all left lung and all right lung.",
+-        "mask_classic": "Bilateral pulmonary infection, two infected areas, all left lung and upper middle right lung.",
+-        "mask_rich": "Extensive bilateral pulmonary infection, two infected areas, all left lung and upper middle right lung."
++        "mask_classic": "Bilateral pulmonary infection, two infected areas, all left lung and all right lung.",
++        "mask_rich": "Extensive bilateral pulmonary infection, two infected areas, all left lung and all right lung."
+       },
+       "dice": {
+         "gt_original": 0.9746799159194209,
+-        "mask_classic": 0.9392127553592818,
+-        "mask_rich": 0.7334452975207867
++        "mask_classic": 0.9746799159194209,
++        "mask_rich": 0.7901869960662099
+       },
+       "extent": "extensive",
+       "zones": [
+@@ -47,7 +47,8 @@
+         "middle left lung",
+         "lower left lung",
+         "upper right lung",
+-        "middle right lung"
++        "middle right lung",
++        "lower right lung"
+       ]
+     },
+     {
+@@ -137,20 +138,22 @@
+       "image": "mask_sub-S08047_ses-E17539_run-1_bp-chest_vp-ap_dx.png",
+       "prompts": {
+         "gt_original": "Bilateral pulmonary infection, two infected areas, all left lung and lower right lung.",
+-        "mask_classic": "Bilateral pulmonary infection, two infected areas, all left lung and middle right lung.",
+-        "mask_rich": "Extensive bilateral pulmonary infection, two infected areas, all left lung and middle right lung."
++        "mask_classic": "Bilateral pulmonary infection, two infected areas, all left lung and all right lung.",
++        "mask_rich": "Extensive bilateral pulmonary infection, two infected areas, all left lung and all right lung."
+       },
+       "dice": {
+         "gt_original": 0.9280469897262814,
+-        "mask_classic": 0.9261076528798163,
+-        "mask_rich": 0.6573543016043151
++        "mask_classic": 0.7572438162687135,
++        "mask_rich": 0.7342739202923866
+       },
+       "extent": "extensive",
+       "zones": [
+         "upper left lung",
+         "middle left lung",
+         "lower left lung",
+-        "middle right lung"
++        "upper right lung",
++        "middle right lung",
++        "lower right lung"
+       ]
+     },
+     {
+diff --git a/config/training.yaml b/config/training.yaml
+index 8c825e1..73a8d51 100644
+--- a/config/training.yaml
++++ b/config/training.yaml
+@@ -15,6 +15,10 @@ TRAIN:
+   model_save_path: ./save_model
+   model_save_filename: medseg
+ 
++  # Per-condition runs: experiments/conditions/<condition>/runs/<timestamp>_...
++  experiment_name: baseline_qata
++  experiment_condition: baseline_qata
++
+ MODEL:
+   bert_type: ./lib/BiomedVLP-CXR-BERT-specialized
+   vision_type: ./lib/convnext-tiny-224
+diff --git a/evaluate.py b/evaluate.py
+index 2719112..52f6c0e 100644
+--- a/evaluate.py
++++ b/evaluate.py
+@@ -1,5 +1,8 @@
+ import argparse
++import json
+ import os
++from datetime import datetime
++from pathlib import Path
+ 
+ import torch
+ from torch.utils.data import DataLoader
+@@ -8,55 +11,79 @@ import pytorch_lightning as pl
+ from engine.wrapper import LanGuideMedSegWrapper
+ from utils.dataset import QaTa
+ from utils.visualize import save_eval_visuals
++from utils.experiment import (
++    create_run_dir,
++    resolve_condition,
++    resolve_experiment_name,
++)
+ import utils.config as config
+ 
+ 
+ def get_parser():
+     parser = argparse.ArgumentParser(
+-        description='Language-guide Medical Image Segmentation')
+-    parser.add_argument('--config',
+-                        default='./config/training.yaml',
+-                        type=str,
+-                        help='config file')
+-    parser.add_argument('--ckpt',
+-                        default='./save_model/medseg.ckpt',
+-                        type=str,
+-                        help='checkpoint path')
+-    parser.add_argument('--save_vis',
+-                        dest='save_vis',
+-                        action='store_true',
+-                        help='save prediction masks and GT comparison figures')
+-    parser.add_argument('--no_save_vis',
+-                        dest='save_vis',
+-                        action='store_false',
+-                        help='disable visualization saving')
++        description="Language-guide Medical Image Segmentation"
++    )
++    parser.add_argument("--config", default="./config/training.yaml", type=str)
++    parser.add_argument(
++        "--ckpt",
++        default=None,
++        type=str,
++        help="checkpoint path (default: <run_dir>/checkpoints/best.ckpt or save_model/medseg.ckpt)",
++    )
++    parser.add_argument("--save_vis", dest="save_vis", action="store_true")
++    parser.add_argument("--no_save_vis", dest="save_vis", action="store_false")
+     parser.set_defaults(save_vis=True)
+-    parser.add_argument('--vis_dir',
+-                        default='./eval_vis',
+-                        type=str,
+-                        help='directory to save visualization results')
+-    parser.add_argument('--vis_num',
+-                        default=-1,
+-                        type=int,
+-                        help='number of samples to visualize (-1 = all)')
++    parser.add_argument(
++        "--vis_dir",
++        default=None,
++        type=str,
++        help="override vis dir (default: <run_dir>/eval/vis)",
++    )
++    parser.add_argument("--vis_num", default=-1, type=int)
++    parser.add_argument(
++        "--run_dir",
++        default=None,
++        type=str,
++        help="existing training run dir; eval outputs go to <run_dir>/eval/",
++    )
++    parser.add_argument(
++        "--exp_name",
++        default=None,
++        type=str,
++        help="if --run_dir not set, create a new eval run under the condition bucket",
++    )
++    parser.add_argument(
++        "--condition",
++        default=None,
++        type=str,
++        help="condition bucket under experiments/conditions/",
++    )
++    parser.add_argument("--runs_root", default=None, type=str)
+ 
+     args = parser.parse_args()
+     assert args.config is not None
+     cfg = config.load_cfg_from_cfg_file(args.config)
++    cfg._config_path = args.config
+     cfg.ckpt = args.ckpt
+     cfg.save_vis = args.save_vis
+     cfg.vis_dir = args.vis_dir
+     cfg.vis_num = args.vis_num
++    cfg.run_dir = args.run_dir
++    if args.exp_name:
++        cfg.experiment_name = args.exp_name
++    if args.condition:
++        cfg.experiment_condition = args.condition
++    if args.runs_root:
++        cfg.runs_root = args.runs_root
+     return cfg
+ 
+ 
+ def _image_paths(ds, idx, image_size):
+-    """Resolve original image / GT paths and stem for sample idx."""
+-    name = ds.image_list[idx]  # e.g. mask_xxx.png
+-    stem = os.path.splitext(name.replace('mask_', '', 1))[0]
+-    image_path = os.path.join(ds.root_path, 'Images', name.replace('mask_', '', 1))
+-    gt_path = os.path.join(ds.root_path, 'GTs', name)
+-    caption = ds.caption_list[idx] if hasattr(ds, 'caption_list') else None
++    name = ds.image_list[idx]
++    stem = os.path.splitext(name.replace("mask_", "", 1))[0]
++    image_path = os.path.join(ds.root_path, "Images", name.replace("mask_", "", 1))
++    gt_path = os.path.join(ds.root_path, "GTs", name)
++    caption = ds.caption_list[idx] if hasattr(ds, "caption_list") else None
+     return image_path, gt_path, stem, caption, image_size
+ 
+ 
+@@ -69,7 +96,6 @@ def save_visualizations(model, ds, dl, vis_dir, vis_num, image_size, device):
+ 
+     for batch in dl:
+         x, y = batch
+-        # move batch to device (Lightning module may already be on GPU)
+         if isinstance(x, (list, tuple)):
+             image, text = x
+             image = image.to(device)
+@@ -80,23 +106,21 @@ def save_visualizations(model, ds, dl, vis_dir, vis_num, image_size, device):
+         y = y.to(device)
+ 
+         preds = model(x)
+-        # preds: B,1,H,W in [0,1]
+         pred_bin = (preds > 0.5).float()
+         bsz = pred_bin.shape[0]
+ 
+         for i in range(bsz):
+             if vis_num >= 0 and saved >= vis_num:
+-                print(f'[vis] saved {saved} samples -> {vis_dir}')
++                print(f"[vis] saved {saved} samples -> {vis_dir}")
+                 return saved
+ 
+-            image_path, _, stem, caption, size = _image_paths(ds, sample_idx, image_size)
+-            gt_np = y[i].detach().cpu().numpy()
+-            pred_np = pred_bin[i].detach().cpu().numpy()
+-
++            image_path, _, stem, caption, size = _image_paths(
++                ds, sample_idx, image_size
++            )
+             save_eval_visuals(
+                 image_path=image_path,
+-                gt_mask=gt_np,
+-                pred_mask=pred_np,
++                gt_mask=y[i].detach().cpu().numpy(),
++                pred_mask=pred_bin[i].detach().cpu().numpy(),
+                 out_dir=vis_dir,
+                 stem=stem,
+                 image_size=tuple(size),
+@@ -108,47 +132,115 @@ def save_visualizations(model, ds, dl, vis_dir, vis_num, image_size, device):
+         if vis_num >= 0 and saved >= vis_num:
+             break
+ 
+-    print(f'[vis] saved {saved} samples -> {vis_dir}')
+-    print(f'      preds:        {os.path.join(vis_dir, "preds")}')
+-    print(f'      comparisons: {os.path.join(vis_dir, "comparisons")}')
++    print(f"[vis] saved {saved} samples -> {vis_dir}")
+     return saved
+ 
+ 
+-if __name__ == '__main__':
++def _resolve_run_and_ckpt(args):
++    if args.run_dir:
++        run_dir = Path(args.run_dir)
++        run_dir.mkdir(parents=True, exist_ok=True)
++        (run_dir / "eval").mkdir(parents=True, exist_ok=True)
++        (run_dir / "eval" / "vis").mkdir(parents=True, exist_ok=True)
++    else:
++        exp_name = resolve_experiment_name(args, args._config_path)
++        if not str(exp_name).startswith("eval_"):
++            exp_name = f"eval_{exp_name}"
++        condition = resolve_condition(args, exp_name.replace("eval_", "", 1))
++        run_dir = create_run_dir(
++            exp_name,
++            condition=condition,
++            batch_size=getattr(args, "valid_batch_size", None),
++            config_src=args._config_path,
++            runs_root=getattr(args, "runs_root", None),
++            meta={
++                "phase": "eval",
++                "config_path": args._config_path,
++                "ckpt": args.ckpt,
++            },
++        )
++
++    ckpt = args.ckpt
++    if not ckpt:
++        candidates = [
++            run_dir / "checkpoints" / "best.ckpt",
++            run_dir / "checkpoints" / f"{getattr(args, 'model_save_filename', 'medseg')}.ckpt",
++            Path("./save_model/medseg.ckpt"),
++        ]
++        # also any single ckpt under run checkpoints
++        ckpt_dir = run_dir / "checkpoints"
++        if ckpt_dir.is_dir():
++            ckpts = sorted(ckpt_dir.glob("*.ckpt"))
++            candidates = ckpts + candidates
++        for c in candidates:
++            if Path(c).is_file():
++                ckpt = str(c)
++                break
++    if not ckpt or not Path(ckpt).is_file():
++        raise FileNotFoundError(
++            f"checkpoint not found (ckpt={args.ckpt!r}, run_dir={run_dir})"
++        )
+ 
++    vis_dir = args.vis_dir or str(run_dir / "eval" / "vis")
++    return run_dir, ckpt, vis_dir
++
++
++if __name__ == "__main__":
+     args = get_parser()
++    run_dir, ckpt, vis_dir = _resolve_run_and_ckpt(args)
++    print(f"[exp] run_dir = {run_dir}")
++    print(f"[exp] ckpt    = {ckpt}")
+ 
+-    # load model
+     model = LanGuideMedSegWrapper(args)
+-
+-    checkpoint = torch.load(args.ckpt, map_location='cpu')["state_dict"]
++    checkpoint = torch.load(ckpt, map_location="cpu")["state_dict"]
+     model.load_state_dict(checkpoint, strict=True)
+ 
+-    # dataloader
+-    ds_test = QaTa(csv_path=args.test_csv_path,
+-                   root_path=args.test_root_path,
+-                   tokenizer=args.bert_type,
+-                   image_size=args.image_size,
+-                   mode='test')
+-    dl_test = DataLoader(ds_test, batch_size=args.valid_batch_size, shuffle=False, num_workers=8)
+-
+-    # metrics on test set
+-    trainer = pl.Trainer(accelerator='gpu', devices=1)
++    ds_test = QaTa(
++        csv_path=args.test_csv_path,
++        root_path=args.test_root_path,
++        tokenizer=args.bert_type,
++        image_size=args.image_size,
++        mode="test",
++    )
++    dl_test = DataLoader(
++        ds_test, batch_size=args.valid_batch_size, shuffle=False, num_workers=8
++    )
++
++    trainer = pl.Trainer(
++        accelerator="gpu",
++        devices=1,
++        default_root_dir=str(run_dir / "eval"),
++        logger=False,
++        enable_checkpointing=False,
++    )
+     model.eval()
+-    trainer.test(model, dl_test)
++    results = trainer.test(model, dl_test)
++
++    metrics = {
++        "finished_at": datetime.now().isoformat(timespec="seconds"),
++        "ckpt": ckpt,
++        "run_dir": str(run_dir),
++        "n_test": len(ds_test),
++        "test_metrics": results[0] if results else {},
++    }
++    metrics_path = run_dir / "eval" / "metrics.json"
++    metrics_path.write_text(
++        json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8"
++    )
++    print(f"[exp] wrote {metrics_path}")
+ 
+-    # segmentation instance images + GT comparison figures
+     if args.save_vis:
+         device = next(model.parameters()).device
+-        if str(device) == 'cpu' and torch.cuda.is_available():
++        if str(device) == "cpu" and torch.cuda.is_available():
+             model = model.cuda()
+             device = next(model.parameters()).device
+         save_visualizations(
+             model=model,
+             ds=ds_test,
+             dl=dl_test,
+-            vis_dir=args.vis_dir,
++            vis_dir=vis_dir,
+             vis_num=args.vis_num,
+             image_size=args.image_size,
+             device=device,
+         )
++        print(f"[exp] vis -> {vis_dir}")
+diff --git a/train.py b/train.py
+index e88c8b5..29249a7 100644
+--- a/train.py
++++ b/train.py
+@@ -1,91 +1,244 @@
++import argparse
++import json
++import os
++import shutil
++import sys
++from datetime import datetime
++from pathlib import Path
++
+ import torch
++import torch.multiprocessing
+ from torch.utils.data import DataLoader
+-from utils.dataset import QaTa
++
++import pytorch_lightning as pl
++from pytorch_lightning.callbacks import EarlyStopping, ModelCheckpoint
++from pytorch_lightning.loggers import CSVLogger, TensorBoardLogger
++
+ import utils.config as config
+-from torch.optim import lr_scheduler
+ from engine.wrapper import LanGuideMedSegWrapper
++from utils.dataset import QaTa
++from utils.experiment import (
++    create_run_dir,
++    resolve_condition,
++    resolve_experiment_name,
++)
+ 
+-import pytorch_lightning as pl    
+-from torchmetrics import Accuracy,Dice
+-from torchmetrics.classification import BinaryJaccardIndex
+-from pytorch_lightning.callbacks import ModelCheckpoint,EarlyStopping
+-
+-import torch.multiprocessing
+-torch.multiprocessing.set_sharing_strategy('file_system')
+-import argparse
++torch.multiprocessing.set_sharing_strategy("file_system")
+ 
+ 
+ def get_parser():
+     parser = argparse.ArgumentParser(
+-        description='Language-guide Medical Image Segmentation')
+-    parser.add_argument('--config',
+-                        default='./config/training.yaml',
+-                        type=str,
+-                        help='config file')
+-
++        description="Language-guide Medical Image Segmentation"
++    )
++    parser.add_argument(
++        "--config",
++        default="./config/training.yaml",
++        type=str,
++        help="config file",
++    )
++    parser.add_argument(
++        "--exp_name",
++        default=None,
++        type=str,
++        help="override experiment_name (used in run folder name)",
++    )
++    parser.add_argument(
++        "--condition",
++        default=None,
++        type=str,
++        help="experiment condition bucket (folder under experiments/conditions/)",
++    )
++    parser.add_argument(
++        "--runs_root",
++        default=None,
++        type=str,
++        help="override runs root (default: experiments/conditions/<condition>/runs)",
++    )
+     args = parser.parse_args()
+     assert args.config is not None
+     cfg = config.load_cfg_from_cfg_file(args.config)
+-
++    cfg._config_path = args.config
++    if args.exp_name:
++        cfg.experiment_name = args.exp_name
++    if args.condition:
++        cfg.experiment_condition = args.condition
++    if args.runs_root:
++        cfg.runs_root = args.runs_root
+     return cfg
+ 
+ 
+-if __name__ == '__main__':
+-
+-    args = get_parser()
+-    print("cuda:",torch.cuda.is_available())
+-
+-    ds_train = QaTa(csv_path=args.train_csv_path,
+-                    root_path=args.train_root_path,
+-                    tokenizer=args.bert_type,
+-                    image_size=args.image_size,
+-                    mode='train')
+-
+-    ds_valid = QaTa(csv_path=args.train_csv_path,
+-                    root_path=args.train_root_path,
+-                    tokenizer=args.bert_type,
+-                    image_size=args.image_size,
+-                    mode='valid')
+-
++def _dump_train_summary(run_dir: Path, model, trainer, model_ckpt: ModelCheckpoint):
++    summary = {
++        "finished_at": datetime.now().isoformat(timespec="seconds"),
++        "best_model_path": getattr(model_ckpt, "best_model_path", None),
++        "best_model_score": None,
++        "current_epoch": int(getattr(trainer, "current_epoch", -1)),
++    }
++    try:
++        score = model_ckpt.best_model_score
++        if score is not None:
++            summary["best_model_score"] = float(score)
++    except Exception:
++        pass
++    try:
++        hist = model.get_history()
++        if hist is not None and len(hist):
++            summary["history_csv"] = str(run_dir / "metrics_history.csv")
++            hist.to_csv(run_dir / "metrics_history.csv", index=False)
++            # last row snapshot
++            summary["last_epoch"] = hist.iloc[-1].to_dict()
++            if "val_dice" in hist.columns:
++                best_idx = hist["val_dice"].astype(float).idxmax()
++                summary["best_val_dice_row"] = hist.loc[best_idx].to_dict()
++    except Exception as exc:  # noqa: BLE001
++        summary["history_error"] = str(exc)
++
++    (run_dir / "train_summary.json").write_text(
++        json.dumps(summary, ensure_ascii=False, indent=2, default=str),
++        encoding="utf-8",
++    )
+ 
+-    dl_train = DataLoader(ds_train, batch_size=args.train_batch_size, shuffle=True, num_workers=args.train_batch_size)
+-    dl_valid = DataLoader(ds_valid, batch_size=args.valid_batch_size, shuffle=False, num_workers=args.valid_batch_size)
+ 
+-    if not hasattr(args, 'lr'):
+-        args.lr = 0.0003 # 对应你 yaml 里的默认值
++if __name__ == "__main__":
++    args = get_parser()
++    print("cuda:", torch.cuda.is_available())
++
++    if not hasattr(args, "lr"):
++        args.lr = 0.0003
++    if hasattr(args, "TRAIN") and isinstance(args.TRAIN, dict) and "lr" in args.TRAIN:
++        args.lr = args.TRAIN["lr"]
++
++    exp_name = resolve_experiment_name(args, args._config_path)
++    condition = resolve_condition(args, exp_name)
++    runs_root = getattr(args, "runs_root", None)
++    run_dir = create_run_dir(
++        exp_name,
++        condition=condition,
++        batch_size=getattr(args, "train_batch_size", None),
++        lr=getattr(args, "lr", None),
++        config_src=args._config_path,
++        runs_root=runs_root,
++        data_ref={
++            "train_csv_path": args.train_csv_path,
++            "test_csv_path": getattr(args, "test_csv_path", None),
++            "train_root_path": getattr(args, "train_root_path", None),
++            "test_root_path": getattr(args, "test_root_path", None),
++        },
++        description=f"Training condition `{condition}` (experiment_name={exp_name}).",
++        meta={
++            "phase": "train",
++            "config_path": args._config_path,
++            "train_csv_path": args.train_csv_path,
++            "test_csv_path": getattr(args, "test_csv_path", None),
++            "model_save_filename": getattr(args, "model_save_filename", "medseg"),
++            "cmdline": " ".join(sys.argv),
++        },
++    )
++    args.run_dir = str(run_dir)
++    args.model_save_path = str(run_dir / "checkpoints")
++    print(f"[exp] run_dir = {run_dir}")
++
++    # mirror stdout/stderr into run log while still printing to console
++    log_path = run_dir / "logs" / "train.log"
++
++    class _Tee:
++        def __init__(self, stream, path):
++            self.stream = stream
++            self.file = open(path, "a", encoding="utf-8")
++
++        def write(self, data):
++            self.stream.write(data)
++            self.file.write(data)
++            self.file.flush()
++
++        def flush(self):
++            self.stream.flush()
++            self.file.flush()
++
++    sys.stdout = _Tee(sys.stdout, log_path)
++    sys.stderr = _Tee(sys.stderr, log_path)
++
++    ds_train = QaTa(
++        csv_path=args.train_csv_path,
++        root_path=args.train_root_path,
++        tokenizer=args.bert_type,
++        image_size=args.image_size,
++        mode="train",
++    )
++    ds_valid = QaTa(
++        csv_path=args.train_csv_path,
++        root_path=args.train_root_path,
++        tokenizer=args.bert_type,
++        image_size=args.image_size,
++        mode="valid",
++    )
+ 
+-    if hasattr(args, 'TRAIN') and 'lr' in args.TRAIN:
+-        args.lr = args.TRAIN['lr']
++    dl_train = DataLoader(
++        ds_train,
++        batch_size=args.train_batch_size,
++        shuffle=True,
++        num_workers=args.train_batch_size,
++    )
++    dl_valid = DataLoader(
++        ds_valid,
++        batch_size=args.valid_batch_size,
++        shuffle=False,
++        num_workers=args.valid_batch_size,
++    )
+ 
+     model = LanGuideMedSegWrapper(args)
+ 
+-    ## 1. setting recall function
++    ckpt_name = getattr(args, "model_save_filename", None) or exp_name
+     model_ckpt = ModelCheckpoint(
+         dirpath=args.model_save_path,
+-        filename=args.model_save_filename,
+-        monitor='val_loss',
++        filename=ckpt_name,
++        monitor="val_loss",
+         save_top_k=1,
+-        mode='min',
++        mode="min",
+         verbose=True,
+     )
+-
+-    early_stopping = EarlyStopping(monitor = 'val_loss',
+-                            patience=args.patience,
+-                            mode = 'min'
++    early_stopping = EarlyStopping(
++        monitor="val_loss",
++        patience=args.patience,
++        mode="min",
+     )
+ 
+-    ## 2. setting trainer
+-
+-    trainer = pl.Trainer(logger=True,
+-                        min_epochs=args.min_epochs,max_epochs=args.max_epochs,
+-                        accelerator='gpu', 
+-                        devices=args.device,
+-                        callbacks=[model_ckpt,early_stopping],
+-                        enable_progress_bar=False,
+-                        ) 
++    tb_logger = TensorBoardLogger(
++        save_dir=str(run_dir / "lightning_logs"),
++        name="tb",
++        version="",
++    )
++    csv_logger = CSVLogger(
++        save_dir=str(run_dir / "lightning_logs"),
++        name="csv",
++        version="",
++    )
+ 
+-    ## 3. start training
+-    print('start training')
+-    trainer.fit(model,dl_train,dl_valid)
+-    print('done training')
++    trainer = pl.Trainer(
++        logger=[tb_logger, csv_logger],
++        min_epochs=args.min_epochs,
++        max_epochs=args.max_epochs,
++        accelerator="gpu",
++        devices=args.device,
++        callbacks=[model_ckpt, early_stopping],
++        enable_progress_bar=False,
++        default_root_dir=str(run_dir),
++    )
+ 
++    print("start training")
++    trainer.fit(model, dl_train, dl_valid)
++    print("done training")
++
++    _dump_train_summary(run_dir, model, trainer, model_ckpt)
++
++    # convenience pointer for evaluate defaults
++    best = getattr(model_ckpt, "best_model_path", "") or ""
++    if best and Path(best).is_file():
++        latest = run_dir / "checkpoints" / "best.ckpt"
++        try:
++            if Path(best).resolve() != latest.resolve():
++                shutil.copy2(best, latest)
++        except Exception:
++            pass
++        (run_dir / "BEST_CKPT.txt").write_text(best + "\n", encoding="utf-8")
++    print(f"[exp] artifacts saved under {run_dir}")

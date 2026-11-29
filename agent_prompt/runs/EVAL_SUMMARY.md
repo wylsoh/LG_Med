@@ -65,12 +65,26 @@ QaTa test（n=2113，`medseg.ckpt`）：
 
 结论：agent 提示相对 empty/bad **有真实增益**；refine 再 +~0.05，但仍低于 gt_text ~0.12。详见 `CONTINUE.md` §5。
 
+## 4) Mask 接地提示变体（推理换文，未重训）
+
+`eval_prompt_variants.py` smoke n=128：
+
+| condition | Dice | IoU |
+|-----------|-----:|----:|
+| gt_original | 0.798 | 0.703 |
+| mask_classic | 0.781 | 0.679 |
+| mask_rich | 0.745 | 0.635 |
+
+旧权重偏好原标注分布；rich/classic 需重训才有意义。见 `CONTINUE.md` §8。
+
 ## 文件
 
 - `EVAL_SUMMARY.md`：本摘要  
-- `../CONTINUE.md`：实验记忆 / 接着跑（§5 已填真实 Dice）  
+- `../CONTINUE.md`：实验记忆 / 接着跑  
 - `eval_qata_test.json` / `eval_mosmed_test.json`：代理评估  
 - `eval_langguide_smoke.json` / `eval_langguide_test.json`：真实 LanGuide Dice  
+- `eval_prompt_variants_smoke.json`：mask classic/rich 推理对比  
 - `eval_*.log`：终端表  
+
 
 

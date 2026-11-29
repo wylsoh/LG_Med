@@ -1,0 +1,5 @@
+{
+  "status": "legacy_archive_while_training_may_still_be_running",
+  "live_log": "log_file/train_rich.log",
+  "live_ckpt": "save_model/medseg_rich.ckpt"
+}

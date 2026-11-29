@@ -1,0 +1,5 @@
+{
+  "train_csv": "./data/qata_prompt_enriched/train_classic.csv",
+  "test_csv": "./data/qata_prompt_enriched/test_classic.csv",
+  "source_csv": "./data/qata_prompt_enriched/train.csv"
+}

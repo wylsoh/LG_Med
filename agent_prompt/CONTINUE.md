@@ -185,21 +185,68 @@ smoke: agent_prompt/runs/eval_langguide_smoke.json (n=64)
 
 ---
 
-## 8. 建议的下一刀实验（按优先级）
+## 8. Mask 接地的更准/更丰富训练提示（进行中）
 
-1. ~~**AutoDL 跑通** `eval_agent_langguide.py`，填 §5。~~ **已完成**（全量 n=2113）。  
-2. 若 refined Dice 相对 draft/gt 有差距：改 refine 策略（少改 quantity、多用 laterality/location）。  
-3. 闭环用真实 `segment_fn` 反馈（非 GT mask oracle），更接近「无文本推理」。  
-4. 与基线 `evaluate.py`（gt 文本）并表：no-text / gt / agent_refined。  
-5. 可选：OpenAI backend（`OPENAI_API_KEY`）做措辞多样性，不作为主结果。
+原 QaTa 文本几乎只有 Bilateral/Unilateral + 数量 + 肺区。已从 **GT mask** 生成几何对齐提示，并加短 extent 词（仍适配 CXR-BERT `max_length=24`）：
+
+| 变体 | 例子 | 用途 |
+|------|------|------|
+| `Description` | 原 LViT 标注 | 基线 |
+| `Description_mask_classic` | 同模板，方位/侧别来自 mask | 更准的三槽训练标签 |
+| `Description_mask_rich` | `Extensive/Moderate/Focal` + 同上 | 比「就两个性质词」更有区分度 |
+
+产物（`data/` gitignore，仅本机）：
+- `data/qata_prompt_enriched/{train,test}.csv` — 三列并存  
+- `data/qata_prompt_enriched/train_{classic,rich}.csv` — 可直接当 `Description` 训练  
+- `scripts/generate_training_prompts.py` / `export_prompt_csv_for_training.py`  
+- `agent_prompt/rich_prompts.py`  
+- smoke：`runs/eval_prompt_variants_smoke.json`（n=128，**未重训**）
+
+| condition | Dice | IoU | n |
+|-----------|-----:|----:|--:|
+| gt_original | 0.798 | 0.703 | 128 |
+| mask_classic | 0.781 | 0.679 | 128 |
+| mask_rich | 0.745 | 0.635 | 128 |
+
+解读：当前 `medseg.ckpt` 在 **原分布** 上最好；rich 的 extent 词对旧权重是 OOD，推理直接换文会掉点。**要用更准/更丰富提示，需要按新 CSV 重训。**
+
+重训示例：
+
+```bash
+# 1) 已生成 enriched CSV 后，导出 drop-in：
+python scripts/export_prompt_csv_for_training.py \
+  --src data/qata_prompt_enriched/train.csv \
+  --column Description_mask_rich \
+  --out data/qata_prompt_enriched/train_rich.csv
+
+# 2) 改 config/training.yaml 的 DATA.train_csv_path / test_csv_path
+#    指向 train_rich.csv / test_rich.csv（root 路径不变）
+# 3) python train.py --config ./config/training.yaml
+```
 
 ---
 
-## 9. 给新会话的开场提示（可复制）
+## 8.1 实验条件归档与代码版本（2026-11-30）
+
+按条件分类：`experiments/conditions/{baseline_qata,rich_prompt,mask_classic,agent_prompt_eval}/`。  
+每次 `train.py` 会在对应 `runs/<时间戳>_.../` 下冻结 `code_snapshot/` + `code_version.json`（含 git HEAD 与 dirty diff）。  
+总表：`experiments/REGISTRY.md`。回溯：`python scripts/restore_code_snapshot.py <run_dir> --apply`。
+
+## 9. 建议的下一刀实验（按优先级）
+
+1. ~~**AutoDL 跑通** `eval_agent_langguide.py`，填 §5。~~ **已完成**（全量 n=2113）。  
+2. ~~生成 mask-classic / mask-rich 训练 CSV。~~ **已完成**；下一步：**用 classic 或 rich 重训** 再 `evaluate.py` / `eval_prompt_variants.py`。  
+3. 若 refined Dice 相对 draft/gt 有差距：改 refine 策略（少改 quantity、多用 laterality/location）。  
+4. 闭环用真实 `segment_fn` 反馈（非 GT mask oracle）。  
+5. 可选：OpenAI backend 做措辞多样性（非主结果）。
+
+---
+
+## 10. 给新会话的开场提示（可复制）
 
 ```text
 请读 agent_prompt/CONTINUE.md 和 agent_prompt/runs/EVAL_SUMMARY.md。
 当前在分支 cursor/agent-prompt-loop-6758。
-目标：在 AutoDL 上跑 eval_agent_langguide.py，把真实 Dice 填进 CONTINUE.md §5，
-并提交 runs/eval_langguide_*.json。
+已有 data/qata_prompt_enriched/ 与 eval_prompt_variants_smoke.json。
+下一步：用 Description_mask_classic 或 Description_mask_rich 重训 LanGuide，再比 Dice。
 ```

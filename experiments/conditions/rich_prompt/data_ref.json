@@ -1,0 +1,7 @@
+{
+  "train_csv": "./data/qata_prompt_enriched/train_rich.csv",
+  "test_csv": "./data/qata_prompt_enriched/test_rich.csv",
+  "source_csv": "./data/qata_prompt_enriched/train.csv",
+  "legacy_ckpt": "./save_model/medseg_rich.ckpt",
+  "config": "./config/training_rich.yaml"
+}

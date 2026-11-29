@@ -1,0 +1,5 @@
+{
+  "train_csv": "../autodl-tmp/data/QaTa-COV19-v2/prompt/train.csv",
+  "test_csv": "../autodl-tmp/data/QaTa-COV19-v2/prompt/test.csv",
+  "legacy_ckpt": "./save_model/medseg.ckpt"
+}

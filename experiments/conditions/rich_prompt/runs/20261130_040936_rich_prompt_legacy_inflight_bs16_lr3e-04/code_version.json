@@ -1,0 +1,43 @@
+{
+  "captured_at": "2026-11-30T04:09:36",
+  "git_head": "42fa077c1a6a583734348e58c0fdec0d7774b129",
+  "git_branch": "cursor/agent-prompt-loop-6758",
+  "git_dirty": true,
+  "snapshot_paths": [
+    "train.py",
+    "evaluate.py",
+    "eval_agent_langguide.py",
+    "eval_prompt_variants.py",
+    "engine",
+    "utils",
+    "config",
+    "agent_prompt",
+    "scripts/generate_training_prompts.py",
+    "scripts/export_prompt_csv_for_training.py"
+  ],
+  "missing_paths": [],
+  "untracked_files": [
+    "config/training_rich.yaml",
+    "experiments/conditions/README.md",
+    "experiments/conditions/agent_prompt_eval/README.md",
+    "experiments/conditions/agent_prompt_eval/artifacts/CONTINUE.md",
+    "experiments/conditions/agent_prompt_eval/artifacts/EVAL_SUMMARY.md",
+    "experiments/conditions/agent_prompt_eval/artifacts/eval_langguide_smoke.json",
+    "experiments/conditions/agent_prompt_eval/artifacts/eval_langguide_test.json",
+    "experiments/conditions/agent_prompt_eval/artifacts/eval_prompt_variants_smoke.json",
+    "experiments/conditions/agent_prompt_eval/data_ref.json",
+    "experiments/conditions/baseline_qata/README.md",
+    "experiments/conditions/baseline_qata/data_ref.json",
+    "experiments/conditions/mask_classic/README.md",
+    "experiments/conditions/mask_classic/data_ref.json",
+    "experiments/conditions/rich_prompt/README.md",
+    "experiments/conditions/rich_prompt/data_ref.json",
+    "experiments/conditions/rich_prompt/runs/20261130_040936_rich_prompt_legacy_inflight_bs16_lr3e-04/config.yaml",
+    "experiments/runs/README.md",
+    "scripts/export_prompt_csv_for_training.py",
+    "scripts/init_experiment_conditions.py",
+    "utils/experiment.py"
+  ],
+  "diff_patch": "git_diff.patch",
+  "note": "Restore by copying code_snapshot/* back to repo root, or checkout git_head and apply git_diff.patch if dirty."
+}

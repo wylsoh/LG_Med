@@ -15,6 +15,10 @@ TRAIN:
   model_save_path: ./save_model
   model_save_filename: medseg
 
+  # Per-condition runs: experiments/conditions/<condition>/runs/<timestamp>_...
+  experiment_name: baseline_qata
+  experiment_condition: baseline_qata
+
 MODEL:
   bert_type: ./lib/BiomedVLP-CXR-BERT-specialized
   vision_type: ./lib/convnext-tiny-224

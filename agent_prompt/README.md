@@ -31,6 +31,22 @@ export OPENAI_API_KEY=sk-...
 python3 demo_agent_loop.py --backend openai --bad-init
 ```
 
+## 更准 / 更丰富的训练提示（mask 接地）
+
+不满足于只有 Bilateral/Unilateral 两档时，可从 GT mask 生成几何对齐提示，并加 Focal/Moderate/Extensive：
+
+```bash
+python scripts/generate_training_prompts.py --split both
+python scripts/export_prompt_csv_for_training.py \
+  --src data/qata_prompt_enriched/train.csv \
+  --column Description_mask_rich \
+  --out data/qata_prompt_enriched/train_rich.csv
+# 将 training.yaml 的 train/test csv 指到 train_rich.csv / test_rich.csv 后重训
+python eval_prompt_variants.py --limit 128   # 旧权重上推理换文对比（预期原标注更高）
+```
+
+详见 `CONTINUE.md` §8。
+
 ## 接回 LanGuideMedSeg（AutoDL / 服务器）
 
 Cloud Agent 没有 `autodl-tmp` 数据与 `medseg.ckpt`，真实 Dice 需在服务器上跑：

@@ -14,6 +14,18 @@ save_model/
 # 评估可视化输出
 eval_vis/
 
+# 按实验分目录的运行产物（README / REGISTRY / meta 可提交）
+experiments/conditions/*/runs/*/checkpoints/
+experiments/conditions/*/runs/*/lightning_logs/
+experiments/conditions/*/runs/*/logs/
+experiments/conditions/*/runs/*/eval/vis/
+experiments/conditions/*/runs/*/eval/**/*.png
+experiments/conditions/*/runs/*/*.ckpt
+experiments/conditions/*/runs/*/code_snapshot/
+experiments/runs/*/checkpoints/
+experiments/runs/*/lightning_logs/
+experiments/runs/*/logs/
+
 # 本机运行日志（归档副本在 experiments/local_autodl/）
 lightning_logs/
 log_file/

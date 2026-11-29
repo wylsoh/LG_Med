@@ -11,11 +11,11 @@ word (Focal / Moderate / Extensive) that still fits CXR-BERT max_length=24.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import List, Optional, Sequence, Tuple
+from typing import List, Optional, Sequence
 
 import numpy as np
 
-from .features import ZONES, mask_zone_occupation
+from .features import mask_zone_occupation
 from .prompt_agent import NUM_WORDS, compose_prompt
 
 

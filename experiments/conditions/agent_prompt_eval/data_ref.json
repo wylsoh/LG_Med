@@ -1,0 +1,7 @@
+{
+  "summary": "./agent_prompt/runs/EVAL_SUMMARY.md",
+  "langguide_full": "./agent_prompt/runs/eval_langguide_test.json",
+  "langguide_smoke": "./agent_prompt/runs/eval_langguide_smoke.json",
+  "prompt_variants_smoke": "./agent_prompt/runs/eval_prompt_variants_smoke.json",
+  "continue": "./agent_prompt/CONTINUE.md"
+}
