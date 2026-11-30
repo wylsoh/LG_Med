@@ -1,0 +1,358 @@
+Explicitly passing a `revision` is encouraged when loading a model with custom code to ensure no malicious code has been contributed in a newer revision.
+Explicitly passing a `revision` is encouraged when loading a model with custom code to ensure no malicious code has been contributed in a newer revision.
+/home/hjj/anaconda3/envs/languided/lib/python3.8/site-packages/transformers/modeling_utils.py:399: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  return torch.load(checkpoint_file, map_location="cpu")
+Some weights of the model checkpoint at ./lib/convnext-tiny-224 were not used when initializing ConvNextModel: ['bert.encoder.layer.2.attention.output.dense.weight', 'bert.encoder.layer.1.attention.self.query.weight', 'bert.encoder.layer.4.output.LayerNorm.bias', 'bert.encoder.layer.11.attention.self.key.bias', 'bert.encoder.layer.11.attention.self.value.bias', 'bert.encoder.layer.4.output.dense.weight', 'bert.encoder.layer.5.output.dense.bias', 'bert.encoder.layer.9.output.dense.weight', 'bert.encoder.layer.6.output.LayerNorm.bias', 'bert.encoder.layer.10.output.LayerNorm.bias', 'bert.encoder.layer.2.attention.self.value.bias', 'bert.encoder.layer.7.attention.output.dense.weight', 'bert.encoder.layer.10.intermediate.dense.weight', 'bert.encoder.layer.10.attention.output.dense.bias', 'bert.encoder.layer.1.output.dense.weight', 'bert.encoder.layer.0.intermediate.dense.weight', 'bert.encoder.layer.2.attention.self.key.bias', 'bert.encoder.layer.9.intermediate.dense.bias', 'bert.encoder.layer.8.attention.self.key.weight', 'bert.embeddings.token_type_embeddings.weight', 'bert.encoder.layer.5.attention.self.query.weight', 'bert.encoder.layer.8.attention.self.value.weight', 'bert.encoder.layer.1.attention.output.LayerNorm.bias', 'bert.encoder.layer.0.output.LayerNorm.weight', 'bert.encoder.layer.6.attention.self.key.bias', 'bert.encoder.layer.10.attention.output.LayerNorm.weight', 'bert.embeddings.word_embeddings.weight', 'bert.encoder.layer.4.attention.output.dense.weight', 'bert.encoder.layer.7.attention.self.query.weight', 'bert.encoder.layer.1.intermediate.dense.bias', 'bert.encoder.layer.4.attention.output.LayerNorm.bias', 'bert.encoder.layer.4.attention.self.value.bias', 'bert.encoder.layer.9.attention.self.value.bias', 'bert.encoder.layer.10.intermediate.dense.bias', 'bert.encoder.layer.11.attention.self.query.weight', 'bert.encoder.layer.3.output.dense.weight', 'bert.encoder.layer.9.attention.self.query.weight', 'bert.encoder.layer.4.output.LayerNorm.weight', 'bert.encoder.layer.5.attention.self.key.bias', 'bert.encoder.layer.8.attention.self.query.weight', 'bert.encoder.layer.10.attention.self.query.bias', 'bert.encoder.layer.9.attention.output.dense.weight', 'bert.encoder.layer.1.attention.self.value.bias', 'bert.encoder.layer.6.attention.self.value.weight', 'bert.encoder.layer.5.attention.output.LayerNorm.bias', 'bert.encoder.layer.8.output.dense.bias', 'bert.encoder.layer.2.attention.self.key.weight', 'bert.encoder.layer.4.attention.output.LayerNorm.weight', 'bert.encoder.layer.3.output.dense.bias', 'bert.encoder.layer.3.attention.self.value.bias', 'bert.encoder.layer.8.attention.self.value.bias', 'bert.encoder.layer.8.output.LayerNorm.weight', 'bert.encoder.layer.9.attention.self.key.weight', 'bert.encoder.layer.6.intermediate.dense.weight', 'bert.encoder.layer.9.attention.self.query.bias', 'bert.encoder.layer.10.output.dense.weight', 'bert.encoder.layer.9.output.dense.bias', 'bert.encoder.layer.11.attention.output.LayerNorm.weight', 'bert.encoder.layer.6.output.LayerNorm.weight', 'bert.encoder.layer.4.intermediate.dense.bias', 'bert.encoder.layer.0.attention.self.value.weight', 'bert.encoder.layer.5.output.LayerNorm.weight', 'bert.encoder.layer.6.output.dense.bias', 'bert.encoder.layer.10.attention.self.key.weight', 'bert.encoder.layer.2.output.dense.weight', 'bert.encoder.layer.5.attention.self.key.weight', 'bert.encoder.layer.8.output.dense.weight', 'bert.encoder.layer.10.attention.self.key.bias', 'bert.encoder.layer.0.attention.output.LayerNorm.bias', 'bert.encoder.layer.5.attention.self.value.bias', 'bert.encoder.layer.6.attention.self.value.bias', 'bert.encoder.layer.2.output.LayerNorm.bias', 'cls_projection_head.LayerNorm.weight', 'bert.encoder.layer.11.attention.output.dense.weight', 'bert.encoder.layer.3.attention.self.key.bias', 'bert.encoder.layer.8.intermediate.dense.weight', 'bert.encoder.layer.2.attention.self.query.bias', 'cls.predictions.transform.LayerNorm.weight', 'bert.encoder.layer.5.attention.self.query.bias', 'bert.encoder.layer.11.attention.self.query.bias', 'bert.encoder.layer.2.attention.output.LayerNorm.bias', 'bert.encoder.layer.11.output.dense.bias', 'bert.encoder.layer.4.attention.self.query.bias', 'bert.encoder.layer.7.intermediate.dense.weight', 'bert.encoder.layer.0.attention.self.key.bias', 'bert.encoder.layer.7.output.dense.weight', 'bert.encoder.layer.1.attention.output.LayerNorm.weight', 'bert.encoder.layer.11.attention.self.key.weight', 'bert.encoder.layer.11.attention.output.dense.bias', 'bert.encoder.layer.8.attention.self.key.bias', 'bert.encoder.layer.5.attention.self.value.weight', 'bert.encoder.layer.9.intermediate.dense.weight', 'bert.encoder.layer.8.attention.output.LayerNorm.weight', 'bert.encoder.layer.7.attention.self.key.weight', 'bert.encoder.layer.6.attention.self.key.weight', 'bert.encoder.layer.7.attention.output.LayerNorm.weight', 'cls.predictions.transform.dense.weight', 'bert.encoder.layer.11.output.LayerNorm.bias', 'bert.encoder.layer.10.attention.self.value.weight', 'bert.encoder.layer.4.attention.self.key.bias', 'bert.encoder.layer.9.attention.output.LayerNorm.bias', 'bert.encoder.layer.9.output.LayerNorm.weight', 'bert.encoder.layer.9.attention.output.LayerNorm.weight', 'bert.encoder.layer.0.attention.output.LayerNorm.weight', 'bert.encoder.layer.4.attention.output.dense.bias', 'bert.encoder.layer.11.attention.self.value.weight', 'bert.encoder.layer.3.attention.self.value.weight', 'bert.encoder.layer.0.attention.output.dense.weight', 'bert.encoder.layer.7.attention.self.value.weight', 'bert.encoder.layer.0.attention.self.query.weight', 'bert.encoder.layer.0.output.dense.bias', 'bert.encoder.layer.1.output.LayerNorm.bias', 'bert.encoder.layer.9.attention.self.value.weight', 'bert.encoder.layer.6.intermediate.dense.bias', 'bert.encoder.layer.11.output.LayerNorm.weight', 'bert.encoder.layer.6.attention.output.dense.bias', 'bert.encoder.layer.4.attention.self.query.weight', 'bert.encoder.layer.10.attention.self.query.weight', 'bert.encoder.layer.11.attention.output.LayerNorm.bias', 'bert.encoder.layer.8.attention.output.dense.bias', 'bert.encoder.layer.2.intermediate.dense.weight', 'bert.encoder.layer.2.intermediate.dense.bias', 'bert.encoder.layer.1.attention.self.key.bias', 'bert.encoder.layer.1.attention.self.key.weight', 'bert.encoder.layer.2.output.LayerNorm.weight', 'bert.encoder.layer.3.attention.self.query.bias', 'bert.encoder.layer.5.attention.output.dense.weight', 'bert.encoder.layer.5.output.dense.weight', 'bert.encoder.layer.10.attention.self.value.bias', 'bert.encoder.layer.3.intermediate.dense.weight', 'bert.encoder.layer.0.output.dense.weight', 'bert.encoder.layer.9.attention.self.key.bias', 'bert.encoder.layer.2.attention.output.dense.bias', 'cls.predictions.decoder.weight', 'bert.encoder.layer.11.intermediate.dense.weight', 'bert.encoder.layer.6.attention.self.query.weight', 'cls.predictions.decoder.bias', 'bert.encoder.layer.4.intermediate.dense.weight', 'bert.encoder.layer.9.output.LayerNorm.bias', 'cls_projection_head.LayerNorm.bias', 'bert.encoder.layer.8.attention.output.dense.weight', 'bert.encoder.layer.3.intermediate.dense.bias', 'bert.encoder.layer.6.attention.output.dense.weight', 'bert.encoder.layer.7.output.LayerNorm.weight', 'bert.encoder.layer.0.output.LayerNorm.bias', 'bert.encoder.layer.7.output.LayerNorm.bias', 'bert.encoder.layer.5.intermediate.dense.bias', 'cls.predictions.transform.LayerNorm.bias', 'bert.encoder.layer.4.output.dense.bias', 'cls.predictions.bias', 'bert.encoder.layer.7.output.dense.bias', 'bert.embeddings.LayerNorm.bias', 'bert.encoder.layer.5.attention.output.LayerNorm.weight', 'bert.encoder.layer.3.attention.output.dense.weight', 'bert.encoder.layer.10.output.LayerNorm.weight', 'bert.encoder.layer.10.output.dense.bias', 'bert.encoder.layer.5.attention.output.dense.bias', 'bert.encoder.layer.3.attention.output.LayerNorm.weight', 'cls_projection_head.dense_to_hidden.bias', 'bert.encoder.layer.8.output.LayerNorm.bias', 'bert.encoder.layer.1.attention.self.query.bias', 'bert.encoder.layer.6.attention.self.query.bias', 'bert.encoder.layer.9.attention.output.dense.bias', 'bert.encoder.layer.1.attention.self.value.weight', 'bert.encoder.layer.1.output.dense.bias', 'bert.encoder.layer.2.attention.output.LayerNorm.weight', 'bert.encoder.layer.3.attention.output.dense.bias', 'bert.encoder.layer.2.output.dense.bias', 'bert.encoder.layer.6.attention.output.LayerNorm.weight', 'bert.encoder.layer.1.attention.output.dense.bias', 'bert.encoder.layer.5.output.LayerNorm.bias', 'bert.encoder.layer.7.attention.self.value.bias', 'bert.encoder.layer.7.attention.output.dense.bias', 'bert.encoder.layer.11.intermediate.dense.bias', 'bert.embeddings.position_ids', 'bert.encoder.layer.8.attention.self.query.bias', 'bert.encoder.layer.7.attention.self.key.bias', 'bert.encoder.layer.11.output.dense.weight', 'bert.encoder.layer.8.intermediate.dense.bias', 'cls_projection_head.dense_to_output.bias', 'bert.embeddings.LayerNorm.weight', 'bert.encoder.layer.3.attention.output.LayerNorm.bias', 'bert.encoder.layer.3.output.LayerNorm.weight', 'bert.embeddings.position_embeddings.weight', 'cls.predictions.transform.dense.bias', 'bert.encoder.layer.4.attention.self.key.weight', 'bert.encoder.layer.3.attention.self.query.weight', 'bert.encoder.layer.8.attention.output.LayerNorm.bias', 'bert.encoder.layer.1.intermediate.dense.weight', 'bert.encoder.layer.6.output.dense.weight', 'bert.encoder.layer.0.intermediate.dense.bias', 'cls_projection_head.dense_to_output.weight', 'bert.encoder.layer.5.intermediate.dense.weight', 'bert.encoder.layer.2.attention.self.query.weight', 'bert.encoder.layer.0.attention.output.dense.bias', 'bert.encoder.layer.0.attention.self.value.bias', 'bert.encoder.layer.0.attention.self.query.bias', 'cls_projection_head.dense_to_hidden.weight', 'bert.encoder.layer.7.attention.self.query.bias', 'bert.encoder.layer.1.output.LayerNorm.weight', 'bert.encoder.layer.3.output.LayerNorm.bias', 'bert.encoder.layer.1.attention.output.dense.weight', 'bert.encoder.layer.4.attention.self.value.weight', 'bert.encoder.layer.7.attention.output.LayerNorm.bias', 'bert.encoder.layer.3.attention.self.key.weight', 'bert.encoder.layer.7.intermediate.dense.bias', 'bert.encoder.layer.6.attention.output.LayerNorm.bias', 'bert.encoder.layer.10.attention.output.dense.weight', 'bert.encoder.layer.10.attention.output.LayerNorm.bias', 'bert.encoder.layer.0.attention.self.key.weight', 'bert.encoder.layer.2.attention.self.value.weight']
+- This IS expected if you are initializing ConvNextModel from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing ConvNextModel from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+Some weights of ConvNextModel were not initialized from the model checkpoint at ./lib/convnext-tiny-224 and are newly initialized: ['encoder.stages.0.layers.0.dwconv.weight', 'encoder.stages.0.layers.0.pwconv2.weight', 'encoder.stages.2.layers.5.layernorm.weight', 'encoder.stages.0.layers.2.layer_scale_parameter', 'encoder.stages.1.layers.2.pwconv1.weight', 'encoder.stages.3.layers.0.pwconv2.bias', 'encoder.stages.3.layers.2.layernorm.bias', 'encoder.stages.1.layers.0.pwconv1.weight', 'encoder.stages.3.layers.2.pwconv2.weight', 'encoder.stages.2.layers.7.pwconv2.bias', 'encoder.stages.2.layers.7.layernorm.weight', 'encoder.stages.1.layers.1.dwconv.weight', 'encoder.stages.2.layers.4.pwconv2.weight', 'encoder.stages.2.layers.3.pwconv1.bias', 'encoder.stages.3.layers.0.pwconv2.weight', 'encoder.stages.2.layers.7.dwconv.bias', 'encoder.stages.2.layers.1.pwconv1.bias', 'encoder.stages.1.layers.2.dwconv.weight', 'encoder.stages.3.downsampling_layer.0.bias', 'encoder.stages.3.layers.2.pwconv1.weight', 'encoder.stages.0.layers.0.layernorm.weight', 'encoder.stages.2.layers.3.layernorm.weight', 'encoder.stages.1.layers.2.dwconv.bias', 'encoder.stages.2.layers.4.layernorm.bias', 'encoder.stages.2.downsampling_layer.1.weight', 'encoder.stages.2.layers.0.pwconv1.weight', 'encoder.stages.0.layers.2.pwconv1.bias', 'encoder.stages.2.layers.0.pwconv1.bias', 'encoder.stages.2.layers.2.layernorm.weight', 'encoder.stages.1.layers.2.layernorm.weight', 'encoder.stages.2.layers.3.layer_scale_parameter', 'encoder.stages.1.layers.1.pwconv1.weight', 'encoder.stages.2.layers.8.layer_scale_parameter', 'encoder.stages.0.layers.0.pwconv1.bias', 'encoder.stages.3.layers.1.pwconv1.bias', 'encoder.stages.2.layers.1.dwconv.weight', 'encoder.stages.1.layers.0.pwconv2.bias', 'encoder.stages.3.layers.1.dwconv.weight', 'encoder.stages.2.layers.3.dwconv.bias', 'encoder.stages.2.layers.8.pwconv2.bias', 'encoder.stages.2.layers.5.pwconv2.weight', 'encoder.stages.2.layers.3.pwconv1.weight', 'encoder.stages.3.layers.0.layernorm.weight', 'encoder.stages.0.layers.1.pwconv1.bias', 'encoder.stages.1.layers.1.pwconv1.bias', 'encoder.stages.0.layers.0.pwconv1.weight', 'encoder.stages.1.layers.1.pwconv2.weight', 'encoder.stages.2.layers.3.dwconv.weight', 'encoder.stages.2.layers.6.pwconv2.weight', 'encoder.stages.0.layers.1.layer_scale_parameter', 'encoder.stages.1.layers.2.pwconv1.bias', 'encoder.stages.3.layers.1.layernorm.weight', 'encoder.stages.3.layers.2.layernorm.weight', 'encoder.stages.3.layers.1.layer_scale_parameter', 'encoder.stages.2.layers.0.dwconv.bias', 'encoder.stages.2.layers.2.layernorm.bias', 'encoder.stages.2.layers.5.pwconv2.bias', 'encoder.stages.3.layers.1.pwconv2.weight', 'encoder.stages.0.layers.2.pwconv1.weight', 'encoder.stages.1.layers.0.dwconv.bias', 'encoder.stages.2.layers.2.pwconv1.weight', 'encoder.stages.2.layers.7.layer_scale_parameter', 'encoder.stages.3.downsampling_layer.1.weight', 'encoder.stages.0.layers.1.pwconv2.bias', 'encoder.stages.2.layers.8.pwconv1.weight', 'encoder.stages.2.layers.5.dwconv.bias', 'encoder.stages.1.layers.1.layernorm.bias', 'encoder.stages.3.layers.0.dwconv.weight', 'encoder.stages.1.downsampling_layer.1.weight', 'encoder.stages.3.layers.1.pwconv2.bias', 'encoder.stages.2.layers.0.layernorm.weight', 'encoder.stages.0.layers.2.layernorm.weight', 'encoder.stages.2.layers.2.dwconv.weight', 'encoder.stages.0.layers.0.layer_scale_parameter', 'encoder.stages.2.layers.3.layernorm.bias', 'encoder.stages.2.layers.7.pwconv2.weight', 'encoder.stages.3.downsampling_layer.1.bias', 'encoder.stages.2.layers.1.pwconv2.weight', 'encoder.stages.2.layers.7.pwconv1.weight', 'encoder.stages.2.layers.8.dwconv.weight', 'encoder.stages.3.downsampling_layer.0.weight', 'encoder.stages.2.layers.4.pwconv1.weight', 'encoder.stages.3.layers.0.dwconv.bias', 'encoder.stages.3.layers.0.layernorm.bias', 'encoder.stages.0.layers.1.dwconv.bias', 'encoder.stages.3.layers.1.dwconv.bias', 'encoder.stages.1.downsampling_layer.0.weight', 'encoder.stages.1.downsampling_layer.0.bias', 'encoder.stages.2.layers.6.pwconv1.bias', 'encoder.stages.0.layers.2.layernorm.bias', 'encoder.stages.0.layers.2.pwconv2.bias', 'encoder.stages.2.layers.4.pwconv2.bias', 'encoder.stages.1.layers.0.layer_scale_parameter', 'encoder.stages.0.layers.2.dwconv.bias', 'encoder.stages.2.layers.5.layernorm.bias', 'encoder.stages.2.layers.7.dwconv.weight', 'encoder.stages.1.layers.1.pwconv2.bias', 'encoder.stages.2.layers.2.pwconv2.bias', 'encoder.stages.3.layers.0.layer_scale_parameter', 'encoder.stages.1.downsampling_layer.1.bias', 'encoder.stages.2.layers.6.pwconv2.bias', 'encoder.stages.3.layers.0.pwconv1.weight', 'encoder.stages.2.layers.1.layernorm.bias', 'embeddings.patch_embeddings.weight', 'encoder.stages.2.layers.8.pwconv2.weight', 'encoder.stages.0.layers.0.layernorm.bias', 'encoder.stages.2.layers.4.pwconv1.bias', 'encoder.stages.2.layers.1.pwconv1.weight', 'encoder.stages.3.layers.2.pwconv1.bias', 'encoder.stages.3.layers.2.dwconv.weight', 'encoder.stages.0.layers.1.pwconv1.weight', 'encoder.stages.2.layers.0.pwconv2.weight', 'encoder.stages.2.layers.6.pwconv1.weight', 'encoder.stages.2.layers.3.pwconv2.weight', 'encoder.stages.2.layers.2.pwconv2.weight', 'encoder.stages.3.layers.2.dwconv.bias', 'encoder.stages.2.layers.0.layer_scale_parameter', 'encoder.stages.2.layers.6.layernorm.weight', 'encoder.stages.1.layers.1.dwconv.bias', 'encoder.stages.2.layers.7.pwconv1.bias', 'encoder.stages.2.layers.0.layernorm.bias', 'encoder.stages.2.layers.5.dwconv.weight', 'encoder.stages.2.downsampling_layer.1.bias', 'encoder.stages.3.layers.1.pwconv1.weight', 'encoder.stages.1.layers.1.layernorm.weight', 'encoder.stages.2.layers.6.dwconv.bias', 'encoder.stages.2.layers.5.pwconv1.bias', 'embeddings.layernorm.bias', 'encoder.stages.0.layers.2.pwconv2.weight', 'encoder.stages.2.layers.0.dwconv.weight', 'encoder.stages.1.layers.0.layernorm.bias', 'encoder.stages.0.layers.2.dwconv.weight', 'encoder.stages.2.layers.6.layernorm.bias', 'layernorm.weight', 'encoder.stages.1.layers.2.layernorm.bias', 'encoder.stages.1.layers.1.layer_scale_parameter', 'encoder.stages.2.layers.6.dwconv.weight', 'encoder.stages.2.layers.5.layer_scale_parameter', 'encoder.stages.2.downsampling_layer.0.bias', 'encoder.stages.1.layers.0.pwconv1.bias', 'encoder.stages.2.layers.4.dwconv.bias', 'encoder.stages.2.layers.8.layernorm.weight', 'encoder.stages.3.layers.2.layer_scale_parameter', 'encoder.stages.2.layers.4.layernorm.weight', 'layernorm.bias', 'encoder.stages.2.layers.5.pwconv1.weight', 'encoder.stages.0.layers.1.pwconv2.weight', 'encoder.stages.2.layers.1.layer_scale_parameter', 'encoder.stages.2.downsampling_layer.0.weight', 'encoder.stages.2.layers.7.layernorm.bias', 'encoder.stages.2.layers.4.layer_scale_parameter', 'embeddings.layernorm.weight', 'encoder.stages.2.layers.8.dwconv.bias', 'encoder.stages.2.layers.6.layer_scale_parameter', 'encoder.stages.2.layers.2.pwconv1.bias', 'encoder.stages.3.layers.2.pwconv2.bias', 'encoder.stages.2.layers.8.layernorm.bias', 'encoder.stages.1.layers.0.layernorm.weight', 'encoder.stages.2.layers.0.pwconv2.bias', 'encoder.stages.2.layers.2.dwconv.bias', 'encoder.stages.0.layers.1.dwconv.weight', 'encoder.stages.0.layers.0.dwconv.bias', 'encoder.stages.1.layers.2.pwconv2.bias', 'encoder.stages.2.layers.8.pwconv1.bias', 'encoder.stages.2.layers.1.dwconv.bias', 'encoder.stages.3.layers.0.pwconv1.bias', 'encoder.stages.2.layers.3.pwconv2.bias', 'encoder.stages.2.layers.1.pwconv2.bias', 'encoder.stages.1.layers.0.pwconv2.weight', 'encoder.stages.1.layers.0.dwconv.weight', 'embeddings.patch_embeddings.bias', 'encoder.stages.1.layers.2.layer_scale_parameter', 'encoder.stages.0.layers.1.layernorm.bias', 'encoder.stages.0.layers.1.layernorm.weight', 'encoder.stages.3.layers.1.layernorm.bias', 'encoder.stages.2.layers.2.layer_scale_parameter', 'encoder.stages.1.layers.2.pwconv2.weight', 'encoder.stages.0.layers.0.pwconv2.bias', 'encoder.stages.2.layers.4.dwconv.weight', 'encoder.stages.2.layers.1.layernorm.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Explicitly passing a `revision` is encouraged when loading a configuration with custom code to ensure no malicious code has been contributed in a newer revision.
+Explicitly passing a `revision` is encouraged when loading a model with custom code to ensure no malicious code has been contributed in a newer revision.
+cuda: True
+2026-08-26 11:47:56,722 - GPU available: True (cuda), used: True
+2026-08-26 11:47:56,723 - TPU available: False, using: 0 TPU cores
+2026-08-26 11:47:56,723 - IPU available: False, using: 0 IPUs
+2026-08-26 11:47:56,723 - HPU available: False, using: 0 HPUs
+start training
+2026-08-26 11:47:56,804 - You are using a CUDA device ('NVIDIA GeForce RTX 3090') that has Tensor Cores. To properly utilize them, you should set `torch.set_float32_matmul_precision('medium' | 'high')` which will trade-off precision for performance. For more details, read https://pytorch.org/docs/stable/generated/torch.set_float32_matmul_precision.html#torch.set_float32_matmul_precision
+2026-08-26 11:47:57,850 - LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [1]
+2026-08-26 11:47:57,864 - 
+  | Name          | Type           | Params
+-------------------------------------------------
+0 | model         | LanGuideMedSeg | 153 M 
+1 | loss_fn       | DiceCELoss     | 0     
+2 | train_metrics | ModuleDict     | 0     
+3 | val_metrics   | ModuleDict     | 0     
+4 | test_metrics  | ModuleDict     | 0     
+-------------------------------------------------
+44.0 M    Trainable params
+109 M     Non-trainable params
+153 M     Total params
+614.324   Total estimated model params size (MB)
+/home/hjj/anaconda3/envs/languided/lib/python3.8/site-packages/pytorch_lightning/trainer/connectors/logger_connector/logger_connector.py:67: UserWarning: Starting from v1.9.0, `tensorboardX` has been removed as a dependency of the `pytorch_lightning` package, due to potential conflicts with other packages in the ML ecosystem. For this reason, `logger=True` will use `CSVLogger` as the default logger, unless the `tensorboard` or `tensorboardX` packages are found. Please `pip install lightning[extra]` or one of them to enable TensorBoard support by default
+  warning_cache.warn(
+/home/hjj/anaconda3/envs/languided/lib/python3.8/site-packages/pytorch_lightning/callbacks/model_checkpoint.py:612: UserWarning: Checkpoint directory ./save_model exists and is not empty.
+  rank_zero_warn(f"Checkpoint directory {dirpath} exists and is not empty.")
+
+================================================================================2026-08-26 11:47:59
+{'epoch': 0, 'val_loss': 0.8241034746170044, 'val_acc': 0.5531578660011292, 'val_dice': 0.15106609463691711, 'val_MIoU': 0.08170484751462936}
+/home/hjj/anaconda3/envs/languided/lib/python3.8/site-packages/monai/data/__init__.py:120: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+  t = cls([], dtype=storage.dtype, device=storage.device)
+<<<<<< reach best val_loss : 0.8241034746170044 >>>>>>
+/home/hjj/anaconda3/envs/languided/lib/python3.8/site-packages/torch/_tensor.py:1437: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+  ret = func(*args, **kwargs)
+/home/hjj/anaconda3/envs/languided/lib/python3.8/site-packages/torch/_tensor.py:1437: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+  ret = func(*args, **kwargs)
+/home/hjj/anaconda3/envs/languided/lib/python3.8/site-packages/torch/_tensor.py:1437: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+  ret = func(*args, **kwargs)
+/home/hjj/anaconda3/envs/languided/lib/python3.8/site-packages/torch/_tensor.py:1437: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+  ret = func(*args, **kwargs)
+/home/hjj/anaconda3/envs/languided/lib/python3.8/site-packages/torch/_tensor.py:1437: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+  ret = func(*args, **kwargs)
+/home/hjj/anaconda3/envs/languided/lib/python3.8/site-packages/torch/_tensor.py:1437: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+  ret = func(*args, **kwargs)
+/home/hjj/anaconda3/envs/languided/lib/python3.8/site-packages/torch/_tensor.py:1437: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+  ret = func(*args, **kwargs)
+/home/hjj/anaconda3/envs/languided/lib/python3.8/site-packages/torch/_tensor.py:1437: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+  ret = func(*args, **kwargs)
+
+================================================================================2026-08-26 11:50:03
+{'epoch': 0, 'val_loss': 0.3837585747241974, 'val_acc': 0.9185449481010437, 'val_dice': 0.6782569289207458, 'val_MIoU': 0.5131533741950989}
+{'epoch': 0, 'train_loss': 0.3763850927352905, 'train_acc': 0.9059546589851379, 'train_dice': 0.6876958012580872, 'train_MIoU': 0.5240368843078613}
+2026-08-26 11:50:03,313 - Epoch 0, global step 358: 'val_loss' reached 0.38376 (best 0.38376), saving model to './save_model/medseg_full_rerun.ckpt' as top 1
+<<<<<< reach best val_loss : 0.3837585747241974 >>>>>>
+
+================================================================================2026-08-26 11:52:09
+{'epoch': 1, 'val_loss': 0.282897025346756, 'val_acc': 0.9613778591156006, 'val_dice': 0.7943061590194702, 'val_MIoU': 0.6587958931922913}
+{'epoch': 1, 'train_loss': 0.27507472038269043, 'train_acc': 0.9429909586906433, 'train_dice': 0.792233407497406, 'train_MIoU': 0.6559491753578186}
+2026-08-26 11:52:09,319 - Epoch 1, global step 716: 'val_loss' reached 0.28290 (best 0.28290), saving model to './save_model/medseg_full_rerun.ckpt' as top 1
+<<<<<< reach best val_loss : 0.282897025346756 >>>>>>
+
+================================================================================2026-08-26 11:54:18
+{'epoch': 2, 'val_loss': 0.2698603868484497, 'val_acc': 0.9650148749351501, 'val_dice': 0.8108090162277222, 'val_MIoU': 0.6818156242370605}
+{'epoch': 2, 'train_loss': 0.2535119950771332, 'train_acc': 0.9489834904670715, 'train_dice': 0.8127217292785645, 'train_MIoU': 0.6845251321792603}
+2026-08-26 11:54:18,961 - Epoch 2, global step 1074: 'val_loss' reached 0.26986 (best 0.26986), saving model to './save_model/medseg_full_rerun.ckpt' as top 1
+<<<<<< reach best val_loss : 0.2698603868484497 >>>>>>
+
+================================================================================2026-08-26 11:56:10
+{'epoch': 3, 'val_loss': 0.2633039355278015, 'val_acc': 0.9609378576278687, 'val_dice': 0.8099546432495117, 'val_MIoU': 0.6806081533432007}
+{'epoch': 3, 'train_loss': 0.23640480637550354, 'train_acc': 0.9539722800254822, 'train_dice': 0.8294682502746582, 'train_MIoU': 0.708625078201294}
+2026-08-26 11:56:10,708 - Epoch 3, global step 1432: 'val_loss' reached 0.26330 (best 0.26330), saving model to './save_model/medseg_full_rerun.ckpt' as top 1
+<<<<<< reach best val_loss : 0.2633039355278015 >>>>>>
+
+================================================================================2026-08-26 11:58:07
+{'epoch': 4, 'val_loss': 0.28957870602607727, 'val_acc': 0.9632736444473267, 'val_dice': 0.7855016589164734, 'val_MIoU': 0.6467704772949219}
+{'epoch': 4, 'train_loss': 0.23077768087387085, 'train_acc': 0.9554423689842224, 'train_dice': 0.835564911365509, 'train_MIoU': 0.7175710201263428}
+2026-08-26 11:58:07,158 - Epoch 4, global step 1790: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 11:59:55
+{'epoch': 5, 'val_loss': 0.2712869942188263, 'val_acc': 0.959987223148346, 'val_dice': 0.8045076131820679, 'val_MIoU': 0.6729508638381958}
+{'epoch': 5, 'train_loss': 0.22639603912830353, 'train_acc': 0.9564982056617737, 'train_dice': 0.8385851979255676, 'train_MIoU': 0.7220377326011658}
+2026-08-26 11:59:55,272 - Epoch 5, global step 2148: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 12:01:46
+{'epoch': 6, 'val_loss': 0.2524067461490631, 'val_acc': 0.965183675289154, 'val_dice': 0.824274480342865, 'val_MIoU': 0.7010772824287415}
+{'epoch': 6, 'train_loss': 0.2173987627029419, 'train_acc': 0.9588214159011841, 'train_dice': 0.8469007015228271, 'train_MIoU': 0.7344560623168945}
+2026-08-26 12:01:46,720 - Epoch 6, global step 2506: 'val_loss' reached 0.25241 (best 0.25241), saving model to './save_model/medseg_full_rerun.ckpt' as top 1
+<<<<<< reach best val_loss : 0.2524067461490631 >>>>>>
+
+================================================================================2026-08-26 12:04:00
+{'epoch': 7, 'val_loss': 0.2455262392759323, 'val_acc': 0.9699505567550659, 'val_dice': 0.837521493434906, 'val_MIoU': 0.720461905002594}
+{'epoch': 7, 'train_loss': 0.21132904291152954, 'train_acc': 0.9608136415481567, 'train_dice': 0.8536897301673889, 'train_MIoU': 0.7447283864021301}
+2026-08-26 12:04:00,852 - Epoch 7, global step 2864: 'val_loss' reached 0.24553 (best 0.24553), saving model to './save_model/medseg_full_rerun.ckpt' as top 1
+<<<<<< reach best val_loss : 0.2455262392759323 >>>>>>
+
+================================================================================2026-08-26 12:06:10
+{'epoch': 8, 'val_loss': 0.24691371619701385, 'val_acc': 0.9653935432434082, 'val_dice': 0.8285760879516602, 'val_MIoU': 0.7073238492012024}
+{'epoch': 8, 'train_loss': 0.20740042626857758, 'train_acc': 0.9611570835113525, 'train_dice': 0.8555560111999512, 'train_MIoU': 0.7475734353065491}
+2026-08-26 12:06:10,953 - Epoch 8, global step 3222: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 12:08:14
+{'epoch': 9, 'val_loss': 0.23527565598487854, 'val_acc': 0.9714219570159912, 'val_dice': 0.845906674861908, 'val_MIoU': 0.7329620718955994}
+{'epoch': 9, 'train_loss': 0.20516277849674225, 'train_acc': 0.9619839787483215, 'train_dice': 0.8582234382629395, 'train_MIoU': 0.751656174659729}
+2026-08-26 12:08:14,681 - Epoch 9, global step 3580: 'val_loss' reached 0.23528 (best 0.23528), saving model to './save_model/medseg_full_rerun.ckpt' as top 1
+<<<<<< reach best val_loss : 0.23527565598487854 >>>>>>
+
+================================================================================2026-08-26 12:10:28
+{'epoch': 10, 'val_loss': 0.2417549192905426, 'val_acc': 0.9680862426757812, 'val_dice': 0.8348861932754517, 'val_MIoU': 0.7165704965591431}
+{'epoch': 10, 'train_loss': 0.20340532064437866, 'train_acc': 0.962574303150177, 'train_dice': 0.8598747253417969, 'train_MIoU': 0.7541931867599487}
+2026-08-26 12:10:28,725 - Epoch 10, global step 3938: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 12:12:34
+{'epoch': 11, 'val_loss': 0.2315366566181183, 'val_acc': 0.969143271446228, 'val_dice': 0.8433645963668823, 'val_MIoU': 0.7291533946990967}
+{'epoch': 11, 'train_loss': 0.19669534265995026, 'train_acc': 0.9639471769332886, 'train_dice': 0.8652340769767761, 'train_MIoU': 0.7624780535697937}
+2026-08-26 12:12:34,386 - Epoch 11, global step 4296: 'val_loss' reached 0.23154 (best 0.23154), saving model to './save_model/medseg_full_rerun.ckpt' as top 1
+<<<<<< reach best val_loss : 0.2315366566181183 >>>>>>
+
+================================================================================2026-08-26 12:14:46
+{'epoch': 12, 'val_loss': 0.23239848017692566, 'val_acc': 0.9694737792015076, 'val_dice': 0.8416986465454102, 'val_MIoU': 0.7266663312911987}
+{'epoch': 12, 'train_loss': 0.1945042908191681, 'train_acc': 0.9644654393196106, 'train_dice': 0.8672491312026978, 'train_MIoU': 0.765613317489624}
+2026-08-26 12:14:46,077 - Epoch 12, global step 4654: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 12:16:50
+{'epoch': 13, 'val_loss': 0.22658389806747437, 'val_acc': 0.9717257618904114, 'val_dice': 0.8501110076904297, 'val_MIoU': 0.7392983436584473}
+{'epoch': 13, 'train_loss': 0.19419421255588531, 'train_acc': 0.9643632769584656, 'train_dice': 0.8667207360267639, 'train_MIoU': 0.7647900581359863}
+2026-08-26 12:16:50,212 - Epoch 13, global step 5012: 'val_loss' reached 0.22658 (best 0.22658), saving model to './save_model/medseg_full_rerun.ckpt' as top 1
+<<<<<< reach best val_loss : 0.22658389806747437 >>>>>>
+
+================================================================================2026-08-26 12:18:59
+{'epoch': 14, 'val_loss': 0.2287609577178955, 'val_acc': 0.9716272354125977, 'val_dice': 0.849288821220398, 'val_MIoU': 0.7380555868148804}
+{'epoch': 14, 'train_loss': 0.19441308081150055, 'train_acc': 0.9646354913711548, 'train_dice': 0.8677119016647339, 'train_MIoU': 0.7663349509239197}
+2026-08-26 12:18:59,891 - Epoch 14, global step 5370: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 12:21:07
+{'epoch': 15, 'val_loss': 0.2321528047323227, 'val_acc': 0.9709328413009644, 'val_dice': 0.8476720452308655, 'val_MIoU': 0.7356170415878296}
+{'epoch': 15, 'train_loss': 0.18801884353160858, 'train_acc': 0.9658010005950928, 'train_dice': 0.8718265891075134, 'train_MIoU': 0.7727771997451782}
+2026-08-26 12:21:07,447 - Epoch 15, global step 5728: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 12:23:17
+{'epoch': 16, 'val_loss': 0.22250822186470032, 'val_acc': 0.9718996286392212, 'val_dice': 0.8522160053253174, 'val_MIoU': 0.7424880862236023}
+{'epoch': 16, 'train_loss': 0.1869271844625473, 'train_acc': 0.9661614894866943, 'train_dice': 0.8730835318565369, 'train_MIoU': 0.7747544050216675}
+2026-08-26 12:23:17,135 - Epoch 16, global step 6086: 'val_loss' reached 0.22251 (best 0.22251), saving model to './save_model/medseg_full_rerun.ckpt' as top 1
+<<<<<< reach best val_loss : 0.22250822186470032 >>>>>>
+
+================================================================================2026-08-26 12:25:32
+{'epoch': 17, 'val_loss': 0.2397008091211319, 'val_acc': 0.9686974287033081, 'val_dice': 0.840030312538147, 'val_MIoU': 0.7241829633712769}
+{'epoch': 17, 'train_loss': 0.18538972735404968, 'train_acc': 0.9662750959396362, 'train_dice': 0.8737214803695679, 'train_MIoU': 0.7757596969604492}
+2026-08-26 12:25:32,490 - Epoch 17, global step 6444: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 12:27:42
+{'epoch': 18, 'val_loss': 0.21976080536842346, 'val_acc': 0.972089946269989, 'val_dice': 0.8543175458908081, 'val_MIoU': 0.7456844449043274}
+{'epoch': 18, 'train_loss': 0.18512016534805298, 'train_acc': 0.9663304090499878, 'train_dice': 0.8739754557609558, 'train_MIoU': 0.7761600613594055}
+2026-08-26 12:27:42,336 - Epoch 18, global step 6802: 'val_loss' reached 0.21976 (best 0.21976), saving model to './save_model/medseg_full_rerun.ckpt' as top 1
+<<<<<< reach best val_loss : 0.21976080536842346 >>>>>>
+
+================================================================================2026-08-26 12:29:58
+{'epoch': 19, 'val_loss': 0.21802693605422974, 'val_acc': 0.9726603031158447, 'val_dice': 0.8553918600082397, 'val_MIoU': 0.7473228573799133}
+{'epoch': 19, 'train_loss': 0.18225866556167603, 'train_acc': 0.9670198559761047, 'train_dice': 0.8764402270317078, 'train_MIoU': 0.7800565361976624}
+2026-08-26 12:29:58,553 - Epoch 19, global step 7160: 'val_loss' reached 0.21803 (best 0.21803), saving model to './save_model/medseg_full_rerun.ckpt' as top 1
+<<<<<< reach best val_loss : 0.21802693605422974 >>>>>>
+
+================================================================================2026-08-26 12:32:15
+{'epoch': 20, 'val_loss': 0.22782650589942932, 'val_acc': 0.9704331159591675, 'val_dice': 0.8471580743789673, 'val_MIoU': 0.7348432540893555}
+{'epoch': 20, 'train_loss': 0.17994284629821777, 'train_acc': 0.9672542214393616, 'train_dice': 0.8772105574607849, 'train_MIoU': 0.7812778949737549}
+2026-08-26 12:32:15,322 - Epoch 20, global step 7518: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 12:34:09
+{'epoch': 21, 'val_loss': 0.2329523116350174, 'val_acc': 0.9726505279541016, 'val_dice': 0.8507867455482483, 'val_MIoU': 0.7403210401535034}
+{'epoch': 21, 'train_loss': 0.1802925020456314, 'train_acc': 0.9671905636787415, 'train_dice': 0.8769816160202026, 'train_MIoU': 0.780914843082428}
+2026-08-26 12:34:10,039 - Epoch 21, global step 7876: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 12:36:18
+{'epoch': 22, 'val_loss': 0.21958456933498383, 'val_acc': 0.9726818799972534, 'val_dice': 0.8557509779930115, 'val_MIoU': 0.7478712797164917}
+{'epoch': 22, 'train_loss': 0.17511482536792755, 'train_acc': 0.9680013656616211, 'train_dice': 0.8799529075622559, 'train_MIoU': 0.7856391668319702}
+2026-08-26 12:36:19,017 - Epoch 22, global step 8234: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 12:38:28
+{'epoch': 23, 'val_loss': 0.2183711677789688, 'val_acc': 0.9739458560943604, 'val_dice': 0.8594143390655518, 'val_MIoU': 0.7534851431846619}
+{'epoch': 23, 'train_loss': 0.17397992312908173, 'train_acc': 0.9683405160903931, 'train_dice': 0.8813568949699402, 'train_MIoU': 0.7878803610801697}
+2026-08-26 12:38:28,790 - Epoch 23, global step 8592: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 12:40:39
+{'epoch': 24, 'val_loss': 0.22979019582271576, 'val_acc': 0.971017062664032, 'val_dice': 0.8490906357765198, 'val_MIoU': 0.7377563118934631}
+{'epoch': 24, 'train_loss': 0.17118053138256073, 'train_acc': 0.9689672589302063, 'train_dice': 0.8834161162376404, 'train_MIoU': 0.7911775708198547}
+2026-08-26 12:40:39,569 - Epoch 24, global step 8950: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 12:42:43
+{'epoch': 25, 'val_loss': 0.22640955448150635, 'val_acc': 0.9716997742652893, 'val_dice': 0.8517783284187317, 'val_MIoU': 0.7418239116668701}
+{'epoch': 25, 'train_loss': 0.17462728917598724, 'train_acc': 0.9683526754379272, 'train_dice': 0.8811395764350891, 'train_MIoU': 0.7875331044197083}
+2026-08-26 12:42:43,861 - Epoch 25, global step 9308: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 12:44:57
+{'epoch': 26, 'val_loss': 0.2202899158000946, 'val_acc': 0.9716261625289917, 'val_dice': 0.8535585999488831, 'val_MIoU': 0.7445287704467773}
+{'epoch': 26, 'train_loss': 0.17008967697620392, 'train_acc': 0.9689722657203674, 'train_dice': 0.8834620118141174, 'train_MIoU': 0.7912511229515076}
+2026-08-26 12:44:57,116 - Epoch 26, global step 9666: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 12:47:08
+{'epoch': 27, 'val_loss': 0.2176782339811325, 'val_acc': 0.9725533127784729, 'val_dice': 0.8571520447731018, 'val_MIoU': 0.7500141263008118}
+{'epoch': 27, 'train_loss': 0.1690920740365982, 'train_acc': 0.9692537784576416, 'train_dice': 0.88446444272995, 'train_MIoU': 0.7928608059883118}
+2026-08-26 12:47:08,141 - Epoch 27, global step 10024: 'val_loss' reached 0.21768 (best 0.21768), saving model to './save_model/medseg_full_rerun.ckpt' as top 1
+<<<<<< reach best val_loss : 0.2176782339811325 >>>>>>
+
+================================================================================2026-08-26 12:49:26
+{'epoch': 28, 'val_loss': 0.22351375222206116, 'val_acc': 0.9720880389213562, 'val_dice': 0.852372407913208, 'val_MIoU': 0.742725670337677}
+{'epoch': 28, 'train_loss': 0.16431227326393127, 'train_acc': 0.9700712561607361, 'train_dice': 0.887296199798584, 'train_MIoU': 0.7974235415458679}
+2026-08-26 12:49:26,926 - Epoch 28, global step 10382: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 12:51:36
+{'epoch': 29, 'val_loss': 0.2452734261751175, 'val_acc': 0.9727060794830322, 'val_dice': 0.8468623757362366, 'val_MIoU': 0.734398365020752}
+{'epoch': 29, 'train_loss': 0.16490571200847626, 'train_acc': 0.9700894355773926, 'train_dice': 0.8874181509017944, 'train_MIoU': 0.7976204752922058}
+2026-08-26 12:51:36,885 - Epoch 29, global step 10740: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 12:53:47
+{'epoch': 30, 'val_loss': 0.22603841125965118, 'val_acc': 0.9702367186546326, 'val_dice': 0.8483958840370178, 'val_MIoU': 0.7367079257965088}
+{'epoch': 30, 'train_loss': 0.1635153889656067, 'train_acc': 0.9701522588729858, 'train_dice': 0.8880332708358765, 'train_MIoU': 0.7986149191856384}
+2026-08-26 12:53:47,733 - Epoch 30, global step 11098: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 12:55:57
+{'epoch': 31, 'val_loss': 0.224689781665802, 'val_acc': 0.9716822504997253, 'val_dice': 0.8511849045753479, 'val_MIoU': 0.7409241795539856}
+{'epoch': 31, 'train_loss': 0.16370056569576263, 'train_acc': 0.9699352383613586, 'train_dice': 0.8870075941085815, 'train_MIoU': 0.7969574928283691}
+2026-08-26 12:55:57,717 - Epoch 31, global step 11456: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 12:58:10
+{'epoch': 32, 'val_loss': 0.23321081697940826, 'val_acc': 0.9738625288009644, 'val_dice': 0.8556121587753296, 'val_MIoU': 0.7476592659950256}
+{'epoch': 32, 'train_loss': 0.16086547076702118, 'train_acc': 0.970772385597229, 'train_dice': 0.8899037837982178, 'train_MIoU': 0.8016456961631775}
+2026-08-26 12:58:11,113 - Epoch 32, global step 11814: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 13:00:19
+{'epoch': 33, 'val_loss': 0.21957069635391235, 'val_acc': 0.9727619886398315, 'val_dice': 0.8560854196548462, 'val_MIoU': 0.7483823299407959}
+{'epoch': 33, 'train_loss': 0.157290980219841, 'train_acc': 0.9711491465568542, 'train_dice': 0.8914483785629272, 'train_MIoU': 0.8041558265686035}
+2026-08-26 13:00:19,531 - Epoch 33, global step 12172: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 13:02:29
+{'epoch': 34, 'val_loss': 0.2397407591342926, 'val_acc': 0.973507821559906, 'val_dice': 0.8524428009986877, 'val_MIoU': 0.7428325414657593}
+{'epoch': 34, 'train_loss': 0.1559620052576065, 'train_acc': 0.9716001749038696, 'train_dice': 0.8927516341209412, 'train_MIoU': 0.8062794208526611}
+2026-08-26 13:02:29,927 - Epoch 34, global step 12530: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 13:04:40
+{'epoch': 35, 'val_loss': 0.2198048233985901, 'val_acc': 0.9728788733482361, 'val_dice': 0.8576148152351379, 'val_MIoU': 0.7507229447364807}
+{'epoch': 35, 'train_loss': 0.15399156510829926, 'train_acc': 0.971643328666687, 'train_dice': 0.8932072520256042, 'train_MIoU': 0.8070231676101685}
+2026-08-26 13:04:40,782 - Epoch 35, global step 12888: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 13:06:49
+{'epoch': 36, 'val_loss': 0.21676214039325714, 'val_acc': 0.9736840128898621, 'val_dice': 0.8598090410232544, 'val_MIoU': 0.7540921568870544}
+{'epoch': 36, 'train_loss': 0.15488742291927338, 'train_acc': 0.9716182351112366, 'train_dice': 0.8929845094680786, 'train_MIoU': 0.8066592812538147}
+2026-08-26 13:06:49,707 - Epoch 36, global step 13246: 'val_loss' reached 0.21676 (best 0.21676), saving model to './save_model/medseg_full_rerun.ckpt' as top 1
+<<<<<< reach best val_loss : 0.21676214039325714 >>>>>>
+
+================================================================================2026-08-26 13:09:05
+{'epoch': 37, 'val_loss': 0.22444289922714233, 'val_acc': 0.9733758568763733, 'val_dice': 0.8573542237281799, 'val_MIoU': 0.7503237724304199}
+{'epoch': 37, 'train_loss': 0.1516217589378357, 'train_acc': 0.9719474911689758, 'train_dice': 0.8941501379013062, 'train_MIoU': 0.808563768863678}
+2026-08-26 13:09:05,306 - Epoch 37, global step 13604: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 13:11:13
+{'epoch': 38, 'val_loss': 0.22860074043273926, 'val_acc': 0.9735515713691711, 'val_dice': 0.8588844537734985, 'val_MIoU': 0.7526708841323853}
+{'epoch': 38, 'train_loss': 0.14836637675762177, 'train_acc': 0.9725838899612427, 'train_dice': 0.8965588212013245, 'train_MIoU': 0.8125116229057312}
+2026-08-26 13:11:13,870 - Epoch 38, global step 13962: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 13:13:23
+{'epoch': 39, 'val_loss': 0.22732818126678467, 'val_acc': 0.9735217690467834, 'val_dice': 0.8577534556388855, 'val_MIoU': 0.750935435295105}
+{'epoch': 39, 'train_loss': 0.15013839304447174, 'train_acc': 0.9723535776138306, 'train_dice': 0.8959755897521973, 'train_MIoU': 0.8115542531013489}
+2026-08-26 13:13:23,239 - Epoch 39, global step 14320: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 13:15:32
+{'epoch': 40, 'val_loss': 0.22701497375965118, 'val_acc': 0.9725531935691833, 'val_dice': 0.8549910187721252, 'val_MIoU': 0.7467111945152283}
+{'epoch': 40, 'train_loss': 0.14486311376094818, 'train_acc': 0.9731718897819519, 'train_dice': 0.8985932469367981, 'train_MIoU': 0.8158594369888306}
+2026-08-26 13:15:32,729 - Epoch 40, global step 14678: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 13:17:43
+{'epoch': 41, 'val_loss': 0.22521331906318665, 'val_acc': 0.9713341593742371, 'val_dice': 0.8519557118415833, 'val_MIoU': 0.7420930862426758}
+{'epoch': 41, 'train_loss': 0.14300313591957092, 'train_acc': 0.9733659029006958, 'train_dice': 0.8996636867523193, 'train_MIoU': 0.8176262378692627}
+2026-08-26 13:17:43,209 - Epoch 41, global step 15036: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 13:19:53
+{'epoch': 42, 'val_loss': 0.2477005422115326, 'val_acc': 0.9729480743408203, 'val_dice': 0.849605917930603, 'val_MIoU': 0.738534688949585}
+{'epoch': 42, 'train_loss': 0.14808990061283112, 'train_acc': 0.9726094603538513, 'train_dice': 0.8967012763023376, 'train_MIoU': 0.8127456307411194}
+2026-08-26 13:19:53,307 - Epoch 42, global step 15394: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 13:22:03
+{'epoch': 43, 'val_loss': 0.2304866909980774, 'val_acc': 0.9728496670722961, 'val_dice': 0.854258120059967, 'val_MIoU': 0.7455938458442688}
+{'epoch': 43, 'train_loss': 0.14744824171066284, 'train_acc': 0.9726203680038452, 'train_dice': 0.8966860175132751, 'train_MIoU': 0.8127206563949585}
+2026-08-26 13:22:03,448 - Epoch 43, global step 15752: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 13:24:14
+{'epoch': 44, 'val_loss': 0.22202718257904053, 'val_acc': 0.9741659164428711, 'val_dice': 0.8602331876754761, 'val_MIoU': 0.7547448873519897}
+{'epoch': 44, 'train_loss': 0.14178818464279175, 'train_acc': 0.9735836982727051, 'train_dice': 0.9003775715827942, 'train_MIoU': 0.8188061714172363}
+2026-08-26 13:24:14,693 - Epoch 44, global step 16110: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 13:26:25
+{'epoch': 45, 'val_loss': 0.2197997272014618, 'val_acc': 0.9731107354164124, 'val_dice': 0.8579291105270386, 'val_MIoU': 0.751204788684845}
+{'epoch': 45, 'train_loss': 0.14245693385601044, 'train_acc': 0.9733163714408875, 'train_dice': 0.8993687629699707, 'train_MIoU': 0.8171391487121582}
+2026-08-26 13:26:25,322 - Epoch 45, global step 16468: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 13:28:35
+{'epoch': 46, 'val_loss': 0.2287730872631073, 'val_acc': 0.9700466990470886, 'val_dice': 0.8472617268562317, 'val_MIoU': 0.7349992394447327}
+{'epoch': 46, 'train_loss': 0.1386110484600067, 'train_acc': 0.9741804003715515, 'train_dice': 0.9025866389274597, 'train_MIoU': 0.8224672675132751}
+2026-08-26 13:28:36,051 - Epoch 46, global step 16826: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 13:30:46
+{'epoch': 47, 'val_loss': 0.2274419516324997, 'val_acc': 0.9735637307167053, 'val_dice': 0.856368899345398, 'val_MIoU': 0.748815655708313}
+{'epoch': 47, 'train_loss': 0.13730695843696594, 'train_acc': 0.9742392897605896, 'train_dice': 0.9027455449104309, 'train_MIoU': 0.8227313160896301}
+2026-08-26 13:30:46,379 - Epoch 47, global step 17184: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 13:32:56
+{'epoch': 48, 'val_loss': 0.22989694774150848, 'val_acc': 0.972788393497467, 'val_dice': 0.854764461517334, 'val_MIoU': 0.7463656067848206}
+{'epoch': 48, 'train_loss': 0.13406974077224731, 'train_acc': 0.9748409390449524, 'train_dice': 0.9050085544586182, 'train_MIoU': 0.82649827003479}
+2026-08-26 13:32:56,669 - Epoch 48, global step 17542: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 13:35:05
+{'epoch': 49, 'val_loss': 0.23544436693191528, 'val_acc': 0.9735137224197388, 'val_dice': 0.8542241454124451, 'val_MIoU': 0.7455421090126038}
+{'epoch': 49, 'train_loss': 0.13566021621227264, 'train_acc': 0.9747740030288696, 'train_dice': 0.9045979976654053, 'train_MIoU': 0.8258137106895447}
+2026-08-26 13:35:05,962 - Epoch 49, global step 17900: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 13:37:14
+{'epoch': 50, 'val_loss': 0.2359686642885208, 'val_acc': 0.972472071647644, 'val_dice': 0.8527081608772278, 'val_MIoU': 0.7432356476783752}
+{'epoch': 50, 'train_loss': 0.13307981193065643, 'train_acc': 0.9749406576156616, 'train_dice': 0.9054455161094666, 'train_MIoU': 0.8272274732589722}
+2026-08-26 13:37:14,162 - Epoch 50, global step 18258: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 13:39:20
+{'epoch': 51, 'val_loss': 0.2220713049173355, 'val_acc': 0.9738375544548035, 'val_dice': 0.8588308095932007, 'val_MIoU': 0.7525885105133057}
+{'epoch': 51, 'train_loss': 0.13084915280342102, 'train_acc': 0.975320041179657, 'train_dice': 0.9066808223724365, 'train_MIoU': 0.8292919993400574}
+2026-08-26 13:39:20,535 - Epoch 51, global step 18616: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 13:41:29
+{'epoch': 52, 'val_loss': 0.24109956622123718, 'val_acc': 0.9738761186599731, 'val_dice': 0.8559547662734985, 'val_MIoU': 0.7481826543807983}
+{'epoch': 52, 'train_loss': 0.1328628957271576, 'train_acc': 0.9749283790588379, 'train_dice': 0.9049832820892334, 'train_MIoU': 0.8264561295509338}
+2026-08-26 13:41:29,111 - Epoch 52, global step 18974: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 13:43:39
+{'epoch': 53, 'val_loss': 0.22745859622955322, 'val_acc': 0.9717615842819214, 'val_dice': 0.8518386483192444, 'val_MIoU': 0.7419154644012451}
+{'epoch': 53, 'train_loss': 0.131118506193161, 'train_acc': 0.975215494632721, 'train_dice': 0.9061831831932068, 'train_MIoU': 0.8284597396850586}
+2026-08-26 13:43:39,207 - Epoch 53, global step 19332: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 13:45:46
+{'epoch': 54, 'val_loss': 0.22271692752838135, 'val_acc': 0.9736716151237488, 'val_dice': 0.8582528829574585, 'val_MIoU': 0.7517013549804688}
+{'epoch': 54, 'train_loss': 0.12865813076496124, 'train_acc': 0.9754690527915955, 'train_dice': 0.907272458076477, 'train_MIoU': 0.8302823901176453}
+2026-08-26 13:45:46,815 - Epoch 54, global step 19690: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 13:48:00
+{'epoch': 55, 'val_loss': 0.21753458678722382, 'val_acc': 0.9731817245483398, 'val_dice': 0.8582773804664612, 'val_MIoU': 0.751738965511322}
+{'epoch': 55, 'train_loss': 0.12401969730854034, 'train_acc': 0.9764018058776855, 'train_dice': 0.9106158018112183, 'train_MIoU': 0.8358996510505676}
+2026-08-26 13:48:00,409 - Epoch 55, global step 20048: 'val_loss' was not in top 1
+
+================================================================================2026-08-26 13:50:14
+{'epoch': 56, 'val_loss': 0.22365714609622955, 'val_acc': 0.9737967848777771, 'val_dice': 0.8579989671707153, 'val_MIoU': 0.7513118386268616}
+{'epoch': 56, 'train_loss': 0.12860630452632904, 'train_acc': 0.975548267364502, 'train_dice': 0.9074622988700867, 'train_MIoU': 0.8306004405021667}
+2026-08-26 13:50:14,644 - Epoch 56, global step 20406: 'val_loss' was not in top 1
+done training

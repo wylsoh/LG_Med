@@ -1,0 +1,179 @@
+# 实验结果对比总表
+
+> 指标与训练参数对齐原论文 Zhong et al., MICCAI 2023（[arXiv:2307.03942](https://arxiv.org/abs/2307.03942)）  
+> **指标**（论文 §3.2 / Table 1）：**Acc / Dice / Jaccard**（本仓库 `evaluate.py` 中 Jaccard ≡ `MIoU`）  
+> **数据**：QaTa-COV19-v2 · test **n=2113**（除非另行注明）  
+> 机器可读副本：[`RESULTS_TABLE.csv`](RESULTS_TABLE.csv) · [`RESULTS_TABLE.json`](RESULTS_TABLE.json)
+
+---
+
+## 0. 论文训练协议（对照锚点）
+
+| 项 | 论文 §3.2 | 本仓库默认（`config/training.yaml`） |
+|----|-----------|--------------------------------------|
+| 图像尺寸 | 224×224 | 224×224 |
+| Train / Val / Test | 5716 / 1429 / 2113（原 train 80/20） | 同左 |
+| 视觉 / 文本编码器 | ConvNeXt-Tiny + CXR-BERT | 同左（本地 `./lib/...`） |
+| 损失 | Dice + CE（DiceCE） | DiceCELoss |
+| 优化器 | AdamW | AdamW |
+| 学习率 | 3e-4 → cosine → 1e-6 | 3e-4（Lightning 默认调度以代码为准） |
+| Batch size | **32** | **16**（显存） |
+| 增强 | random zoom 10% | 数据集默认增强 |
+| 选点 | — | `val_loss` 最小；patience=20；max_epochs=100 |
+| 评估集 | **test**（勿用训练时 val 屏幕输出） | `evaluate.py` → test |
+
+论文 **Our Method（full text）**：Acc **0.9752** · Dice **0.8978** · Jaccard **0.8145**
+
+---
+
+## 1. 主结果：论文对照 + 本机复现 / 重训
+
+同一评估脚本 `evaluate.py`（torchmetrics 全局聚合 Acc/Dice/BinaryJaccard）。
+
+| ID | 方法 / 条件 | 文本 | ckpt | bs | lr | best_epoch | stop_epoch | Acc | Dice | Jaccard | 来源 |
+|----|-------------|------|------|---:|---:|-----------:|-----------:|----:|-----:|--------:|------|
+| P-Ours | LanGuide（论文 Table 1） | full 三句 | 论文 | 32 | 3e-4 | — | — | 0.9752 | **0.8978** | 0.8145 | 论文 |
+| P-LViT | LViT（论文 Table 1） | full | 论文 | — | — | — | — | 0.9624 | 0.8492 | 0.7379 | 论文 |
+| P-UNet++ | UNet++（论文 Table 1） | 无 | 论文 | — | — | — | — | 0.9608 | 0.8369 | 0.7196 | 论文 |
+| L-Base | 本机 AutoDL 重训（非历史 E1） | original `prompt/*.csv` | `base_best.ckpt` | 16 | 3e-4 | 11‡ | ~31 | **0.9780** | **0.9079** | **0.8314** | 2026-12-01 审计可复现 |
+| L-Rich | rich 提示重训 | `qata_prompt_enriched/*_rich.csv` | `rich_best.ckpt` | 16 | 3e-4 | **34** | 54 | **0.9777** | **0.9085** | **0.8323** | `.../20261201_003247_...` |
+| **E1** | **他服历史基线（文档里的 ~0.89）** | full 三句 | **已丢失** | 16 | 3e-4 | 30 | 50 | 0.9743 | **0.8947** | 0.8094 | `remote_server/.../version_7` |
+
+‡ ckpt 内 best≈epoch 11（`val_loss≈0.193`）；外环约 epoch 31 早停。  
+**0.908 审计**：与 Junelin 上游 `model.py`/`dataset.py` 一致；换上游 `wrapper` 重测仍为 0.9079 → **非代码虚高，是本机这份 ckpt**。同权重逐图平均 Dice≈**0.8385**。详见 [`AUDIT_0p908.md`](conditions/baseline_qata/runs/20261201_005855_eval_baseline_audit_dice_bs8/eval/AUDIT_0p908.md)。
+
+---
+
+## 2. 论文扩展表（原文数字，便于并排）
+
+### 2.1 Table 2 — GuideDecoder 层数
+
+| Method | Acc | Dice | Jaccard |
+|--------|----:|-----:|--------:|
+| w/o text | 0.9610 | 0.8414 | 0.7262 |
+| 1 layer | 0.9735 | 0.8920 | 0.8050 |
+| 2 layers | 0.9748 | 0.8963 | 0.8132 |
+| 3 layers（全文） | 0.9752 | 0.8978 | 0.8144 |
+
+### 2.2 Table 3 — 文本粒度（对应本仓库 E1/E2/E23 叙事）
+
+| Stage of Text Prompt | Acc | Dice | Jaccard | 本仓库近似 |
+|----------------------|----:|-----:|--------:|------------|
+| w/o text | 0.9610 | 0.8414 | 0.7262 | E23 no_text |
+| stage1 + stage2 | 0.9648 | 0.8557 | 0.7479 | nature+quantity |
+| stage3（仅方位） | 0.9753 | **0.8981** | 0.8151 | E2 location |
+| stage1+2+3（full） | 0.9752 | 0.8978 | 0.8145 | E1 / L-Base |
+
+### 2.3 Table 4 — 训练数据量（论文）
+
+| Method | Acc | Dice | Jaccard |
+|--------|----:|-----:|--------:|
+| UNet++ 10% | 0.9425 | 0.7706 | 0.6268 |
+| Ours 10% | 0.9574 | 0.8312 | 0.7111 |
+| UNet++ 100% | 0.9608 | 0.8369 | 0.7196 |
+| Ours 15% | 0.9636 | 0.8503 | 0.7395 |
+| Ours 25% | 0.9673 | 0.8638 | 0.7602 |
+| Ours 50% | 0.9719 | 0.8821 | 0.7891 |
+| Ours 100% | 0.9752 | 0.8978 | 0.8145 |
+
+---
+
+## 3. 他服文本消融 / 辅助监督（E / C 系列）
+
+协议：与本仓库一致（bs=16, lr=3e-4, 224, DiceCE, AdamW）；test 集。完整逐条见 [`docs/EXPERIMENT_SUMMARY.md`](docs/EXPERIMENT_SUMMARY.md) / [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md)。
+
+| # | 实验 | 文本 / 监督 | Acc | Dice | Jaccard | 备注 |
+|---|------|-------------|----:|-----:|--------:|------|
+| E1 | full | 完整三句 | — | 0.8947 | 0.8094 | 历史基线（ckpt 已失） |
+| E2 | location | 仅方位句 | — | 0.8897 | 0.8014 | ≈论文 stage3 |
+| E3 | nature | 仅性质句 | — | 0.8273 | — | |
+| E4 | quantity | 仅数量句 | — | 0.8308 | — | |
+| E5 | keyword | 结构化关键词 | — | 0.8881 | — | |
+| E8 | kw_nature | 性质关键词 | — | 0.8328 | — | |
+| E9 | kw_quantity | 数量关键词 | — | 0.8340 | — | |
+| E10 | kw_location | 方位关键词 | — | 0.8842 | — | |
+| E6 | aux_full | full + 三头辅助 | — | 0.8919 | — | 未提升 |
+| E7 | aux_location | location + 辅助 | 0.9713 | 0.8792 | 0.7844 | 未提升 |
+| C1 | count_full | full + 连通域回归 | 0.6510 | 0.3641 | 0.2226 | 崩溃 |
+| C2 | count_location | location + 连通域回归 | 0.2771 | 0.2441 | 0.1390 | 崩溃 |
+| C3 | count_weighted | full + 类加权回归 | 0.6425 | 0.3356 | 0.2017 | 仍崩 |
+| C4 | aux_quantity_weighted | full + 数量分类头 | 0.9734 | 0.8904 | 0.8025 | count_acc 91.3% |
+| E11 | aux_nature | full + 性质头 | 0.9732 | 0.8896 | 0.8011 | |
+| E12 | clip_full | full + CLIP 对齐 | 0.9713 | 0.8825 | 0.7897 | |
+| E13 | unfreeze_full | full + 解冻 BERT 末 2 | 0.9737 | 0.8914 | 0.8040 | |
+| E14 | multitext_full | full + 多层文本 | 0.9735 | 0.8907 | 0.8029 | |
+| E15 | clip_clean | full + 去碎片对齐 | 0.9738 | 0.8922 | 0.8054 | |
+| E16 | film_full | full + FiLM | 0.9732 | 0.8913 | 0.8039 | |
+| E17 | tanda_full | full + TANDA | 0.9727 | 0.8874 | 0.7976 | |
+| E18 | aux_quantity_location | location + 数量头 | 0.9658 | 0.8613 | 0.7564 | 坏组合 |
+| E19 | aux_quantity_w10 | full + 数量头 w=1.0 | 0.9725 | 0.8874 | 0.7976 | |
+| E20 | aux_quantity_unfreeze | full + 数量头+解冻 | 0.9727 | 0.8869 | 0.7968 | |
+| E21 | aux_quantity_multitext | full + 数量头+多层 | 0.9727 | 0.8888 | 0.7999 | |
+| E22 | side_gate | full + 侧别门控 | 0.9653 | 0.8486 | 0.7370 | |
+| E23 | no_text | 空文本 | 0.9574 | 0.8276 | 0.7059 | 纯视觉下界 |
+| E24 | mix_kw | kw+方位句 | 0.9735 | 0.8906 | 0.8028 | |
+| E25 | full_rerun | full 复跑 | 0.9731 | 0.8891 | 0.8003 | |
+| E26 | full_seed42 | full seed=42 | 0.9741 | 0.8923 | 0.8056 | 标准可比基线 |
+| E27 | no_pos | full 去 GuideDecoder PE | **0.9744** | **0.8950** | **0.8100** | 同种子略升 |
+
+---
+
+## 4. Agent 提示 → 真实 LanGuide 分割
+
+**设定**：冻结 `medseg.ckpt`，仅换推理文本；QaTa test n=2113。  
+**注意**：此处 Dice/IoU 为 **逐图平均**（`eval_agent_langguide.py`），与 §1 的 torchmetrics **全局** Dice **不可直接等同**（同 ckpt 的 `gt_text` 此处 0.839，§1 的 L-Base 为 0.908）。
+
+| condition | Dice↓ | IoU | 相对 empty ΔDice | 来源 |
+|-----------|------:|----:|-----------------:|------|
+| empty_generic | 0.497 | 0.361 | 0 | `agent_prompt/runs/eval_langguide_test.json` |
+| bad_init | 0.437 | 0.303 | −0.060 | 同上 |
+| agent_draft | 0.667 | 0.537 | +0.170 | 同上 |
+| **agent_refined** | **0.719** | **0.607** | **+0.222** | 同上 |
+| gt_text（上界） | 0.839 | 0.753 | +0.342 | 同上 |
+
+缺口：refined → gt_text ≈ **0.12** Dice。
+
+### 4.1 推理换文 smoke（未重训，n=128）
+
+| condition | Dice | IoU | 说明 |
+|-----------|-----:|----:|------|
+| gt_original | 0.798 | 0.703 | 原标注 |
+| mask_classic | 0.781 | 0.679 | OOD 略降 |
+| mask_rich | 0.745 | 0.635 | OOD 更明显 → 需重训（已做 §1 L-Rich） |
+
+来源：`agent_prompt/runs/eval_prompt_variants_smoke.json`
+
+---
+
+## 5. 社区公开对照（文献，非本仓库复现）
+
+| 方法 | 出处 | QaTa Dice（约） | 备注 |
+|------|------|----------------:|------|
+| LViT | TMI | 83.7% / 论文表 84.9% | 文本标注提供方 |
+| LanGuide / Ariadne | MICCAI 2023 | **89.8%** | 本方法论文数 |
+| SGSeg（无外部文本推理） | MICCAI 2024 | 87.4% | 与 agent 设定更可比 |
+| TGCAM | MICCAI 2024 | 90.6% | |
+| MMI-UNet | MICCAI 2024 | 90.9% | |
+| Location-Aware + SAM2 | MICCAI 2025 | ≈92.1% | 社区近高点 |
+
+详见 [`agent_prompt/LITERATURE.md`](../agent_prompt/LITERATURE.md)。
+
+---
+
+## 6. 产物路径速查
+
+| 条件 | 关键路径 |
+|------|----------|
+| L-Base metrics | `experiments/conditions/baseline_qata/runs/20261201_005415_eval_audit_baseline_official_bs8/eval/metrics.json` |
+| L-Rich metrics | `experiments/conditions/rich_prompt/runs/20261201_003247_eval_rich_prompt_bs8/eval/metrics.json` |
+| Rich 训练 run | `experiments/conditions/rich_prompt/runs/20261130_040936_rich_prompt_legacy_inflight_bs16_lr3e-04/` |
+| Agent LanGuide | `agent_prompt/runs/eval_langguide_test.json` |
+| 消融总表 | `experiments/docs/EXPERIMENT_SUMMARY.md` |
+| Run 注册表 | `experiments/REGISTRY.md` |
+
+---
+
+## 7. 更新说明
+
+- 2026-12-01：写入本总表；补跑 L-Base test；收录 L-Rich（best epoch 34 / stop 54）与 agent / 消融全量。
+- 再生 CSV/JSON：`python scripts/export_results_table.py`（若已添加）。

@@ -1,0 +1,14 @@
+{
+  "run_name": "20261201_003247_eval_rich_prompt_bs8",
+  "condition": "rich_prompt",
+  "experiment_name": "eval_rich_prompt",
+  "created_at": "2026-12-01T00:32:47",
+  "batch_size": 8,
+  "lr": null,
+  "cwd": "/root/LG_Med",
+  "run_dir": "/root/LG_Med/experiments/conditions/rich_prompt/runs/20261201_003247_eval_rich_prompt_bs8",
+  "code_head": "673b0c101d0e32e0ae4ca5b76cbe03477e4c09aa",
+  "code_dirty": true,
+  "phase": "eval",
+  "ckpt": "./save_model/medseg_rich.ckpt"
+}

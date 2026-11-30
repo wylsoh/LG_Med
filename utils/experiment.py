@@ -9,7 +9,7 @@ Layout::
         README.md
         data_ref.json              # csv / prompt lineage
         runs/
-          20261130_041512_rich_prompt_bs16_lr3e-04/
+          1201_0117_rich/   # MMDD_HHMM + abbr; bs≠16 → …_bs32
             meta.json
             config.yaml
             code_version.json      # git rev + dirty flag
@@ -62,6 +62,39 @@ def _fmt_lr(lr: Any) -> str:
         return _slug(lr, 12)
 
 
+# Long tokens → short tags (applied longest-first).
+_NAME_ABBREV = {
+    "baseline_qata": "base",
+    "agent_prompt_eval": "agent",
+    "mask_classic": "classic",
+    "rich_prompt": "rich",
+    "original_prompt": "orig",
+    "mask_grounded": "mg",
+    "langguide": "lg",
+    "baseline": "base",
+    "retrain": "rt",
+    "evaluate": "e",
+    "eval": "e",
+}
+
+
+def abbreviate_name(text: str, max_len: int = 40) -> str:
+    """Compress common phrases; strip date stamps like ``_20261201``."""
+    s = _slug(text, 80)
+    for key in sorted(_NAME_ABBREV, key=len, reverse=True):
+        repl = _NAME_ABBREV[key]
+        s = re.sub(
+            rf"(^|_)({re.escape(key)})(_|$)",
+            lambda m, r=repl: f"{m.group(1)}{r}{m.group(3)}",
+            s,
+            flags=re.IGNORECASE,
+        )
+    # drop calendar suffixes that are not meaningful once meta.json exists
+    s = re.sub(r"_20\d{6}(_\d{6})?(?=_|$)", "", s)
+    s = re.sub(r"_+", "_", s).strip("_")
+    return (s or "exp")[:max_len]
+
+
 def conditions_root(repo_root: Optional[Path] = None) -> Path:
     root = Path(repo_root) if repo_root else Path.cwd()
     return root / "experiments" / "conditions"
@@ -75,6 +108,12 @@ def runs_root_for_condition(condition: str, repo_root: Optional[Path] = None) ->
     return condition_dir(condition, repo_root) / "runs"
 
 
+def short_timestamp(when: Optional[datetime] = None) -> str:
+    """Compact stamp without year: ``MMDD_HHMM`` (e.g. ``1201_0117``)."""
+    dt = when or datetime.now()
+    return dt.strftime("%m%d_%H%M")
+
+
 def build_run_name(
     experiment_name: str,
     *,
@@ -82,17 +121,230 @@ def build_run_name(
     lr: Any = None,
     extra: Optional[str] = None,
     timestamp: Optional[str] = None,
+    default_batch_size: int = 16,
+    include_lr: bool = False,
+    include_timestamp: bool = True,
 ) -> str:
-    """e.g. 20261130_035942_rich_prompt_bs16_lr3e-04"""
-    ts = timestamp or datetime.now().strftime("%Y%m%d_%H%M%S")
-    parts = [ts, _slug(experiment_name)]
-    if batch_size is not None:
-        parts.append(f"bs{batch_size}")
-    if lr is not None:
+    """Short run folder name with month-day time (no year).
+
+    Examples::
+      1201_0117_rich
+      1201_0117_base_rt_bs32
+
+    Collisions are resolved by ``create_run_dir`` with ``_2``, ``_3``, …
+    """
+    parts: List[str] = []
+    if include_timestamp:
+        parts.append(timestamp or short_timestamp())
+    parts.append(abbreviate_name(experiment_name))
+    try:
+        bs_i = int(batch_size) if batch_size is not None else None
+    except Exception:
+        bs_i = None
+    if bs_i is not None and bs_i != int(default_batch_size):
+        parts.append(f"bs{bs_i}")
+    if include_lr and lr is not None:
         parts.append(f"lr{_fmt_lr(lr)}")
     if extra:
-        parts.append(_slug(extra, 24))
+        parts.append(abbreviate_name(extra, 16))
     return "_".join(parts)
+
+
+def build_ckpt_stem(
+    *,
+    experiment_name: str,
+    extra: Optional[str] = None,
+    **_ignored: Any,
+) -> str:
+    """Short weight stem.
+
+    Examples::
+      base
+      rich
+      base_rt
+    """
+    parts = [abbreviate_name(experiment_name)]
+    if extra:
+        parts.append(abbreviate_name(extra, 16))
+    return "_".join(parts)
+
+
+def is_verbose_ckpt_stem(stem: str) -> bool:
+    """True if stem looks legacy/verbose and should be rebuilt."""
+    s = str(stem or "")
+    if not s or s in {"medseg", "medseg_rich", "model", "best", "checkpoint"}:
+        return True
+    if s.startswith("QaTa_") or "_lr" in s or "langguide_" in s:
+        return True
+    if "baseline_qata" in s or "rich_prompt" in s or "original_prompt" in s:
+        return True
+    if re.search(r"20\d{6}", s):
+        return True
+    return False
+
+
+def models_root(repo_root: Optional[Path] = None) -> Path:
+    """Published weights root, SSL4MIS-like ``model/{exp}/...``."""
+    root = Path(repo_root) if repo_root else Path.cwd()
+    return root / "experiments" / "models"
+
+
+def _info_value(v: Any) -> str:
+    if v is None:
+        return ""
+    if isinstance(v, float):
+        if abs(v) > 0 and abs(v) < 1e-2:
+            return f"{v:.0e}"
+        return f"{v:g}"
+    if isinstance(v, (list, tuple)):
+        return "[" + ", ".join(str(x) for x in v) + "]"
+    return str(v).replace("\n", " ").strip()
+
+
+def write_run_info(run_dir: Path, fields: Dict[str, Any]) -> Path:
+    """Write / merge a plain ``INFO.txt`` (``key: value`` per line).
+
+    Keeps experiment details that we intentionally omit from folder names
+    (full datetime, lr, default bs, csv paths, etc.).
+    """
+    run_dir = Path(run_dir)
+    path = run_dir / "INFO.txt"
+    existing: Dict[str, str] = {}
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            if ":" not in line:
+                continue
+            k, _, rest = line.partition(":")
+            existing[k.strip()] = rest.strip()
+
+    # preferred key order first, then any extras
+    order = [
+        "run",
+        "condition",
+        "experiment",
+        "phase",
+        "created_at",
+        "dataset",
+        "method",
+        "ckpt_stem",
+        "batch_size",
+        "lr",
+        "image_size",
+        "train_csv",
+        "test_csv",
+        "train_root",
+        "test_root",
+        "config",
+        "ckpt",
+        "git_head",
+        "git_branch",
+        "git_dirty",
+        "note",
+    ]
+    merged = dict(existing)
+    for k, v in fields.items():
+        if v is None or v == "":
+            continue
+        merged[str(k)] = _info_value(v)
+
+    keys = [k for k in order if k in merged] + sorted(
+        k for k in merged if k not in order
+    )
+    lines = [f"{k}: {merged[k]}" for k in keys]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return path
+
+
+def publish_run_model(
+    run_dir: Path,
+    *,
+    ckpt_src: Path,
+    stem: str,
+    dataset: str = "QaTa",
+    experiment_name: str,
+    model_name: str = "langguide",
+    metrics: Optional[Dict[str, Any]] = None,
+    repo_root: Optional[Path] = None,
+) -> Dict[str, str]:
+    """Copy best ckpt into ``experiments/models/{dataset}/{exp}/{model}/``.
+
+    Mirrors SSL4MIS layout::
+      model/{exp}/{model}/
+        {model}_best_model.ckpt
+        epoch{E}_dice{D}.ckpt
+        RUN_DIR.txt / log.txt / publish_meta.json
+    """
+    root = Path(repo_root) if repo_root else Path.cwd()
+    out_dir = (
+        models_root(root)
+        / _slug(dataset, 32)
+        / _slug(experiment_name, 64)
+        / _slug(model_name, 32)
+    )
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    paths: Dict[str, str] = {}
+    best_alias = out_dir / "best_model.ckpt"
+    method_alias = out_dir / f"{_slug(model_name, 32)}_best_model.ckpt"
+    shutil.copy2(ckpt_src, best_alias)
+    if method_alias.resolve() != Path(best_alias).resolve():
+        try:
+            if method_alias.exists() or method_alias.is_symlink():
+                method_alias.unlink()
+            os.link(str(best_alias), str(method_alias))
+        except Exception:
+            shutil.copy2(ckpt_src, method_alias)
+    paths["best_model"] = str(best_alias)
+
+    scored: Optional[Path] = None
+    if metrics:
+        epoch = metrics.get("epoch")
+        dice = (
+            metrics.get("val_dice")
+            or metrics.get("dice")
+            or metrics.get("test_dice")
+        )
+        if epoch is not None and dice is not None:
+            try:
+                scored = out_dir / (
+                    f"epoch{int(epoch):02d}_dice{float(dice):.4f}.ckpt"
+                )
+            except Exception:
+                scored = out_dir / f"{stem}.ckpt"
+        elif dice is not None:
+            try:
+                scored = out_dir / f"dice{float(dice):.4f}.ckpt"
+            except Exception:
+                scored = out_dir / f"{stem}.ckpt"
+    if scored is None:
+        scored = out_dir / f"{stem}.ckpt"
+    if Path(ckpt_src).resolve() != scored.resolve():
+        shutil.copy2(ckpt_src, scored)
+    paths["scored"] = str(scored)
+
+    (out_dir / "RUN_DIR.txt").write_text(
+        str(run_dir.resolve()) + "\n", encoding="utf-8"
+    )
+    meta = {
+        "published_at": datetime.now().isoformat(timespec="seconds"),
+        "stem": stem,
+        "dataset": dataset,
+        "experiment_name": experiment_name,
+        "model_name": model_name,
+        "source_ckpt": str(ckpt_src),
+        "run_dir": str(run_dir),
+        "metrics": metrics or {},
+        "paths": paths,
+    }
+    (out_dir / "publish_meta.json").write_text(
+        json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    log_src = run_dir / "logs" / "train.log"
+    if log_src.is_file():
+        shutil.copy2(log_src, out_dir / "log.txt")
+    return paths
 
 
 def _git(cmd: List[str], cwd: Path) -> Optional[str]:
@@ -237,7 +489,12 @@ def create_run_dir(
     base.mkdir(parents=True, exist_ok=True)
 
     name = build_run_name(
-        experiment_name, batch_size=batch_size, lr=lr, extra=extra
+        experiment_name,
+        batch_size=batch_size,
+        lr=lr,
+        extra=extra,
+        include_lr=False,
+        include_timestamp=True,
     )
     run_dir = base / name
     if run_dir.exists():
@@ -256,11 +513,12 @@ def create_run_dir(
     if snapshot:
         version = snapshot_code(run_dir, repo_root=root)
 
+    created = datetime.now().isoformat(timespec="seconds")
     payload = {
         "run_name": run_dir.name,
         "condition": cond,
         "experiment_name": experiment_name,
-        "created_at": datetime.now().isoformat(timespec="seconds"),
+        "created_at": created,
         "batch_size": batch_size,
         "lr": lr,
         "cwd": str(root),
@@ -273,6 +531,29 @@ def create_run_dir(
     (run_dir / "meta.json").write_text(
         json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
     )
+
+    info_fields: Dict[str, Any] = {
+        "run": run_dir.name,
+        "condition": cond,
+        "experiment": experiment_name,
+        "phase": payload.get("phase", "unknown"),
+        "created_at": created,
+        "batch_size": batch_size,
+        "lr": lr,
+        "config": payload.get("config_path") or config_src,
+        "ckpt": payload.get("ckpt"),
+        "train_csv": payload.get("train_csv_path")
+        or (data_ref or {}).get("train_csv_path"),
+        "test_csv": payload.get("test_csv_path")
+        or (data_ref or {}).get("test_csv_path"),
+        "train_root": (data_ref or {}).get("train_root_path"),
+        "test_root": (data_ref or {}).get("test_root_path"),
+        "git_head": (version or {}).get("git_head"),
+        "git_branch": (version or {}).get("git_branch"),
+        "git_dirty": (version or {}).get("git_dirty"),
+        "note": description,
+    }
+    write_run_info(run_dir, info_fields)
 
     update_registry(root)
     return run_dir

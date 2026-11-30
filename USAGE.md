@@ -123,7 +123,8 @@ python train.py --config ./config/training.yaml
 | `lr` | AdamW 学习率 | 3e-4 |
 | `device` | **GPU 数量**（非卡号） | 1 |
 | `patience` | early stopping | 20 |
-| `model_save_path` | 权重目录 | `./save_model` |
+| `model_save_path` | 权重目录（训练时改写到 run/`checkpoints/`） | run 内 + `experiments/models/` |
+| 权重命名 | SSL4MIS 风格，禁止裸 `medseg.ckpt` | 见 `experiments/EXPERIMENT_NAMING.md` |
 
 选点规则：按 **val_loss** 最小保存；patience=20 早停。
 

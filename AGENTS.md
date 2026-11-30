@@ -8,6 +8,8 @@ Before continuing agent-prompt / text-guided segmentation experiments, read:
 2. **`agent_prompt/runs/EVAL_SUMMARY.md`** — proxy + real LanGuide numbers
 3. **`agent_prompt/LITERATURE.md`** — curated refs, what helps this work, QaTa SOTA ladder
 4. **`agent_prompt/README.md`** — module overview
+5. **`experiments/RESULTS_TABLE.md`** — master Acc/Dice/Jaccard comparison (paper protocol + all local/ablation/agent runs)
+6. **`experiments/EXPERIMENT_NAMING.md`** — SSL4MIS-style run/ckpt naming; never save bare `medseg.ckpt` for new runs
 
 Branch: `cursor/agent-prompt-loop-6758` · PR: https://github.com/wylsoh/LG_Med/pull/3
 

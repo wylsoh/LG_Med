@@ -1,9 +1,13 @@
 # Experiment Registry
 
-Updated: 2026-11-30T04:09:49  
-Runs: **1**  
-Conditions: `rich_prompt`
+Updated: 2026-12-01T01:06:54  
+Runs: **5**  
+Conditions: `baseline_qata`, `rich_prompt`
 
 | condition | run | ckpt | code snapshot | path |
 |-----------|-----|:----:|:-------------:|------|
+| `baseline_qata` | `20261201_005415_eval_audit_baseline_official_bs8` |  | yes | `/root/LG_Med/experiments/conditions/baseline_qata/runs/20261201_005415_eval_audit_baseline_official_bs8` |
+| `baseline_qata` | `20261201_010654_baseline_retrain_20261201_bs32_lr3e-04` |  | yes | `/root/LG_Med/experiments/conditions/baseline_qata/runs/20261201_010654_baseline_retrain_20261201_bs32_lr3e-04` |
 | `rich_prompt` | `20261130_040936_rich_prompt_legacy_inflight_bs16_lr3e-04` | yes | yes | `/root/LG_Med/experiments/conditions/rich_prompt/runs/20261130_040936_rich_prompt_legacy_inflight_bs16_lr3e-04` |
+| `rich_prompt` | `20261130_132743_eval_rich_prompt_bs8` |  | yes | `/root/LG_Med/experiments/conditions/rich_prompt/runs/20261130_132743_eval_rich_prompt_bs8` |
+| `rich_prompt` | `20261201_003247_eval_rich_prompt_bs8` |  | yes | `/root/LG_Med/experiments/conditions/rich_prompt/runs/20261201_003247_eval_rich_prompt_bs8` |

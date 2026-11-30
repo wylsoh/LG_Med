@@ -1,0 +1,12 @@
+M AGENTS.md
+ M agent_prompt/CONTINUE.md
+ M experiments/REGISTRY.json
+ M experiments/REGISTRY.md
+?? experiments/RESULTS_TABLE.csv
+?? experiments/RESULTS_TABLE.json
+?? experiments/RESULTS_TABLE.md
+?? experiments/conditions/baseline_qata/runs/
+?? experiments/conditions/rich_prompt/runs/20261130_132743_eval_rich_prompt_bs8/
+?? experiments/conditions/rich_prompt/runs/20261130_132805_eval_rich_prompt_bs8/
+?? experiments/conditions/rich_prompt/runs/20261201_003247_eval_rich_prompt_bs8/
+?? scripts/export_results_table.py

@@ -7,5 +7,5 @@
 
 ```bash
 python train.py --config ./config/training_rich.yaml
-# -> experiments/conditions/rich_prompt/runs/<timestamp>_rich_prompt_bs16_lr...
+# -> experiments/conditions/rich_prompt/runs/1201_0117_rich/
 ```

@@ -1,0 +1,23 @@
+{
+  "finished_at": "2026-12-01T00:33:23",
+  "ckpt": "./save_model/medseg_rich.ckpt",
+  "valid": {
+    "split": "valid",
+    "mode": "valid",
+    "n": 1429,
+    "loss": 0.17742779380615864,
+    "acc": 0.9789897799491882,
+    "dice": 0.887253999710083,
+    "MIoU": 0.7973553538322449
+  },
+  "test": {
+    "split": "test",
+    "mode": "test",
+    "n": 2113,
+    "loss": 0.1543516752573679,
+    "acc": 0.9777440428733826,
+    "dice": 0.9084595441818237,
+    "MIoU": 0.8322728872299194
+  },
+  "note": "medseg_rich evaluated with rich prompts (train_rich/test_rich csv)"
+}

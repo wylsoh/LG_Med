@@ -1,0 +1,257 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index d0fd752..810debe 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -8,6 +8,7 @@ Before continuing agent-prompt / text-guided segmentation experiments, read:
+ 2. **`agent_prompt/runs/EVAL_SUMMARY.md`** — proxy + real LanGuide numbers
+ 3. **`agent_prompt/LITERATURE.md`** — curated refs, what helps this work, QaTa SOTA ladder
+ 4. **`agent_prompt/README.md`** — module overview
++5. **`experiments/RESULTS_TABLE.md`** — master Acc/Dice/Jaccard comparison (paper protocol + all local/ablation/agent runs)
+ 
+ Branch: `cursor/agent-prompt-loop-6758` · PR: https://github.com/wylsoh/LG_Med/pull/3
+ 
+diff --git a/agent_prompt/CONTINUE.md b/agent_prompt/CONTINUE.md
+index 956493a..002f224 100644
+--- a/agent_prompt/CONTINUE.md
++++ b/agent_prompt/CONTINUE.md
+@@ -2,6 +2,7 @@
+ 
+ > 新开 Cursor 会话时：**先读本文**，再读 `runs/EVAL_SUMMARY.md`。  
+ > 文献与 QaTa SOTA 对照：`LITERATURE.md`。  
++> **全实验 Acc/Dice/Jaccard 对比总表**：[`experiments/RESULTS_TABLE.md`](../experiments/RESULTS_TABLE.md)  
+ > 分支：`cursor/agent-prompt-loop-6758` · PR：https://github.com/wylsoh/LG_Med/pull/3
+ 
+ ---
+@@ -209,21 +210,17 @@ smoke: agent_prompt/runs/eval_langguide_smoke.json (n=64)
+ | mask_classic | 0.781 | 0.679 | 128 |
+ | mask_rich | 0.745 | 0.635 | 128 |
+ 
+-解读：当前 `medseg.ckpt` 在 **原分布** 上最好；rich 的 extent 词对旧权重是 OOD，推理直接换文会掉点。**要用更准/更丰富提示，需要按新 CSV 重训。**
++解读：当前 `medseg.ckpt` 在 **原分布** 上最好；rich 的 extent 词对旧权重是 OOD，推理直接换文会掉点。
+ 
+-重训示例：
++### Rich 重训结果（已完成，2026-12-01）
+ 
+-```bash
+-# 1) 已生成 enriched CSV 后，导出 drop-in：
+-python scripts/export_prompt_csv_for_training.py \
+-  --src data/qata_prompt_enriched/train.csv \
+-  --column Description_mask_rich \
+-  --out data/qata_prompt_enriched/train_rich.csv
+-
+-# 2) 改 config/training.yaml 的 DATA.train_csv_path / test_csv_path
+-#    指向 train_rich.csv / test_rich.csv（root 路径不变）
+-# 3) python train.py --config ./config/training.yaml
+-```
++| 条件 | ckpt | Acc | Dice | Jaccard |
++|------|------|----:|-----:|--------:|
++| baseline original | `medseg.ckpt` | 0.9780 | 0.9079 | 0.8314 |
++| **rich 重训** | `medseg_rich.ckpt` | 0.9777 | **0.9085** | **0.8323** |
++
++训练：bs=16, lr=3e-4, best epoch **34**, early-stop **54**；配置 `config/training_rich.yaml`。  
++与 baseline 几乎持平 → 配对重训可消除 OOD。全表见 `experiments/RESULTS_TABLE.md`。
+ 
+ ---
+ 
+@@ -231,12 +228,12 @@ python scripts/export_prompt_csv_for_training.py \
+ 
+ 按条件分类：`experiments/conditions/{baseline_qata,rich_prompt,mask_classic,agent_prompt_eval}/`。  
+ 每次 `train.py` 会在对应 `runs/<时间戳>_.../` 下冻结 `code_snapshot/` + `code_version.json`（含 git HEAD 与 dirty diff）。  
+-总表：`experiments/REGISTRY.md`。回溯：`python scripts/restore_code_snapshot.py <run_dir> --apply`。
++总表：`experiments/REGISTRY.md` + **`experiments/RESULTS_TABLE.md`**。回溯：`python scripts/restore_code_snapshot.py <run_dir> --apply`。
+ 
+ ## 9. 建议的下一刀实验（按优先级）
+ 
+ 1. ~~**AutoDL 跑通** `eval_agent_langguide.py`，填 §5。~~ **已完成**（全量 n=2113）。  
+-2. ~~生成 mask-classic / mask-rich 训练 CSV。~~ **已完成**；下一步：**用 classic 或 rich 重训** 再 `evaluate.py` / `eval_prompt_variants.py`。  
++2. ~~生成 mask-classic / mask-rich 训练 CSV + **rich 重训并 evaluate**。~~ **已完成**（见 §8）；可选再训 **mask_classic**。  
+ 3. 若 refined Dice 相对 draft/gt 有差距：改 refine 策略（少改 quantity、多用 laterality/location）。  
+ 4. 闭环用真实 `segment_fn` 反馈（非 GT mask oracle）。  
+ 5. 可选：OpenAI backend 做措辞多样性（非主结果）。
+@@ -246,8 +243,9 @@ python scripts/export_prompt_csv_for_training.py \
+ ## 10. 给新会话的开场提示（可复制）
+ 
+ ```text
+-请读 agent_prompt/CONTINUE.md 和 agent_prompt/runs/EVAL_SUMMARY.md。
++请读 agent_prompt/CONTINUE.md、agent_prompt/runs/EVAL_SUMMARY.md、
++experiments/RESULTS_TABLE.md。
+ 当前在分支 cursor/agent-prompt-loop-6758。
+-已有 data/qata_prompt_enriched/ 与 eval_prompt_variants_smoke.json。
+-下一步：用 Description_mask_classic 或 Description_mask_rich 重训 LanGuide，再比 Dice。
++rich 重训已完成（medseg_rich ≈ baseline Dice 0.908）。
++下一步：缩小 agent_refined→gt_text 的 Dice 缺口，或可选 mask_classic 重训。
+ ```
+diff --git a/experiments/REGISTRY.json b/experiments/REGISTRY.json
+index 3a979f4..158a5bf 100644
+--- a/experiments/REGISTRY.json
++++ b/experiments/REGISTRY.json
+@@ -1,10 +1,46 @@
+ {
+-  "updated_at": "2026-11-30T04:09:49",
+-  "n_runs": 1,
++  "updated_at": "2026-12-01T00:41:09",
++  "n_runs": 5,
+   "conditions": [
++    "baseline_qata",
+     "rich_prompt"
+   ],
+   "runs": [
++    {
++      "condition": "baseline_qata",
++      "run_name": "20261201_004046_eval_baseline_qata_bs8",
++      "run_dir": "/root/LG_Med/experiments/conditions/baseline_qata/runs/20261201_004046_eval_baseline_qata_bs8",
++      "meta": {
++        "run_name": "20261201_004046_eval_baseline_qata_bs8",
++        "condition": "baseline_qata",
++        "experiment_name": "eval_baseline_qata",
++        "created_at": "2026-12-01T00:40:46",
++        "batch_size": 8,
++        "lr": null,
++        "cwd": "/root/LG_Med",
++        "run_dir": "/root/LG_Med/experiments/conditions/baseline_qata/runs/20261201_004046_eval_baseline_qata_bs8",
++        "code_head": null,
++        "code_dirty": null,
++        "phase": "eval",
++        "ckpt": "./save_model/medseg.ckpt"
++      },
++      "has_checkpoint": false,
++      "has_code_snapshot": false,
++      "summaries": {
++        "eval/metrics.json": {
++          "finished_at": "2026-12-01T00:41:09",
++          "ckpt": "./save_model/medseg.ckpt",
++          "test": {
++            "split": "test",
++            "n": 2113,
++            "loss": 0.16172560352199483,
++            "acc": 0.9779615998268127,
++            "dice": 0.9079131484031677,
++            "MIoU": 0.8313561677932739
++          }
++        }
++      }
++    },
+     {
+       "condition": "rich_prompt",
+       "run_name": "20261130_040936_rich_prompt_legacy_inflight_bs16_lr3e-04",
+@@ -28,6 +64,98 @@
+       "has_checkpoint": true,
+       "has_code_snapshot": true,
+       "summaries": {}
++    },
++    {
++      "condition": "rich_prompt",
++      "run_name": "20261130_132743_eval_rich_prompt_bs8",
++      "run_dir": "/root/LG_Med/experiments/conditions/rich_prompt/runs/20261130_132743_eval_rich_prompt_bs8",
++      "meta": {
++        "run_name": "20261130_132743_eval_rich_prompt_bs8",
++        "condition": "rich_prompt",
++        "experiment_name": "eval_rich_prompt",
++        "created_at": "2026-11-30T13:27:43",
++        "batch_size": 8,
++        "lr": null,
++        "cwd": "/root/LG_Med",
++        "run_dir": "/root/LG_Med/experiments/conditions/rich_prompt/runs/20261130_132743_eval_rich_prompt_bs8",
++        "code_head": "673b0c101d0e32e0ae4ca5b76cbe03477e4c09aa",
++        "code_dirty": true,
++        "phase": "eval",
++        "config_path": "./config/training_rich.yaml",
++        "ckpt": "./save_model/medseg_rich.ckpt"
++      },
++      "has_checkpoint": false,
++      "has_code_snapshot": true,
++      "summaries": {}
++    },
++    {
++      "condition": "rich_prompt",
++      "run_name": "20261130_132805_eval_rich_prompt_bs8",
++      "run_dir": "/root/LG_Med/experiments/conditions/rich_prompt/runs/20261130_132805_eval_rich_prompt_bs8",
++      "meta": {
++        "run_name": "20261130_132805_eval_rich_prompt_bs8",
++        "condition": "rich_prompt",
++        "experiment_name": "eval_rich_prompt",
++        "created_at": "2026-11-30T13:28:05",
++        "batch_size": 8,
++        "lr": null,
++        "cwd": "/root/LG_Med",
++        "run_dir": "/root/LG_Med/experiments/conditions/rich_prompt/runs/20261130_132805_eval_rich_prompt_bs8",
++        "code_head": null,
++        "code_dirty": null,
++        "phase": "eval",
++        "ckpt": "./save_model/medseg_rich.ckpt",
++        "split": "test"
++      },
++      "has_checkpoint": false,
++      "has_code_snapshot": false,
++      "summaries": {}
++    },
++    {
++      "condition": "rich_prompt",
++      "run_name": "20261201_003247_eval_rich_prompt_bs8",
++      "run_dir": "/root/LG_Med/experiments/conditions/rich_prompt/runs/20261201_003247_eval_rich_prompt_bs8",
++      "meta": {
++        "run_name": "20261201_003247_eval_rich_prompt_bs8",
++        "condition": "rich_prompt",
++        "experiment_name": "eval_rich_prompt",
++        "created_at": "2026-12-01T00:32:47",
++        "batch_size": 8,
++        "lr": null,
++        "cwd": "/root/LG_Med",
++        "run_dir": "/root/LG_Med/experiments/conditions/rich_prompt/runs/20261201_003247_eval_rich_prompt_bs8",
++        "code_head": "673b0c101d0e32e0ae4ca5b76cbe03477e4c09aa",
++        "code_dirty": true,
++        "phase": "eval",
++        "ckpt": "./save_model/medseg_rich.ckpt"
++      },
++      "has_checkpoint": false,
++      "has_code_snapshot": true,
++      "summaries": {
++        "eval/metrics.json": {
++          "finished_at": "2026-12-01T00:33:23",
++          "ckpt": "./save_model/medseg_rich.ckpt",
++          "valid": {
++            "split": "valid",
++            "mode": "valid",
++            "n": 1429,
++            "loss": 0.17742779380615864,
++            "acc": 0.9789897799491882,
++            "dice": 0.887253999710083,
++            "MIoU": 0.7973553538322449
++          },
++          "test": {
++            "split": "test",
++            "mode": "test",
++            "n": 2113,
++            "loss": 0.1543516752573679,
++            "acc": 0.9777440428733826,
++            "dice": 0.9084595441818237,
++            "MIoU": 0.8322728872299194
++          },
++          "note": "medseg_rich evaluated with rich prompts (train_rich/test_rich csv)"
++        }
++      }
+     }
+   ]
+ }
+\ No newline at end of file
+diff --git a/experiments/REGISTRY.md b/experiments/REGISTRY.md
+index 35bca0a..66f6401 100644
+--- a/experiments/REGISTRY.md
++++ b/experiments/REGISTRY.md
+@@ -1,9 +1,13 @@
+ # Experiment Registry
+ 
+-Updated: 2026-11-30T04:09:49  
+-Runs: **1**  
+-Conditions: `rich_prompt`
++Updated: 2026-12-01T00:41:09  
++Runs: **5**  
++Conditions: `baseline_qata`, `rich_prompt`
+ 
+ | condition | run | ckpt | code snapshot | path |
+ |-----------|-----|:----:|:-------------:|------|
++| `baseline_qata` | `20261201_004046_eval_baseline_qata_bs8` |  |  | `/root/LG_Med/experiments/conditions/baseline_qata/runs/20261201_004046_eval_baseline_qata_bs8` |
+ | `rich_prompt` | `20261130_040936_rich_prompt_legacy_inflight_bs16_lr3e-04` | yes | yes | `/root/LG_Med/experiments/conditions/rich_prompt/runs/20261130_040936_rich_prompt_legacy_inflight_bs16_lr3e-04` |
++| `rich_prompt` | `20261130_132743_eval_rich_prompt_bs8` |  | yes | `/root/LG_Med/experiments/conditions/rich_prompt/runs/20261130_132743_eval_rich_prompt_bs8` |
++| `rich_prompt` | `20261130_132805_eval_rich_prompt_bs8` |  |  | `/root/LG_Med/experiments/conditions/rich_prompt/runs/20261130_132805_eval_rich_prompt_bs8` |
++| `rich_prompt` | `20261201_003247_eval_rich_prompt_bs8` |  | yes | `/root/LG_Med/experiments/conditions/rich_prompt/runs/20261201_003247_eval_rich_prompt_bs8` |

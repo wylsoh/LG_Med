@@ -1,0 +1,10 @@
+run: 20261130_040936_rich_prompt_legacy_inflight_bs16_lr3e-04
+condition: rich_prompt
+experiment: rich_prompt_legacy_inflight
+phase: train
+created_at: 2026-11-30T04:09:36
+batch_size: 16
+lr: 3e-04
+git_head: 42fa077c1a6a583734348e58c0fdec0d7774b129
+git_dirty: True
+note: Archived from pre-condition-layout paths (save_model/medseg_rich.ckpt, log_file/train_rich.log, lightning_logs/version_7).

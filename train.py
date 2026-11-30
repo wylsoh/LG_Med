@@ -18,9 +18,14 @@ import utils.config as config
 from engine.wrapper import LanGuideMedSegWrapper
 from utils.dataset import QaTa
 from utils.experiment import (
+    abbreviate_name,
+    build_ckpt_stem,
     create_run_dir,
+    is_verbose_ckpt_stem,
+    publish_run_model,
     resolve_condition,
     resolve_experiment_name,
+    write_run_info,
 )
 
 torch.multiprocessing.set_sharing_strategy("file_system")
@@ -136,7 +141,52 @@ if __name__ == "__main__":
     )
     args.run_dir = str(run_dir)
     args.model_save_path = str(run_dir / "checkpoints")
+    dataset_tag = getattr(args, "dataset_tag", None) or "QaTa"
+    method_tag = abbreviate_name(getattr(args, "method_tag", None) or "lg")
+    ckpt_stem = getattr(args, "model_save_filename", None)
+    # Always prefer short abbreviated stems (no timestamp / lr / long phrases).
+    if is_verbose_ckpt_stem(ckpt_stem or ""):
+        ckpt_stem = build_ckpt_stem(experiment_name=exp_name)
+    else:
+        ckpt_stem = abbreviate_name(ckpt_stem or exp_name)
+    args.model_save_filename = ckpt_stem
+    # keep meta.json + INFO.txt in sync with final naming / hparams
+    try:
+        meta_path = run_dir / "meta.json"
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        meta.update(
+            {
+                "ckpt_stem": ckpt_stem,
+                "dataset_tag": dataset_tag,
+                "method_tag": method_tag,
+                "model_save_filename": ckpt_stem,
+            }
+        )
+        meta_path.write_text(
+            json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+    except Exception:
+        pass
+    write_run_info(
+        run_dir,
+        {
+            "phase": "train",
+            "dataset": dataset_tag,
+            "method": method_tag,
+            "ckpt_stem": ckpt_stem,
+            "batch_size": getattr(args, "train_batch_size", None),
+            "lr": getattr(args, "lr", None),
+            "image_size": getattr(args, "image_size", None),
+            "train_csv": getattr(args, "train_csv_path", None),
+            "test_csv": getattr(args, "test_csv_path", None),
+            "train_root": getattr(args, "train_root_path", None),
+            "test_root": getattr(args, "test_root_path", None),
+            "config": getattr(args, "_config_path", None),
+        },
+    )
     print(f"[exp] run_dir = {run_dir}")
+    print(f"[exp] ckpt_stem = {ckpt_stem}")
+    print(f"[exp] INFO.txt = {run_dir / 'INFO.txt'}")
 
     # mirror stdout/stderr into run log while still printing to console
     log_path = run_dir / "logs" / "train.log"
@@ -188,14 +238,16 @@ if __name__ == "__main__":
 
     model = LanGuideMedSegWrapper(args)
 
-    ckpt_name = getattr(args, "model_save_filename", None) or exp_name
+    # SSL4MIS-like short name: epoch + dice only (hparams live in config/meta).
+    ckpt_filename = "epoch{epoch:02d}_dice{val_dice:.4f}"
     model_ckpt = ModelCheckpoint(
         dirpath=args.model_save_path,
-        filename=ckpt_name,
+        filename=ckpt_filename,
         monitor="val_loss",
         save_top_k=1,
         mode="min",
         verbose=True,
+        auto_insert_metric_name=False,
     )
     early_stopping = EarlyStopping(
         monitor="val_loss",
@@ -231,14 +283,61 @@ if __name__ == "__main__":
 
     _dump_train_summary(run_dir, model, trainer, model_ckpt)
 
-    # convenience pointer for evaluate defaults
+    # convenience pointers: best.ckpt + SSL4MIS-style {model}_best_model.ckpt
     best = getattr(model_ckpt, "best_model_path", "") or ""
     if best and Path(best).is_file():
-        latest = run_dir / "checkpoints" / "best.ckpt"
+        ckpt_dir = run_dir / "checkpoints"
+        aliases = [
+            ckpt_dir / "best.ckpt",
+            ckpt_dir / "best_model.ckpt",
+            ckpt_dir / f"{ckpt_stem}_best.ckpt",
+        ]
+        for latest in aliases:
+            try:
+                if Path(best).resolve() != latest.resolve():
+                    shutil.copy2(best, latest)
+            except Exception:
+                pass
+        (run_dir / "BEST_CKPT.txt").write_text(best + "\n", encoding="utf-8")
+
+        pub_metrics = {}
         try:
-            if Path(best).resolve() != latest.resolve():
-                shutil.copy2(best, latest)
+            score = model_ckpt.best_model_score
+            if score is not None:
+                pub_metrics["best_val_loss"] = float(score)
         except Exception:
             pass
-        (run_dir / "BEST_CKPT.txt").write_text(best + "\n", encoding="utf-8")
+        try:
+            hist = model.get_history()
+            if hist is not None and len(hist) and "val_dice" in hist.columns:
+                # row at best val_loss if available, else best val_dice
+                if "val_loss" in hist.columns:
+                    idx = hist["val_loss"].astype(float).idxmin()
+                else:
+                    idx = hist["val_dice"].astype(float).idxmax()
+                row = hist.loc[idx]
+                pub_metrics["epoch"] = int(row.get("epoch", -1))
+                pub_metrics["val_dice"] = float(row["val_dice"])
+                if "val_loss" in row:
+                    pub_metrics["val_loss"] = float(row["val_loss"])
+                if "val_MIoU" in row:
+                    pub_metrics["val_MIoU"] = float(row["val_MIoU"])
+                if "val_acc" in row:
+                    pub_metrics["val_acc"] = float(row["val_acc"])
+        except Exception:
+            pass
+
+        published = publish_run_model(
+            run_dir,
+            ckpt_src=Path(best),
+            stem=ckpt_stem,
+            dataset=dataset_tag,
+            experiment_name=exp_name,
+            model_name=method_tag,
+            metrics=pub_metrics,
+        )
+        (run_dir / "PUBLISHED_MODELS.json").write_text(
+            json.dumps(published, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        print(f"[exp] published weights: {published}")
     print(f"[exp] artifacts saved under {run_dir}")

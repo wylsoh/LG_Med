@@ -11,7 +11,7 @@ experiments/conditions/
     README.md
     data_ref.json
     runs/
-      <timestamp>_<name>_bs*_lr*/
+      <MMDD_HHMM>_<abbr>/          # 如 1201_0117_rich；bs≠16 加 _bs32；重名 _2
         code_snapshot/
         code_version.json
         config.yaml
@@ -21,7 +21,9 @@ experiments/conditions/
         eval/
 ```
 
-总索引：[`../REGISTRY.md`](../REGISTRY.md)
+总索引：[`../REGISTRY.md`](../REGISTRY.md)  
+命名规范（SSL4MIS 风格）：[`../EXPERIMENT_NAMING.md`](../EXPERIMENT_NAMING.md)  
+发布权重：`../models/{dataset}/{exp}/{model}/`（`*_best_model.ckpt` + `epoch*_dice*.ckpt`）
 
 初始化 / 归档旧产物：
 

@@ -1,0 +1,684 @@
+diff --git a/.gitignore b/.gitignore
+index 73eb0d2..2f43892 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -47,65 +47,7 @@ env/
+ .idea/
+ .vscode/
+ .DS_Store
+-experiments/README.md
+-experiments/docs/EXPERIMENT_SUMMARY.md
+-experiments/docs/EXPERIMENTS.md
+-experiments/docs/PPT讲解稿.md
+-experiments/docs/PROGRESS_REPORT.md
+-experiments/docs/REPORT.md
+-experiments/docs/进度汇报_压缩前备份.pptx
+-experiments/docs/进度汇报_改版前备份.pptx
+-experiments/docs/进度汇报_文本信息利用_微调备份.pptx
+-experiments/docs/进度汇报_文本信息利用.pptx
+-experiments/docs/进度汇报_装饰版备份.pptx
+-experiments/local_autodl/NOTES.md
+-experiments/remote_server/VERSION_INDEX.md
+-experiments/remote_server/code_snapshot/diag_info.txt
+-experiments/remote_server/code_snapshot/evaluate.py
+-experiments/remote_server/code_snapshot/LICENSE
+-experiments/remote_server/code_snapshot/README.md
+-experiments/remote_server/code_snapshot/requirements.txt
+-experiments/remote_server/code_snapshot/train.py
+-experiments/remote_server/logs/caption_features_test.csv
+-experiments/remote_server/logs/caption_features_train.csv
+-experiments/remote_server/logs/corr_gt.md
+-experiments/remote_server/logs/corr_text.md
+-experiments/remote_server/logs/desc_stats.md
+-experiments/remote_server/logs/eval_count.log
+-experiments/remote_server/logs/gt_count_test.csv
+-experiments/remote_server/logs/gt_count_train.csv
+-experiments/remote_server/logs/text_inputs_kw_location.csv
+-experiments/remote_server/logs/text_inputs_kw_nature.csv
+-experiments/remote_server/logs/text_inputs_kw_quantity.csv
+-experiments/remote_server/logs/train_aux_full.log
+-experiments/remote_server/logs/train_aux_location.log
+-experiments/remote_server/logs/train_aux_nature.log
+-experiments/remote_server/logs/train_aux_quantity_location.log
+-experiments/remote_server/logs/train_aux_quantity_multitext.log
+-experiments/remote_server/logs/train_aux_quantity_unfreeze.log
+-experiments/remote_server/logs/train_aux_quantity_w10.log
+-experiments/remote_server/logs/train_aux_quantity_weighted.log
+-experiments/remote_server/logs/train_clip_clean_full.log
+-experiments/remote_server/logs/train_clip_full.log
+-experiments/remote_server/logs/train_count_full.log
+-experiments/remote_server/logs/train_count_location.log
+-experiments/remote_server/logs/train_count_weighted.log
+-experiments/remote_server/logs/train_film_full.log
+-experiments/remote_server/logs/train_full_rerun.log
+-experiments/remote_server/logs/train_full_seed42.log
+-experiments/remote_server/logs/train_full.log
+-experiments/remote_server/logs/train_keyword.log
+-experiments/remote_server/logs/train_kw_location.log
+-experiments/remote_server/logs/train_kw_nature.log
+-experiments/remote_server/logs/train_kw_quantity.log
+-experiments/remote_server/logs/train_location.log
+-experiments/remote_server/logs/train_mix_kw.log
+-experiments/remote_server/logs/train_multitext_full.log
+-experiments/remote_server/logs/train_nature.log
+-experiments/remote_server/logs/train_no_pos_full.log
+-experiments/remote_server/logs/train_no_text.log
+-experiments/remote_server/logs/train_quantity.log
+-experiments/remote_server/logs/train_side_gate_full.log
+-experiments/remote_server/logs/train_tanda_full.log
+-experiments/remote_server/logs/train_unfreeze_full.log
+-lib/convnext-tiny-224/tf_model.h5
++
++# 发布权重目录（大文件；*.ckpt 已忽略，这里忽略整树二进制产物）
++experiments/models/**/*.ckpt
++
+diff --git a/AGENTS.md b/AGENTS.md
+index d0fd752..dd0f4db 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -8,6 +8,8 @@ Before continuing agent-prompt / text-guided segmentation experiments, read:
+ 2. **`agent_prompt/runs/EVAL_SUMMARY.md`** — proxy + real LanGuide numbers
+ 3. **`agent_prompt/LITERATURE.md`** — curated refs, what helps this work, QaTa SOTA ladder
+ 4. **`agent_prompt/README.md`** — module overview
++5. **`experiments/RESULTS_TABLE.md`** — master Acc/Dice/Jaccard comparison (paper protocol + all local/ablation/agent runs)
++6. **`experiments/EXPERIMENT_NAMING.md`** — SSL4MIS-style run/ckpt naming; never save bare `medseg.ckpt` for new runs
+ 
+ Branch: `cursor/agent-prompt-loop-6758` · PR: https://github.com/wylsoh/LG_Med/pull/3
+ 
+diff --git a/USAGE.md b/USAGE.md
+index 0738a75..e830b67 100644
+--- a/USAGE.md
++++ b/USAGE.md
+@@ -123,7 +123,8 @@ python train.py --config ./config/training.yaml
+ | `lr` | AdamW 学习率 | 3e-4 |
+ | `device` | **GPU 数量**（非卡号） | 1 |
+ | `patience` | early stopping | 20 |
+-| `model_save_path` | 权重目录 | `./save_model` |
++| `model_save_path` | 权重目录（训练时改写到 run/`checkpoints/`） | run 内 + `experiments/models/` |
++| 权重命名 | SSL4MIS 风格，禁止裸 `medseg.ckpt` | 见 `experiments/EXPERIMENT_NAMING.md` |
+ 
+ 选点规则：按 **val_loss** 最小保存；patience=20 早停。
+ 
+diff --git a/agent_prompt/CONTINUE.md b/agent_prompt/CONTINUE.md
+index 956493a..002f224 100644
+--- a/agent_prompt/CONTINUE.md
++++ b/agent_prompt/CONTINUE.md
+@@ -2,6 +2,7 @@
+ 
+ > 新开 Cursor 会话时：**先读本文**，再读 `runs/EVAL_SUMMARY.md`。  
+ > 文献与 QaTa SOTA 对照：`LITERATURE.md`。  
++> **全实验 Acc/Dice/Jaccard 对比总表**：[`experiments/RESULTS_TABLE.md`](../experiments/RESULTS_TABLE.md)  
+ > 分支：`cursor/agent-prompt-loop-6758` · PR：https://github.com/wylsoh/LG_Med/pull/3
+ 
+ ---
+@@ -209,21 +210,17 @@ smoke: agent_prompt/runs/eval_langguide_smoke.json (n=64)
+ | mask_classic | 0.781 | 0.679 | 128 |
+ | mask_rich | 0.745 | 0.635 | 128 |
+ 
+-解读：当前 `medseg.ckpt` 在 **原分布** 上最好；rich 的 extent 词对旧权重是 OOD，推理直接换文会掉点。**要用更准/更丰富提示，需要按新 CSV 重训。**
++解读：当前 `medseg.ckpt` 在 **原分布** 上最好；rich 的 extent 词对旧权重是 OOD，推理直接换文会掉点。
+ 
+-重训示例：
++### Rich 重训结果（已完成，2026-12-01）
+ 
+-```bash
+-# 1) 已生成 enriched CSV 后，导出 drop-in：
+-python scripts/export_prompt_csv_for_training.py \
+-  --src data/qata_prompt_enriched/train.csv \
+-  --column Description_mask_rich \
+-  --out data/qata_prompt_enriched/train_rich.csv
+-
+-# 2) 改 config/training.yaml 的 DATA.train_csv_path / test_csv_path
+-#    指向 train_rich.csv / test_rich.csv（root 路径不变）
+-# 3) python train.py --config ./config/training.yaml
+-```
++| 条件 | ckpt | Acc | Dice | Jaccard |
++|------|------|----:|-----:|--------:|
++| baseline original | `medseg.ckpt` | 0.9780 | 0.9079 | 0.8314 |
++| **rich 重训** | `medseg_rich.ckpt` | 0.9777 | **0.9085** | **0.8323** |
++
++训练：bs=16, lr=3e-4, best epoch **34**, early-stop **54**；配置 `config/training_rich.yaml`。  
++与 baseline 几乎持平 → 配对重训可消除 OOD。全表见 `experiments/RESULTS_TABLE.md`。
+ 
+ ---
+ 
+@@ -231,12 +228,12 @@ python scripts/export_prompt_csv_for_training.py \
+ 
+ 按条件分类：`experiments/conditions/{baseline_qata,rich_prompt,mask_classic,agent_prompt_eval}/`。  
+ 每次 `train.py` 会在对应 `runs/<时间戳>_.../` 下冻结 `code_snapshot/` + `code_version.json`（含 git HEAD 与 dirty diff）。  
+-总表：`experiments/REGISTRY.md`。回溯：`python scripts/restore_code_snapshot.py <run_dir> --apply`。
++总表：`experiments/REGISTRY.md` + **`experiments/RESULTS_TABLE.md`**。回溯：`python scripts/restore_code_snapshot.py <run_dir> --apply`。
+ 
+ ## 9. 建议的下一刀实验（按优先级）
+ 
+ 1. ~~**AutoDL 跑通** `eval_agent_langguide.py`，填 §5。~~ **已完成**（全量 n=2113）。  
+-2. ~~生成 mask-classic / mask-rich 训练 CSV。~~ **已完成**；下一步：**用 classic 或 rich 重训** 再 `evaluate.py` / `eval_prompt_variants.py`。  
++2. ~~生成 mask-classic / mask-rich 训练 CSV + **rich 重训并 evaluate**。~~ **已完成**（见 §8）；可选再训 **mask_classic**。  
+ 3. 若 refined Dice 相对 draft/gt 有差距：改 refine 策略（少改 quantity、多用 laterality/location）。  
+ 4. 闭环用真实 `segment_fn` 反馈（非 GT mask oracle）。  
+ 5. 可选：OpenAI backend 做措辞多样性（非主结果）。
+@@ -246,8 +243,9 @@ python scripts/export_prompt_csv_for_training.py \
+ ## 10. 给新会话的开场提示（可复制）
+ 
+ ```text
+-请读 agent_prompt/CONTINUE.md 和 agent_prompt/runs/EVAL_SUMMARY.md。
++请读 agent_prompt/CONTINUE.md、agent_prompt/runs/EVAL_SUMMARY.md、
++experiments/RESULTS_TABLE.md。
+ 当前在分支 cursor/agent-prompt-loop-6758。
+-已有 data/qata_prompt_enriched/ 与 eval_prompt_variants_smoke.json。
+-下一步：用 Description_mask_classic 或 Description_mask_rich 重训 LanGuide，再比 Dice。
++rich 重训已完成（medseg_rich ≈ baseline Dice 0.908）。
++下一步：缩小 agent_refined→gt_text 的 Dice 缺口，或可选 mask_classic 重训。
+ ```
+diff --git a/config/training.yaml b/config/training.yaml
+index 73a8d51..a9fbe47 100644
+--- a/config/training.yaml
++++ b/config/training.yaml
+@@ -13,7 +13,10 @@ TRAIN:
+   device: 1
+ 
+   model_save_path: ./save_model
+-  model_save_filename: medseg
++  # Prefer descriptive stems (SSL4MIS-style). Bare "medseg" is auto-expanded in train.py.
++  model_save_filename: QaTa_langguide_baseline_original_prompt_bs16_lr3e-04
++  dataset_tag: QaTa
++  method_tag: langguide
+ 
+   # Per-condition runs: experiments/conditions/<condition>/runs/<timestamp>_...
+   experiment_name: baseline_qata
+diff --git a/config/training_rich.yaml b/config/training_rich.yaml
+index aa8301c..519e299 100644
+--- a/config/training_rich.yaml
++++ b/config/training_rich.yaml
+@@ -13,7 +13,9 @@ TRAIN:
+   device: 1
+ 
+   model_save_path: ./save_model
+-  model_save_filename: medseg_rich
++  model_save_filename: QaTa_langguide_rich_prompt_mask_grounded_bs16_lr3e-04
++  dataset_tag: QaTa
++  method_tag: langguide
+ 
+   # Per-condition runs: experiments/conditions/<condition>/runs/<timestamp>_...
+   experiment_name: rich_prompt
+diff --git a/evaluate.py b/evaluate.py
+index 52f6c0e..8e9cd74 100644
+--- a/evaluate.py
++++ b/evaluate.py
+@@ -28,7 +28,7 @@ def get_parser():
+         "--ckpt",
+         default=None,
+         type=str,
+-        help="checkpoint path (default: <run_dir>/checkpoints/best.ckpt or save_model/medseg.ckpt)",
++        help="checkpoint path (prefer run checkpoints/*_best_model.ckpt or save_model/MANIFEST.md names)",
+     )
+     parser.add_argument("--save_vis", dest="save_vis", action="store_true")
+     parser.add_argument("--no_save_vis", dest="save_vis", action="store_false")
+diff --git a/experiments/REGISTRY.json b/experiments/REGISTRY.json
+index 3a979f4..984ba82 100644
+--- a/experiments/REGISTRY.json
++++ b/experiments/REGISTRY.json
+@@ -1,10 +1,47 @@
+ {
+-  "updated_at": "2026-11-30T04:09:49",
+-  "n_runs": 1,
++  "updated_at": "2026-12-01T01:04:17",
++  "n_runs": 4,
+   "conditions": [
++    "baseline_qata",
+     "rich_prompt"
+   ],
+   "runs": [
++    {
++      "condition": "baseline_qata",
++      "run_name": "20261201_005415_eval_audit_baseline_official_bs8",
++      "run_dir": "/root/LG_Med/experiments/conditions/baseline_qata/runs/20261201_005415_eval_audit_baseline_official_bs8",
++      "meta": {
++        "run_name": "20261201_005415_eval_audit_baseline_official_bs8",
++        "condition": "baseline_qata",
++        "experiment_name": "eval_audit_baseline_official",
++        "created_at": "2026-12-01T00:54:15",
++        "batch_size": 8,
++        "lr": null,
++        "cwd": "/root/LG_Med",
++        "run_dir": "/root/LG_Med/experiments/conditions/baseline_qata/runs/20261201_005415_eval_audit_baseline_official_bs8",
++        "code_head": "673b0c101d0e32e0ae4ca5b76cbe03477e4c09aa",
++        "code_dirty": true,
++        "phase": "eval",
++        "config_path": "./config/training.yaml",
++        "ckpt": "./save_model/medseg.ckpt"
++      },
++      "has_checkpoint": false,
++      "has_code_snapshot": true,
++      "summaries": {
++        "eval/metrics.json": {
++          "finished_at": "2026-12-01T00:54:42",
++          "ckpt": "./save_model/medseg.ckpt",
++          "run_dir": "/root/LG_Med/experiments/conditions/baseline_qata/runs/20261201_005415_eval_audit_baseline_official_bs8",
++          "n_test": 2113,
++          "test_metrics": {
++            "test_loss": 0.16172559559345245,
++            "test_acc": 0.9779615998268127,
++            "test_dice": 0.9079131484031677,
++            "test_MIoU": 0.8313561677932739
++          }
++        }
++      }
++    },
+     {
+       "condition": "rich_prompt",
+       "run_name": "20261130_040936_rich_prompt_legacy_inflight_bs16_lr3e-04",
+@@ -28,6 +65,75 @@
+       "has_checkpoint": true,
+       "has_code_snapshot": true,
+       "summaries": {}
++    },
++    {
++      "condition": "rich_prompt",
++      "run_name": "20261130_132743_eval_rich_prompt_bs8",
++      "run_dir": "/root/LG_Med/experiments/conditions/rich_prompt/runs/20261130_132743_eval_rich_prompt_bs8",
++      "meta": {
++        "run_name": "20261130_132743_eval_rich_prompt_bs8",
++        "condition": "rich_prompt",
++        "experiment_name": "eval_rich_prompt",
++        "created_at": "2026-11-30T13:27:43",
++        "batch_size": 8,
++        "lr": null,
++        "cwd": "/root/LG_Med",
++        "run_dir": "/root/LG_Med/experiments/conditions/rich_prompt/runs/20261130_132743_eval_rich_prompt_bs8",
++        "code_head": "673b0c101d0e32e0ae4ca5b76cbe03477e4c09aa",
++        "code_dirty": true,
++        "phase": "eval",
++        "config_path": "./config/training_rich.yaml",
++        "ckpt": "./save_model/medseg_rich.ckpt"
++      },
++      "has_checkpoint": false,
++      "has_code_snapshot": true,
++      "summaries": {}
++    },
++    {
++      "condition": "rich_prompt",
++      "run_name": "20261201_003247_eval_rich_prompt_bs8",
++      "run_dir": "/root/LG_Med/experiments/conditions/rich_prompt/runs/20261201_003247_eval_rich_prompt_bs8",
++      "meta": {
++        "run_name": "20261201_003247_eval_rich_prompt_bs8",
++        "condition": "rich_prompt",
++        "experiment_name": "eval_rich_prompt",
++        "created_at": "2026-12-01T00:32:47",
++        "batch_size": 8,
++        "lr": null,
++        "cwd": "/root/LG_Med",
++        "run_dir": "/root/LG_Med/experiments/conditions/rich_prompt/runs/20261201_003247_eval_rich_prompt_bs8",
++        "code_head": "673b0c101d0e32e0ae4ca5b76cbe03477e4c09aa",
++        "code_dirty": true,
++        "phase": "eval",
++        "ckpt": "./save_model/medseg_rich.ckpt"
++      },
++      "has_checkpoint": false,
++      "has_code_snapshot": true,
++      "summaries": {
++        "eval/metrics.json": {
++          "finished_at": "2026-12-01T00:33:23",
++          "ckpt": "./save_model/medseg_rich.ckpt",
++          "valid": {
++            "split": "valid",
++            "mode": "valid",
++            "n": 1429,
++            "loss": 0.17742779380615864,
++            "acc": 0.9789897799491882,
++            "dice": 0.887253999710083,
++            "MIoU": 0.7973553538322449
++          },
++          "test": {
++            "split": "test",
++            "mode": "test",
++            "n": 2113,
++            "loss": 0.1543516752573679,
++            "acc": 0.9777440428733826,
++            "dice": 0.9084595441818237,
++            "MIoU": 0.8322728872299194
++          },
++          "note": "medseg_rich evaluated with rich prompts (train_rich/test_rich csv)"
++        }
++      }
+     }
+   ]
+ }
+\ No newline at end of file
+diff --git a/experiments/REGISTRY.md b/experiments/REGISTRY.md
+index 35bca0a..0218f29 100644
+--- a/experiments/REGISTRY.md
++++ b/experiments/REGISTRY.md
+@@ -1,9 +1,12 @@
+ # Experiment Registry
+ 
+-Updated: 2026-11-30T04:09:49  
+-Runs: **1**  
+-Conditions: `rich_prompt`
++Updated: 2026-12-01T01:04:17  
++Runs: **4**  
++Conditions: `baseline_qata`, `rich_prompt`
+ 
+ | condition | run | ckpt | code snapshot | path |
+ |-----------|-----|:----:|:-------------:|------|
++| `baseline_qata` | `20261201_005415_eval_audit_baseline_official_bs8` |  | yes | `/root/LG_Med/experiments/conditions/baseline_qata/runs/20261201_005415_eval_audit_baseline_official_bs8` |
+ | `rich_prompt` | `20261130_040936_rich_prompt_legacy_inflight_bs16_lr3e-04` | yes | yes | `/root/LG_Med/experiments/conditions/rich_prompt/runs/20261130_040936_rich_prompt_legacy_inflight_bs16_lr3e-04` |
++| `rich_prompt` | `20261130_132743_eval_rich_prompt_bs8` |  | yes | `/root/LG_Med/experiments/conditions/rich_prompt/runs/20261130_132743_eval_rich_prompt_bs8` |
++| `rich_prompt` | `20261201_003247_eval_rich_prompt_bs8` |  | yes | `/root/LG_Med/experiments/conditions/rich_prompt/runs/20261201_003247_eval_rich_prompt_bs8` |
+diff --git a/experiments/conditions/README.md b/experiments/conditions/README.md
+index 9c3812b..b75af58 100644
+--- a/experiments/conditions/README.md
++++ b/experiments/conditions/README.md
+@@ -21,7 +21,9 @@ experiments/conditions/
+         eval/
+ ```
+ 
+-总索引：[`../REGISTRY.md`](../REGISTRY.md)
++总索引：[`../REGISTRY.md`](../REGISTRY.md)  
++命名规范（SSL4MIS 风格）：[`../EXPERIMENT_NAMING.md`](../EXPERIMENT_NAMING.md)  
++发布权重：`../models/{dataset}/{exp}/{model}/`（`*_best_model.ckpt` + `epoch*_dice*.ckpt`）
+ 
+ 初始化 / 归档旧产物：
+ 
+diff --git a/experiments/conditions/agent_prompt_eval/artifacts/CONTINUE.md b/experiments/conditions/agent_prompt_eval/artifacts/CONTINUE.md
+deleted file mode 120000
+index a2ffe5b..0000000
+--- a/experiments/conditions/agent_prompt_eval/artifacts/CONTINUE.md
++++ /dev/null
+@@ -1 +0,0 @@
+-/root/LG_Med/agent_prompt/CONTINUE.md
+\ No newline at end of file
+diff --git a/experiments/conditions/agent_prompt_eval/artifacts/EVAL_SUMMARY.md b/experiments/conditions/agent_prompt_eval/artifacts/EVAL_SUMMARY.md
+deleted file mode 120000
+index b311c07..0000000
+--- a/experiments/conditions/agent_prompt_eval/artifacts/EVAL_SUMMARY.md
++++ /dev/null
+@@ -1 +0,0 @@
+-/root/LG_Med/agent_prompt/runs/EVAL_SUMMARY.md
+\ No newline at end of file
+diff --git a/experiments/conditions/baseline_qata/data_ref.json b/experiments/conditions/baseline_qata/data_ref.json
+index 0507528..300f8b6 100644
+--- a/experiments/conditions/baseline_qata/data_ref.json
++++ b/experiments/conditions/baseline_qata/data_ref.json
+@@ -1,5 +1,6 @@
+ {
+-  "train_csv": "../autodl-tmp/data/QaTa-COV19-v2/prompt/train.csv",
+-  "test_csv": "../autodl-tmp/data/QaTa-COV19-v2/prompt/test.csv",
+-  "legacy_ckpt": "./save_model/medseg.ckpt"
++  "train_csv_path": "../autodl-tmp/data/QaTa-COV19-v2/prompt/train.csv",
++  "test_csv_path": "../autodl-tmp/data/QaTa-COV19-v2/prompt/test.csv",
++  "train_root_path": "../autodl-tmp/data/QaTa-COV19-v2/Train",
++  "test_root_path": "../autodl-tmp/data/QaTa-COV19-v2/Test"
+ }
+\ No newline at end of file
+diff --git a/train.py b/train.py
+index 29249a7..4a8bfdd 100644
+--- a/train.py
++++ b/train.py
+@@ -18,7 +18,9 @@ import utils.config as config
+ from engine.wrapper import LanGuideMedSegWrapper
+ from utils.dataset import QaTa
+ from utils.experiment import (
++    build_ckpt_stem,
+     create_run_dir,
++    publish_run_model,
+     resolve_condition,
+     resolve_experiment_name,
+ )
+@@ -136,7 +138,44 @@ if __name__ == "__main__":
+     )
+     args.run_dir = str(run_dir)
+     args.model_save_path = str(run_dir / "checkpoints")
++    dataset_tag = getattr(args, "dataset_tag", None) or "QaTa"
++    method_tag = getattr(args, "method_tag", None) or "langguide"
++    ckpt_stem = getattr(args, "model_save_filename", None) or build_ckpt_stem(
++        dataset=dataset_tag,
++        method=method_tag,
++        experiment_name=exp_name,
++        batch_size=getattr(args, "train_batch_size", None),
++        lr=getattr(args, "lr", None),
++    )
++    # Always keep stem informative (SSL4MIS-style); avoid bare names like "medseg".
++    if ckpt_stem in {"medseg", "model", "best", "checkpoint"}:
++        ckpt_stem = build_ckpt_stem(
++            dataset=dataset_tag,
++            method=method_tag,
++            experiment_name=exp_name,
++            batch_size=getattr(args, "train_batch_size", None),
++            lr=getattr(args, "lr", None),
++        )
++    args.model_save_filename = ckpt_stem
++    # keep meta.json in sync with final naming
++    try:
++        meta_path = run_dir / "meta.json"
++        meta = json.loads(meta_path.read_text(encoding="utf-8"))
++        meta.update(
++            {
++                "ckpt_stem": ckpt_stem,
++                "dataset_tag": dataset_tag,
++                "method_tag": method_tag,
++                "model_save_filename": ckpt_stem,
++            }
++        )
++        meta_path.write_text(
++            json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8"
++        )
++    except Exception:
++        pass
+     print(f"[exp] run_dir = {run_dir}")
++    print(f"[exp] ckpt_stem = {ckpt_stem}")
+ 
+     # mirror stdout/stderr into run log while still printing to console
+     log_path = run_dir / "logs" / "train.log"
+@@ -188,14 +227,19 @@ if __name__ == "__main__":
+ 
+     model = LanGuideMedSegWrapper(args)
+ 
+-    ckpt_name = getattr(args, "model_save_filename", None) or exp_name
++    # SSL4MIS-like: filename encodes epoch + dice (+ loss). Alias *_best_model after fit.
++    ckpt_filename = (
++        f"{ckpt_stem}_epoch{{epoch:02d}}"
++        f"_val-dice{{val_dice:.4f}}_val-loss{{val_loss:.4f}}"
++    )
+     model_ckpt = ModelCheckpoint(
+         dirpath=args.model_save_path,
+-        filename=ckpt_name,
++        filename=ckpt_filename,
+         monitor="val_loss",
+         save_top_k=1,
+         mode="min",
+         verbose=True,
++        auto_insert_metric_name=False,
+     )
+     early_stopping = EarlyStopping(
+         monitor="val_loss",
+@@ -231,14 +275,61 @@ if __name__ == "__main__":
+ 
+     _dump_train_summary(run_dir, model, trainer, model_ckpt)
+ 
+-    # convenience pointer for evaluate defaults
++    # convenience pointers: best.ckpt + SSL4MIS-style {model}_best_model.ckpt
+     best = getattr(model_ckpt, "best_model_path", "") or ""
+     if best and Path(best).is_file():
+-        latest = run_dir / "checkpoints" / "best.ckpt"
++        ckpt_dir = run_dir / "checkpoints"
++        aliases = [
++            ckpt_dir / "best.ckpt",
++            ckpt_dir / f"{method_tag}_best_model.ckpt",
++            ckpt_dir / f"{ckpt_stem}_best_model.ckpt",
++        ]
++        for latest in aliases:
++            try:
++                if Path(best).resolve() != latest.resolve():
++                    shutil.copy2(best, latest)
++            except Exception:
++                pass
++        (run_dir / "BEST_CKPT.txt").write_text(best + "\n", encoding="utf-8")
++
++        pub_metrics = {}
+         try:
+-            if Path(best).resolve() != latest.resolve():
+-                shutil.copy2(best, latest)
++            score = model_ckpt.best_model_score
++            if score is not None:
++                pub_metrics["best_val_loss"] = float(score)
+         except Exception:
+             pass
+-        (run_dir / "BEST_CKPT.txt").write_text(best + "\n", encoding="utf-8")
++        try:
++            hist = model.get_history()
++            if hist is not None and len(hist) and "val_dice" in hist.columns:
++                # row at best val_loss if available, else best val_dice
++                if "val_loss" in hist.columns:
++                    idx = hist["val_loss"].astype(float).idxmin()
++                else:
++                    idx = hist["val_dice"].astype(float).idxmax()
++                row = hist.loc[idx]
++                pub_metrics["epoch"] = int(row.get("epoch", -1))
++                pub_metrics["val_dice"] = float(row["val_dice"])
++                if "val_loss" in row:
++                    pub_metrics["val_loss"] = float(row["val_loss"])
++                if "val_MIoU" in row:
++                    pub_metrics["val_MIoU"] = float(row["val_MIoU"])
++                if "val_acc" in row:
++                    pub_metrics["val_acc"] = float(row["val_acc"])
++        except Exception:
++            pass
++
++        published = publish_run_model(
++            run_dir,
++            ckpt_src=Path(best),
++            stem=ckpt_stem,
++            dataset=dataset_tag,
++            experiment_name=exp_name,
++            model_name=method_tag,
++            metrics=pub_metrics,
++        )
++        (run_dir / "PUBLISHED_MODELS.json").write_text(
++            json.dumps(published, ensure_ascii=False, indent=2), encoding="utf-8"
++        )
++        print(f"[exp] published weights: {published}")
+     print(f"[exp] artifacts saved under {run_dir}")
+diff --git a/utils/experiment.py b/utils/experiment.py
+index fb6384e..a2fd268 100644
+--- a/utils/experiment.py
++++ b/utils/experiment.py
+@@ -95,6 +95,118 @@ def build_run_name(
+     return "_".join(parts)
+ 
+ 
++def build_ckpt_stem(
++    *,
++    dataset: str = "QaTa",
++    method: str = "langguide",
++    experiment_name: str,
++    batch_size: Any = None,
++    lr: Any = None,
++    extra: Optional[str] = None,
++) -> str:
++    """SSL4MIS-style readable weight stem (no timestamp).
++
++    Example::
++      QaTa_langguide_baseline_qata_bs16_lr3e-04
++    """
++    parts = [_slug(dataset, 24), _slug(method, 24), _slug(experiment_name, 48)]
++    if batch_size is not None:
++        parts.append(f"bs{batch_size}")
++    if lr is not None:
++        parts.append(f"lr{_fmt_lr(lr)}")
++    if extra:
++        parts.append(_slug(extra, 32))
++    return "_".join(parts)
++
++
++def models_root(repo_root: Optional[Path] = None) -> Path:
++    """Published weights root, SSL4MIS-like ``model/{exp}/...``."""
++    root = Path(repo_root) if repo_root else Path.cwd()
++    return root / "experiments" / "models"
++
++
++def publish_run_model(
++    run_dir: Path,
++    *,
++    ckpt_src: Path,
++    stem: str,
++    dataset: str = "QaTa",
++    experiment_name: str,
++    model_name: str = "langguide",
++    metrics: Optional[Dict[str, Any]] = None,
++    repo_root: Optional[Path] = None,
++) -> Dict[str, str]:
++    """Copy best ckpt into ``experiments/models/{dataset}/{exp}/{model}/``.
++
++    Mirrors SSL4MIS layout::
++      model/{exp}/{model}/
++        {model}_best_model.ckpt
++        epoch{E}_dice{D}.ckpt
++        RUN_DIR.txt / log.txt / publish_meta.json
++    """
++    root = Path(repo_root) if repo_root else Path.cwd()
++    out_dir = (
++        models_root(root)
++        / _slug(dataset, 32)
++        / _slug(experiment_name, 64)
++        / _slug(model_name, 32)
++    )
++    out_dir.mkdir(parents=True, exist_ok=True)
++
++    paths: Dict[str, str] = {}
++    best_alias = out_dir / f"{_slug(model_name, 32)}_best_model.ckpt"
++    shutil.copy2(ckpt_src, best_alias)
++    paths["best_model"] = str(best_alias)
++
++    scored: Optional[Path] = None
++    if metrics:
++        epoch = metrics.get("epoch")
++        dice = (
++            metrics.get("val_dice")
++            or metrics.get("dice")
++            or metrics.get("test_dice")
++        )
++        if epoch is not None and dice is not None:
++            try:
++                scored = out_dir / (
++                    f"epoch{int(epoch):02d}_dice{float(dice):.4f}.ckpt"
++                )
++            except Exception:
++                scored = out_dir / f"{stem}.ckpt"
++        elif dice is not None:
++            try:
++                scored = out_dir / f"dice{float(dice):.4f}.ckpt"
++            except Exception:
++                scored = out_dir / f"{stem}.ckpt"
++    if scored is None:
++        scored = out_dir / f"{stem}.ckpt"
++    if Path(ckpt_src).resolve() != scored.resolve():
++        shutil.copy2(ckpt_src, scored)
++    paths["scored"] = str(scored)
++
++    (out_dir / "RUN_DIR.txt").write_text(
++        str(run_dir.resolve()) + "\n", encoding="utf-8"
++    )
++    meta = {
++        "published_at": datetime.now().isoformat(timespec="seconds"),
++        "stem": stem,
++        "dataset": dataset,
++        "experiment_name": experiment_name,
++        "model_name": model_name,
++        "source_ckpt": str(ckpt_src),
++        "run_dir": str(run_dir),
++        "metrics": metrics or {},
++        "paths": paths,
++    }
++    (out_dir / "publish_meta.json").write_text(
++        json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8"
++    )
++    log_src = run_dir / "logs" / "train.log"
++    if log_src.is_file():
++        shutil.copy2(log_src, out_dir / "log.txt")
++    return paths
++
++
+ def _git(cmd: List[str], cwd: Path) -> Optional[str]:
+     try:
+         out = subprocess.check_output(

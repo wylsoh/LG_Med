@@ -1,0 +1,31 @@
+{
+  "captured_at": "2026-12-01T00:32:47",
+  "git_head": "673b0c101d0e32e0ae4ca5b76cbe03477e4c09aa",
+  "git_branch": "cursor/agent-prompt-loop-6758",
+  "git_dirty": true,
+  "snapshot_paths": [
+    "train.py",
+    "evaluate.py",
+    "eval_agent_langguide.py",
+    "eval_prompt_variants.py",
+    "engine",
+    "utils",
+    "config",
+    "agent_prompt",
+    "scripts/generate_training_prompts.py",
+    "scripts/export_prompt_csv_for_training.py"
+  ],
+  "missing_paths": [],
+  "untracked_files": [
+    "experiments/conditions/rich_prompt/runs/20261130_132743_eval_rich_prompt_bs8/GIT_HEAD.txt",
+    "experiments/conditions/rich_prompt/runs/20261130_132743_eval_rich_prompt_bs8/code_version.json",
+    "experiments/conditions/rich_prompt/runs/20261130_132743_eval_rich_prompt_bs8/config.yaml",
+    "experiments/conditions/rich_prompt/runs/20261130_132743_eval_rich_prompt_bs8/git_status.txt",
+    "experiments/conditions/rich_prompt/runs/20261130_132743_eval_rich_prompt_bs8/meta.json",
+    "experiments/conditions/rich_prompt/runs/20261130_132805_eval_rich_prompt_bs8/config.yaml",
+    "experiments/conditions/rich_prompt/runs/20261130_132805_eval_rich_prompt_bs8/meta.json",
+    "experiments/conditions/rich_prompt/runs/20261201_003247_eval_rich_prompt_bs8/config.yaml"
+  ],
+  "diff_patch": "git_diff.patch",
+  "note": "Restore by copying code_snapshot/* back to repo root, or checkout git_head and apply git_diff.patch if dirty."
+}

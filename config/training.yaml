@@ -13,7 +13,10 @@ TRAIN:
   device: 1
 
   model_save_path: ./save_model
-  model_save_filename: medseg
+  # Short stem = experiment name (lr/default-bs stay in this yaml, not the filename).
+  model_save_filename: base
+  dataset_tag: QaTa
+  method_tag: lg
 
   # Per-condition runs: experiments/conditions/<condition>/runs/<timestamp>_...
   experiment_name: baseline_qata

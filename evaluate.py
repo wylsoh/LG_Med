@@ -15,6 +15,7 @@ from utils.experiment import (
     create_run_dir,
     resolve_condition,
     resolve_experiment_name,
+    write_run_info,
 )
 import utils.config as config
 
@@ -28,7 +29,7 @@ def get_parser():
         "--ckpt",
         default=None,
         type=str,
-        help="checkpoint path (default: <run_dir>/checkpoints/best.ckpt or save_model/medseg.ckpt)",
+        help="checkpoint path (prefer run checkpoints/*_best_model.ckpt or save_model/MANIFEST.md names)",
     )
     parser.add_argument("--save_vis", dest="save_vis", action="store_true")
     parser.add_argument("--no_save_vis", dest="save_vis", action="store_false")
@@ -188,6 +189,21 @@ def _resolve_run_and_ckpt(args):
 if __name__ == "__main__":
     args = get_parser()
     run_dir, ckpt, vis_dir = _resolve_run_and_ckpt(args)
+    write_run_info(
+        run_dir,
+        {
+            "phase": "eval",
+            "ckpt": ckpt,
+            "dataset": getattr(args, "dataset_tag", None) or "QaTa",
+            "method": getattr(args, "method_tag", None) or "lg",
+            "batch_size": getattr(args, "valid_batch_size", None),
+            "lr": getattr(args, "lr", None),
+            "image_size": getattr(args, "image_size", None),
+            "test_csv": getattr(args, "test_csv_path", None),
+            "test_root": getattr(args, "test_root_path", None),
+            "config": getattr(args, "_config_path", None),
+        },
+    )
     print(f"[exp] run_dir = {run_dir}")
     print(f"[exp] ckpt    = {ckpt}")
 
@@ -226,6 +242,18 @@ if __name__ == "__main__":
     metrics_path = run_dir / "eval" / "metrics.json"
     metrics_path.write_text(
         json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    tm = results[0] if results else {}
+    write_run_info(
+        run_dir,
+        {
+            "phase": "eval",
+            "ckpt": ckpt,
+            "test_dice": tm.get("test_dice"),
+            "test_acc": tm.get("test_acc"),
+            "test_MIoU": tm.get("test_MIoU"),
+            "finished_at": metrics["finished_at"],
+        },
     )
     print(f"[exp] wrote {metrics_path}")
 

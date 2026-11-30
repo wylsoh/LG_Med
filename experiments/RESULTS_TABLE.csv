@@ -1,0 +1,47 @@
+id,family,method,text_condition,ckpt,train_bs,lr,image_size,best_epoch,stop_epoch,n_test,metric_agg,acc,dice,jaccard,note,source
+P-Ours,paper,LanGuide Our Method,full_three_sentences,paper,32,3e-4,224,,,2113,paper,0.9752,0.8978,0.8145,Table 1,arXiv:2307.03942
+P-LViT,paper,LViT,full,paper,,,,,2113,paper,0.9624,0.8492,0.7379,Table 1,arXiv:2307.03942
+P-UNet++,paper,UNet++,none,paper,,,,,2113,paper,0.9608,0.8369,0.7196,Table 1 mono-modal best,arXiv:2307.03942
+P-w/o-text,paper,LanGuide w/o text,none,paper,,,,,2113,paper,0.9610,0.8414,0.7262,Table 2/3,arXiv:2307.03942
+P-stage3,paper,LanGuide stage3 only,location_only,paper,,,,,2113,paper,0.9753,0.8981,0.8151,Table 3,arXiv:2307.03942
+L-Base,local_eval,baseline_qata,original_prompt_csv,medseg.ckpt,16,3e-4,224,~31,~31,2113,torchmetrics_global,0.9779616,0.9079131,0.8313562,evaluate.py test,experiments/conditions/baseline_qata/runs/20261201_004046_eval_baseline_qata_bs8/eval/metrics.json
+L-Rich,local_eval,rich_prompt_retrain,mask_grounded_rich,medseg_rich.ckpt,16,3e-4,224,34,54,2113,torchmetrics_global,0.9777440,0.9084595,0.8322729,evaluate.py test,experiments/conditions/rich_prompt/runs/20261201_003247_eval_rich_prompt_bs8/eval/metrics.json
+E1,ablation,full,full_three_sentences,,,,,,,2113,torchmetrics_global,,0.8947,0.8094,historical baseline ckpt lost,experiments/docs/EXPERIMENT_SUMMARY.md
+E2,ablation,location,location_only,,,,,,,2113,torchmetrics_global,,0.8897,0.8014,,experiments/docs/EXPERIMENT_SUMMARY.md
+E3,ablation,nature,nature_only,,,,,,,2113,torchmetrics_global,,0.8273,,,experiments/docs/EXPERIMENT_SUMMARY.md
+E4,ablation,quantity,quantity_only,,,,,,,2113,torchmetrics_global,,0.8308,,,experiments/docs/EXPERIMENT_SUMMARY.md
+E5,ablation,keyword,structured_keywords,,,,,,,2113,torchmetrics_global,,0.8881,,,experiments/docs/EXPERIMENT_SUMMARY.md
+E8,ablation,kw_nature,nature_kw,,,,,,,2113,torchmetrics_global,,0.8328,,,experiments/docs/EXPERIMENT_SUMMARY.md
+E9,ablation,kw_quantity,quantity_kw,,,,,,,2113,torchmetrics_global,,0.8340,,,experiments/docs/EXPERIMENT_SUMMARY.md
+E10,ablation,kw_location,location_kw,,,,,,,2113,torchmetrics_global,,0.8842,,,experiments/docs/EXPERIMENT_SUMMARY.md
+E6,ablation,aux_full,full+aux_heads,,,,,,,2113,torchmetrics_global,,0.8919,,,experiments/docs/EXPERIMENT_SUMMARY.md
+E7,ablation,aux_location,location+aux, ,,,,,2113,torchmetrics_global,0.9713,0.8792,0.7844,,experiments/docs/EXPERIMENT_SUMMARY.md
+C1,ablation,count_full,full+count_reg,,,,,,,2113,torchmetrics_global,0.6510,0.3641,0.2226,collapsed,experiments/docs/EXPERIMENT_SUMMARY.md
+C2,ablation,count_location,location+count_reg,,,,,,,2113,torchmetrics_global,0.2771,0.2441,0.1390,collapsed,experiments/docs/EXPERIMENT_SUMMARY.md
+C3,ablation,count_weighted,full+weighted_count_reg,,,,,,,2113,torchmetrics_global,0.6425,0.3356,0.2017,collapsed,experiments/docs/EXPERIMENT_SUMMARY.md
+C4,ablation,aux_quantity_weighted,full+quantity_cls,,,,,,,2113,torchmetrics_global,0.9734,0.8904,0.8025,count_acc 91.3%,experiments/docs/EXPERIMENT_SUMMARY.md
+E11,ablation,aux_nature,full+nature_cls,,,,,,,2113,torchmetrics_global,0.9732,0.8896,0.8011,,experiments/docs/EXPERIMENT_SUMMARY.md
+E12,ablation,clip_full,full+CLIP,,,,,,,2113,torchmetrics_global,0.9713,0.8825,0.7897,,experiments/docs/EXPERIMENT_SUMMARY.md
+E13,ablation,unfreeze_full,full+unfreeze_bert,,,,,,,2113,torchmetrics_global,0.9737,0.8914,0.8040,,experiments/docs/EXPERIMENT_SUMMARY.md
+E14,ablation,multitext_full,full+multilayer_text,,,,,,,2113,torchmetrics_global,0.9735,0.8907,0.8029,,experiments/docs/EXPERIMENT_SUMMARY.md
+E15,ablation,clip_clean,full+clip_clean,,,,,,,2113,torchmetrics_global,0.9738,0.8922,0.8054,,experiments/docs/EXPERIMENT_SUMMARY.md
+E16,ablation,film_full,full+FiLM,,,,,,,2113,torchmetrics_global,0.9732,0.8913,0.8039,,experiments/docs/EXPERIMENT_SUMMARY.md
+E17,ablation,tanda_full,full+TANDA,,,,,,,2113,torchmetrics_global,0.9727,0.8874,0.7976,,experiments/docs/EXPERIMENT_SUMMARY.md
+E18,ablation,aux_quantity_location,location+quantity_cls,,,,,,,2113,torchmetrics_global,0.9658,0.8613,0.7564,worst combo,experiments/docs/EXPERIMENT_SUMMARY.md
+E19,ablation,aux_quantity_w10,full+quantity_cls_w1,,,,,,,2113,torchmetrics_global,0.9725,0.8874,0.7976,,experiments/docs/EXPERIMENT_SUMMARY.md
+E20,ablation,aux_quantity_unfreeze,full+quantity+unfreeze,,,,,,,2113,torchmetrics_global,0.9727,0.8869,0.7968,,experiments/docs/EXPERIMENT_SUMMARY.md
+E21,ablation,aux_quantity_multitext,full+quantity+multitext,,,,,,,2113,torchmetrics_global,0.9727,0.8888,0.7999,,experiments/docs/EXPERIMENT_SUMMARY.md
+E22,ablation,side_gate,full+side_gate,,,,,,,2113,torchmetrics_global,0.9653,0.8486,0.7370,,experiments/docs/EXPERIMENT_SUMMARY.md
+E23,ablation,no_text,empty_text,,,,,,,2113,torchmetrics_global,0.9574,0.8276,0.7059,vision-only,experiments/docs/EXPERIMENT_SUMMARY.md
+E24,ablation,mix_kw,mix_kw+location,,,,,,,2113,torchmetrics_global,0.9735,0.8906,0.8028,,experiments/docs/EXPERIMENT_SUMMARY.md
+E25,ablation,full_rerun,full,,,,,,,2113,torchmetrics_global,0.9731,0.8891,0.8003,,experiments/docs/EXPERIMENT_SUMMARY.md
+E26,ablation,full_seed42,full_seed42,,,,,,,2113,torchmetrics_global,0.9741,0.8923,0.8056,seed42 baseline,experiments/docs/EXPERIMENT_SUMMARY.md
+E27,ablation,no_pos,full_no_GuideDecoder_PE,,,,,,,2113,torchmetrics_global,0.9744,0.8950,0.8100,slightly above seed42,experiments/docs/EXPERIMENT_SUMMARY.md
+A-empty,agent_langguide,empty_generic,empty_generic,medseg.ckpt,,,,,2113,per_image_mean,,0.4974,0.3613,frozen ckpt prompt swap,agent_prompt/runs/eval_langguide_test.json
+A-bad,agent_langguide,bad_init,bad_init,medseg.ckpt,,,,,2113,per_image_mean,,0.4368,0.3031,,agent_prompt/runs/eval_langguide_test.json
+A-draft,agent_langguide,agent_draft,agent_draft,medseg.ckpt,,,,,2113,per_image_mean,,0.6670,0.5366,,agent_prompt/runs/eval_langguide_test.json
+A-refined,agent_langguide,agent_refined,agent_refined,medseg.ckpt,,,,,2113,per_image_mean,,0.7186,0.6070,,agent_prompt/runs/eval_langguide_test.json
+A-gt,agent_langguide,gt_text,gt_text,medseg.ckpt,,,,,2113,per_image_mean,,0.8385,0.7529,local upper bound under agent protocol,agent_prompt/runs/eval_langguide_test.json
+V-orig,prompt_variants_smoke,gt_original,original,medseg.ckpt,,,,,128,per_image_mean,,0.7981,0.7034,inference-only n=128,agent_prompt/runs/eval_prompt_variants_smoke.json
+V-classic,prompt_variants_smoke,mask_classic,mask_classic,medseg.ckpt,,,,,128,per_image_mean,,0.7813,0.6787,OOD vs old ckpt,agent_prompt/runs/eval_prompt_variants_smoke.json
+V-rich,prompt_variants_smoke,mask_rich,mask_rich,medseg.ckpt,,,,,128,per_image_mean,,0.7455,0.6349,OOD; see L-Rich after retrain,agent_prompt/runs/eval_prompt_variants_smoke.json

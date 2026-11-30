@@ -1,0 +1,12 @@
+{
+  "finished_at": "2026-12-01T00:54:42",
+  "ckpt": "./save_model/medseg.ckpt",
+  "run_dir": "/root/LG_Med/experiments/conditions/baseline_qata/runs/20261201_005415_eval_audit_baseline_official_bs8",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_loss": 0.16172559559345245,
+    "test_acc": 0.9779615998268127,
+    "test_dice": 0.9079131484031677,
+    "test_MIoU": 0.8313561677932739
+  }
+}
