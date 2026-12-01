@@ -1,0 +1,19 @@
+{
+  "updated_at": "2026-12-01T02:10:38",
+  "runs": [
+    {
+      "run": "1201_0106_base_rt_bs32",
+      "phase": "train",
+      "dice": "0.9073",
+      "ckpt": "epoch23_dice0.8793.ckpt",
+      "path": "/root/LG_Med/outputs/runs/1201_0106_base_rt_bs32"
+    },
+    {
+      "run": "1201_0208_e_base_rt_bs32",
+      "phase": "eval",
+      "dice": "0.9073",
+      "ckpt": "",
+      "path": "/root/LG_Med/outputs/runs/1201_0208_e_base_rt_bs32"
+    }
+  ]
+}

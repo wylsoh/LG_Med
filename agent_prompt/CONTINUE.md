@@ -222,21 +222,33 @@ smoke: agent_prompt/runs/eval_langguide_smoke.json (n=64)
 训练：bs=16, lr=3e-4, best epoch **34**, early-stop **54**；配置 `config/training_rich.yaml`。  
 与 baseline 几乎持平 → 配对重训可消除 OOD。全表见 `experiments/RESULTS_TABLE.md`。
 
+### 论文协议 bs32 重训（已完成，2026-12-01）
+
+| 条件 | ckpt | Acc | Dice | Jaccard |
+|------|------|----:|-----:|--------:|
+| **L-Base32** | `base_rt_best.ckpt` | 0.9777 | **0.9073** | **0.8303** |
+
+训练：bs=**32**, lr=3e-4, best epoch **23**（val_dice 0.8793）, early-stop **43**；配置 `config/training_paper_bs32.yaml`。  
+产物：`outputs/runs/1201_0106_base_rt_bs32/`（自旧 `conditions/` 迁入）。与 L-Base 同量级。
+
 ---
 
-## 8.1 实验条件归档与代码版本（2026-11-30）
+## 8.1 实验产物布局（精简，对齐上游）
 
-按条件分类：`experiments/conditions/{baseline_qata,rich_prompt,mask_classic,agent_prompt_eval}/`。  
-每次 `train.py` 会在对应 `runs/<时间戳>_.../` 下冻结 `code_snapshot/` + `code_version.json`（含 git HEAD 与 dirty diff）。  
-总表：`experiments/REGISTRY.md` + **`experiments/RESULTS_TABLE.md`**。回溯：`python scripts/restore_code_snapshot.py <run_dir> --apply`。
+新 run：`outputs/runs/<MMDD_HHMM>_<abbr>/`（`INFO.txt` + `checkpoints/epochXX_dice*.ckpt` + Lightning `lightning_logs/`）。  
+**不再**默认做 `code_snapshot` / `experiments/conditions` 双写。  
+总表：`experiments/RESULTS_TABLE.md`；命名：`experiments/EXPERIMENT_NAMING.md`。  
+旧 conditions 归档只读；历史快照：`python scripts/restore_code_snapshot.py <run_dir>`。  
+遗留 run 迁入：`python scripts/migrate_legacy_run.py <old_run_dir> --abbr ...`。
 
 ## 9. 建议的下一刀实验（按优先级）
 
 1. ~~**AutoDL 跑通** `eval_agent_langguide.py`，填 §5。~~ **已完成**（全量 n=2113）。  
 2. ~~生成 mask-classic / mask-rich 训练 CSV + **rich 重训并 evaluate**。~~ **已完成**（见 §8）；可选再训 **mask_classic**。  
-3. 若 refined Dice 相对 draft/gt 有差距：改 refine 策略（少改 quantity、多用 laterality/location）。  
-4. 闭环用真实 `segment_fn` 反馈（非 GT mask oracle）。  
-5. 可选：OpenAI backend 做措辞多样性（非主结果）。
+3. ~~**论文协议 bs32 baseline 重训 + evaluate**。~~ **已完成**（L-Base32 Dice 0.9073）。  
+4. 若 refined Dice 相对 draft/gt 有差距：改 refine 策略（少改 quantity、多用 laterality/location）。  
+5. 闭环用真实 `segment_fn` 反馈（非 GT mask oracle）。  
+6. 可选：OpenAI backend 做措辞多样性（非主结果）。
 
 ---
 

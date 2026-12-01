@@ -21,25 +21,15 @@
 
 ```
 LG_Med/
-├── train.py / evaluate.py     # 训练与测试入口（当前 main = 原始可跑基线）
+├── train.py / evaluate.py     # 训练与测试（上游风格 + 轻量 run 目录）
 ├── config/training.yaml       # 超参与数据路径
-├── engine/wrapper.py          # Lightning 封装（损失、指标、训练循环）
-├── utils/
-│   ├── model.py               # LanGuideMedSeg（视觉+文本+解码）
-│   ├── layers.py              # GuideDecoder / 位置编码
-│   ├── dataset.py             # QaTa 数据集
-│   └── config.py              # YAML 配置加载
-├── lib/                       # 本地预训练权重（CXR-BERT / ConvNeXt）
-├── save_model/                # 本机训练得到的 checkpoint
-├── lightning_logs/            # 本机 Lightning 日志（同步副本见 experiments）
-├── log_file/                  # 本机运行时间记录
-├── experiments/               # ★ 全部实验数据与汇报文档（已整理）
-│   ├── README.md              # 实验归档说明与阅读顺序
-│   ├── docs/                  # 实验记录 / 汇总 / 导师汇报
-│   ├── remote_server/         # 他服实验原始产物
-│   └── local_autodl/          # 本机 AutoDL 基线跑分
-├── misc/                      # 论文框架图
-├── USAGE.md                   # 本说明书
+├── engine/wrapper.py          # Lightning 封装
+├── utils/                     # model / layers / dataset / experiment
+├── lib/                       # 本地预训练（CXR-BERT / ConvNeXt）
+├── save_model/                # 便捷权重副本（带 dice 名）
+├── outputs/runs/              # ★ 每次训练/评估产物 + TensorBoard
+├── experiments/               # 结果表 / 历史归档 / 汇报文档
+├── USAGE.md
 └── requirements.txt
 ```
 
@@ -54,7 +44,7 @@ train.csv + 图像
          ├─ Text: CXR-BERT（冻结）→ 投影
          └─ GuideDecoder ×3 + 上采样 → mask
     → DiceCELoss + Acc/Dice/Jaccard
-    → checkpoint → save_model/
+    → checkpoint → outputs/runs/.../checkpoints/ + save_model/
 ```
 
 ---
@@ -113,9 +103,10 @@ Bilateral pulmonary infection, two infected areas, all left lung and middle lowe
 ```bash
 cd /root/LG_Med
 python train.py --config ./config/training.yaml
+# 可选短名：python train.py --config ./config/training.yaml --exp_name base
 ```
 
-关键配置项：
+产物：`outputs/runs/<MMDD_HHMM>_<abbr>/`（`INFO.txt`、`checkpoints/epochXX_dice*.ckpt`、Lightning TensorBoard）。
 
 | 项 | 含义 | 当前值 |
 |----|------|--------|
@@ -123,31 +114,131 @@ python train.py --config ./config/training.yaml
 | `lr` | AdamW 学习率 | 3e-4 |
 | `device` | **GPU 数量**（非卡号） | 1 |
 | `patience` | early stopping | 20 |
-| `model_save_path` | 权重目录（训练时改写到 run/`checkpoints/`） | run 内 + `experiments/models/` |
-| 权重命名 | SSL4MIS 风格，禁止裸 `medseg.ckpt` | 见 `experiments/EXPERIMENT_NAMING.md` |
 
-选点规则：按 **val_loss** 最小保存；patience=20 早停。
+选点：`val_loss` 最小；ckpt 文件名带 **val dice**。  
+训练曲线用 **TensorBoard** 看（完整教程见下方 **§4.1**）。
+
+验证集分割图默认写入 TensorBoard（朝向已按磁盘 CXR **转正**；含输入胸片）：
+
+| TB 标签 | 内容 |
+|---------|------|
+| `val/input_cxr` | 输入胸片 |
+| `val/gt_mask` | GT（绿） |
+| `val/pred_mask` | Pred（红） |
+| `val/overlay` | 胸片 + GT + Pred |
+| `val/panel_input_gt_pred_overlay` | 四行拼图 |
+
+```bash
+# 默认开启；样本数 yaml: val_vis_num: 4
+python train.py --config ./config/training.yaml
+# 关闭：
+python train.py --config ./config/training.yaml --no_log_val_images
+```
+
+### 4.1 TensorBoard 基础教程（看正在跑的实验）
+
+本仓库训练走 PyTorch Lightning，`logger=True` 时会在 **本次 run 目录**下写事件文件，目录形如：
+
+```text
+<run_dir>/lightning_logs/tb/events.out.tfevents.*
+```
+
+常见 `<run_dir>`：
+
+| 布局 | 路径 |
+|------|------|
+| 当前默认（短名） | `outputs/runs/<MMDD_HHMM>_<abbr>/` |
+| 条件归档（历史 / 部分重训） | `experiments/conditions/<condition>/runs/<时间戳>_.../` |
+
+#### 一步打开（推荐）
+
+```bash
+cd /root/LG_Med
+
+# 1) 只看某一个正在跑的 run（把路径换成你的 run_dir）
+tensorboard --logdir \
+  experiments/conditions/baseline_qata/runs/20261201_010654_baseline_retrain_20261201_bs32_lr3e-04/lightning_logs \
+  --host 0.0.0.0 --port 6006 --reload_interval 30
+
+# 2) 对比多个 run：指到「上一级 runs/」即可（每个子目录一个曲线）
+tensorboard --logdir outputs/runs --host 0.0.0.0 --port 6006
+# 或：
+tensorboard --logdir experiments/conditions/baseline_qata/runs --host 0.0.0.0 --port 6006
+```
+
+浏览器打开：`http://127.0.0.1:6006`（本机）或 AutoDL 控制台里映射的 **自定义服务** 地址。
+
+训练开始后终端也会打印类似：
+
+```text
+[exp] TensorBoard: tensorboard --logdir <run_dir>/lightning_logs --port 6006
+```
+
+#### AutoDL 上怎么访问
+
+1. **自定义服务**：把容器端口 `6006`（或你用的端口）映射出去，按控制台给的公网链接打开。  
+2. **SSH 隧道**（本机浏览器）：
+
+```bash
+ssh -L 6006:127.0.0.1:6006 <你的AutoDL_SSH>
+# 然后本机打开 http://127.0.0.1:6006
+```
+
+3. AutoDL 若已自带 TensorBoard 盯着 `/root/tf-logs`（常见默认 **6007**），可把当前 run 链过去：
+
+```bash
+mkdir -p /root/tf-logs
+ln -sfn /path/to/<run_dir>/lightning_logs/tb \
+  /root/tf-logs/<起个好认的名字>
+# 刷新已有 TB 页面即可看到新 run
+```
+
+本机当前重训已可这样看：
+
+- 专用实例：`http://<机器>:6006`（logdir = 上述 `.../20261201_010654_.../lightning_logs`）  
+- 或 AutoDL 默认 TB（若开着）：`/root/tf-logs/baseline_retrain_20261201_bs32` → 端口以控制台为准（常见 6007）
+
+#### 页面里看什么
+
+| 面板 | 指标 | 含义 |
+|------|------|------|
+| SCALARS | `val_loss` | **选点依据**（越小越好） |
+| SCALARS | `val_dice` / `val_MIoU` / `val_acc` | 验证集分割质量 |
+| SCALARS | `train_loss` / `train_dice` … | 训练集；过拟合时 train↑ val↓ |
+| HPARAMS | （若有） | 本次超参快照 |
+| IMAGES | `val/input_cxr` 等（默认开） | 朝向正确的输入胸片 / GT / Pred / overlay |
+
+左侧勾选不同 run 可叠加对比。注意：**TB 里是验证集曲线**，论文 Table 1 的 test 数仍要训完后跑 `evaluate.py`。
+
+#### 小技巧
+
+- `--reload_interval 30`：训练中大约每 30s 刷一次新点。  
+- 找不到曲线：确认 `<run_dir>/lightning_logs/` 下有 `events.out.tfevents.*`（有的版本在 `lightning_logs/tb/`）。  
+- 端口占用：`tensorboard --port 6008 ...` 换端口即可。  
+- 后台跑：`nohup tensorboard ... > log_file/tensorboard_6006.log 2>&1 &`
 
 ### 评估（必须用 test 集）
 
+与上游相同：固定读 `./save_model/medseg.ckpt`，屏幕打印 Acc / Dice / Jaccard（MIoU）。
+
 ```bash
 python evaluate.py --config ./config/training.yaml
+# 测其它权重时先改软链，例如：
+# ln -sfn base_rt_best.ckpt save_model/medseg.ckpt
 ```
 
-会加载 `./save_model/medseg.ckpt`，在 **test** 上报 Acc / Dice / Jaccard（即 MIoU）。
+> 训练打印的是 **验证集** 指标，与论文 Table 1 的 **测试集** 不可混用。
 
-> 训练过程中屏幕打印的是 **验证集** 指标，与论文 Table 1 的 **测试集** 不可混用。
-
-### 本机已有一次完整基线
+### 本机基线权重
 
 | 项 | 值 |
 |----|-----|
-| 时间 | 2026-11-12 19:28–20:13（约 45 min，epoch≈31 早停） |
-| GPU | RTX 2080 Ti；内存约 4.9 GB |
-| 最佳大致 | val_dice ≈ 0.872 / val_MIoU ≈ 0.773（`lightning_logs/version_2`） |
-| 权重 | `save_model/medseg.ckpt`（约 979 MB） |
+| L-Base（bs16） | `save_model/base_best.ckpt`（=`medseg.ckpt`）· test Dice **0.9079** |
+| L-Base32（论文 bs32 重训） | `save_model/base_rt_best.ckpt` · best epoch **23** · test Dice **0.9073** |
+| 产物目录 | `outputs/runs/1201_0106_base_rt_bs32/` |
+| GPU | RTX 2080 Ti |
 
-详情：`experiments/local_autodl/NOTES.md`
+总表：`experiments/RESULTS_TABLE.md`
 
 ---
 

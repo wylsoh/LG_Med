@@ -1,0 +1,29 @@
+{
+  "finished_at": "2026-12-01T02:05:31",
+  "best_model_path": "/root/LG_Med/experiments/conditions/baseline_qata/runs/20261201_010654_baseline_retrain_20261201_bs32_lr3e-04/checkpoints/QaTa_langguide_baseline_retrain_original_prompt_bs32_lr3e-04_epoch23_val-dice0.8793_val-loss0.1902.ckpt",
+  "best_model_score": 0.19023850560188293,
+  "current_epoch": 44,
+  "history_csv": "/root/LG_Med/experiments/conditions/baseline_qata/runs/20261201_010654_baseline_retrain_20261201_bs32_lr3e-04/metrics_history.csv",
+  "last_epoch": {
+    "epoch": 43.0,
+    "val_loss": 0.19034050405025482,
+    "val_acc": 0.9774795174598694,
+    "val_dice": 0.8788597583770752,
+    "val_MIoU": 0.783898115158081,
+    "train_loss": 0.047256652265787125,
+    "train_acc": 0.9904919266700745,
+    "train_dice": 0.9637738466262817,
+    "train_MIoU": 0.9300806522369385
+  },
+  "best_val_dice_row": {
+    "epoch": 16.0,
+    "val_loss": 0.19233371317386627,
+    "val_acc": 0.9783811569213867,
+    "val_dice": 0.8812448978424072,
+    "val_MIoU": 0.7877013087272644,
+    "train_loss": 0.08952949196100235,
+    "train_acc": 0.9827849864959717,
+    "train_dice": 0.9345386028289795,
+    "train_MIoU": 0.8771209716796875
+  }
+}

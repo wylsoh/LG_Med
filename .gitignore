@@ -14,7 +14,15 @@ save_model/
 # 评估可视化输出
 eval_vis/
 
-# 按实验分目录的运行产物（README / REGISTRY / meta 可提交）
+# 新布局：outputs/runs（大文件忽略；INFO / registry 可提交）
+outputs/runs/*/checkpoints/
+outputs/runs/*/lightning_logs/
+outputs/runs/*/logs/
+outputs/runs/*/eval/vis/
+outputs/runs/*/eval/**/*.png
+outputs/runs/*/*.ckpt
+
+# 历史 conditions 布局（只读归档）
 experiments/conditions/*/runs/*/checkpoints/
 experiments/conditions/*/runs/*/lightning_logs/
 experiments/conditions/*/runs/*/logs/

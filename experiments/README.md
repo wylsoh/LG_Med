@@ -19,29 +19,24 @@
 5. `docs/EXPERIMENTS.md` ← 需要抠细节时再看  
 6. `remote_server/logs/` ← 原始 log / 相关性分析
 
-机器可读：`RESULTS_TABLE.csv` / `RESULTS_TABLE.json`（`python scripts/export_results_table.py` 可从 CSV 重生 JSON）。  
-发布权重目录：`experiments/models/`；旧 `save_model/medseg*.ckpt` 见 `save_model/MANIFEST.md`。
+机器可读：`RESULTS_TABLE.csv` / `RESULTS_TABLE.json`。  
+新训练写入仓库根下 **`outputs/runs/`**（见 `EXPERIMENT_NAMING.md`）；`save_model/medseg*.ckpt` 见 `save_model/MANIFEST.md`。
 
 ---
 
 ## 目录结构
 
 ```
+outputs/runs/                     # ★ 新训练/评估（INFO + ckpt + lightning_logs）
 experiments/
 ├── README.md
-├── REGISTRY.md / REGISTRY.json   # 所有条件×runs 总表（自动生成）
-├── conditions/                   # ★ 按实验条件分类 + 每次 run 冻结代码
-│   ├── README.md
-│   ├── baseline_qata/
-│   ├── rich_prompt/
-│   ├── mask_classic/
-│   └── agent_prompt_eval/
+├── RESULTS_TABLE.md              # 总表
+├── EXPERIMENT_NAMING.md
+├── conditions/                   # 历史归档（只读；曾含 code_snapshot）
 ├── docs/
-├── remote_server/                # 他服历史消融归档
-└── local_autodl/                 # 本机旧基线副本
+├── remote_server/
+└── local_autodl/
 ```
-
-新训练默认写入 `conditions/<condition>/runs/<时间戳>_<实验名>_bs*_lr*/`，内含 `code_snapshot/`（可回溯当次代码）。
 
 ---
 

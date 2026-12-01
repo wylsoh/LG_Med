@@ -1,0 +1,23 @@
+run: 1201_0106_base_rt_bs32
+experiment: base_rt
+phase: train
+created_at: 2026-12-01T02:08:30
+batch_size: 32
+lr: 3e-04
+ckpt_stem: base_rt
+best_ckpt: /root/LG_Med/outputs/runs/1201_0106_base_rt_bs32/checkpoints/epoch23_dice0.8793.ckpt
+train_csv: ../autodl-tmp/data/QaTa-COV19-v2/prompt/train.csv
+test_csv: ../autodl-tmp/data/QaTa-COV19-v2/prompt/test.csv
+config: ./config/training_paper_bs32.yaml
+git_head: 673b0c101d0e32e0ae4ca5b76cbe03477e4c09aa
+test_dice: 0.9073
+test_acc: 0.9777
+test_MIoU: 0.8303
+val_dice: 0.8793
+note: Paper-protocol retrain bs32; migrated from conditions/ after finish.
+migrated_from: /root/LG_Med/experiments/conditions/baseline_qata/runs/20261201_010654_baseline_retrain_20261201_bs32_lr3e-04
+n_valid: 1429
+save_model_copy: /root/LG_Med/save_model/base_rt_epoch23_dice0.8793.ckpt
+val_MIoU: 0.7846
+val_acc: 0.9777
+val_loss: 0.190239

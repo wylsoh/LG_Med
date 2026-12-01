@@ -1,0 +1,4 @@
+{
+  "best_model": "/root/LG_Med/experiments/models/QaTa/baseline_retrain_20261201/langguide/langguide_best_model.ckpt",
+  "scored": "/root/LG_Med/experiments/models/QaTa/baseline_retrain_20261201/langguide/epoch23_dice0.8793.ckpt"
+}

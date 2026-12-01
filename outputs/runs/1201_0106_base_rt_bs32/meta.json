@@ -1,0 +1,21 @@
+{
+  "run_name": "20261201_010654_baseline_retrain_20261201_bs32_lr3e-04",
+  "condition": "baseline_qata",
+  "experiment_name": "baseline_retrain_20261201",
+  "created_at": "2026-12-01T01:06:54",
+  "batch_size": 32,
+  "lr": 0.0003,
+  "cwd": "/root/LG_Med",
+  "run_dir": "/root/LG_Med/experiments/conditions/baseline_qata/runs/20261201_010654_baseline_retrain_20261201_bs32_lr3e-04",
+  "code_head": "673b0c101d0e32e0ae4ca5b76cbe03477e4c09aa",
+  "code_dirty": true,
+  "phase": "train",
+  "config_path": "./config/training_paper_bs32.yaml",
+  "train_csv_path": "../autodl-tmp/data/QaTa-COV19-v2/prompt/train.csv",
+  "test_csv_path": "../autodl-tmp/data/QaTa-COV19-v2/prompt/test.csv",
+  "model_save_filename": "QaTa_langguide_baseline_retrain_original_prompt_bs32_lr3e-04",
+  "cmdline": "train.py --config ./config/training_paper_bs32.yaml --exp_name baseline_retrain_20261201 --condition baseline_qata",
+  "ckpt_stem": "QaTa_langguide_baseline_retrain_original_prompt_bs32_lr3e-04",
+  "dataset_tag": "QaTa",
+  "method_tag": "langguide"
+}

@@ -1,5 +1,8 @@
 # Experiment Registry
 
+> **新 run** 写入 `outputs/runs/`，索引见 `outputs/registry.md`。  
+> 下表为旧 `experiments/conditions/` 归档（只读）。
+
 Updated: 2026-12-01T01:06:54  
 Runs: **5**  
 Conditions: `baseline_qata`, `rich_prompt`

@@ -11,6 +11,47 @@ import sys
 import numpy as np
 import datetime
 
+
+def _fix_hw(t: torch.Tensor) -> torch.Tensor:
+    """MONAI/PILReader tensors are transposed vs upright disk CXR; fix for display."""
+    if t.ndim < 2:
+        return t
+    return t.transpose(-1, -2).contiguous()
+
+
+def _to_display_rgb(image_bchw: torch.Tensor, *, upright: bool = True) -> torch.Tensor:
+    """Normalize BCHW gray/multi-channel to B3HW in [0, 1] (upright CXR)."""
+    x = image_bchw.detach().float().cpu()
+    if upright:
+        x = _fix_hw(x)
+    if x.shape[1] == 1:
+        x = x.repeat(1, 3, 1, 1)
+    elif x.shape[1] > 3:
+        x = x[:, :3]
+    # per-image min-max for readable CXR in TB
+    flat = x.flatten(2)
+    lo = flat.min(-1, keepdim=True).values
+    hi = flat.max(-1, keepdim=True).values
+    x = (x - lo.unsqueeze(-1)) / (hi - lo + 1e-6).unsqueeze(-1)
+    return x.clamp(0, 1)
+
+
+def _mask_rgb(mask: torch.Tensor, color, *, upright: bool = True) -> torch.Tensor:
+    """B1HW/BHW binary → B3HW tinted mask in [0, 1] (same upright as CXR)."""
+    m = mask.detach().float().cpu()
+    if m.ndim == 3:
+        m = m.unsqueeze(1)
+    if upright:
+        m = _fix_hw(m)
+    m = (m > 0.5).float()
+    c = torch.tensor(color, dtype=torch.float32).view(1, 3, 1, 1)
+    return m.repeat(1, 3, 1, 1) * c
+
+
+def _overlay(image_rgb: torch.Tensor, mask_rgb: torch.Tensor, alpha: float = 0.45) -> torch.Tensor:
+    return (image_rgb * (1 - alpha * (mask_rgb.sum(1, keepdim=True) > 0).float()) + mask_rgb * alpha).clamp(0, 1)
+
+
 class LanGuideMedSegWrapper(pl.LightningModule):
 
     def __init__(self, args):
@@ -20,6 +61,9 @@ class LanGuideMedSegWrapper(pl.LightningModule):
         self.model = LanGuideMedSeg(args.bert_type, args.vision_type, args.project_dim)
         self.lr = args.lr
         self.history = {}
+        # Val panels in TensorBoard (default ON): upright input CXR + GT + Pred + overlay.
+        self.log_val_images = bool(getattr(args, "log_val_images", True))
+        self.val_vis_num = int(getattr(args, "val_vis_num", 4) or 4)
         
         self.loss_fn = DiceCELoss()
 
@@ -52,10 +96,65 @@ class LanGuideMedSegWrapper(pl.LightningModule):
         return self.shared_step(batch,batch_idx)
     
     def validation_step(self, batch, batch_idx):
-        return self.shared_step(batch,batch_idx)
+        out = self.shared_step(batch, batch_idx)
+        if self.log_val_images and batch_idx == 0:
+            self._log_val_panel(batch, out["preds"])
+        return out
     
     def test_step(self, batch, batch_idx):
         return self.shared_step(batch,batch_idx)
+
+    def _log_val_panel(self, batch, preds):
+        """Log upright input CXR | GT | Pred | overlay for first val batch → TensorBoard."""
+        logger = self.logger
+        if logger is None or not hasattr(logger, "experiment"):
+            return
+        experiment = logger.experiment
+        if not hasattr(experiment, "add_image"):
+            return
+
+        x, y = batch
+        image = x[0] if isinstance(x, (list, tuple)) else x
+        n = min(self.val_vis_num, image.shape[0], preds.shape[0], y.shape[0])
+        if n <= 0:
+            return
+
+        # upright=True: transpose H↔W so TB matches disk CXR orientation
+        img = _to_display_rgb(image[:n], upright=True)
+        gt = _mask_rgb(y[:n], (0.0, 0.85, 0.0), upright=True)
+        pr = _mask_rgb(preds[:n], (0.95, 0.15, 0.15), upright=True)
+        ov_gt = _overlay(img, gt, alpha=0.4)
+        ov_both = _overlay(ov_gt, pr, alpha=0.4)
+
+        try:
+            from torchvision.utils import make_grid
+        except ImportError:
+            make_grid = None
+
+        # Combined panel: rows = Input / GT / Pred / Overlay(GT+Pred); cols = samples
+        rows = [img, gt, pr, ov_both]
+        if make_grid is not None:
+            panel = make_grid(torch.cat(rows, dim=0), nrow=n, padding=2)
+            grid_in = make_grid(img, nrow=n, padding=2)
+            grid_gt = make_grid(gt, nrow=n, padding=2)
+            grid_pr = make_grid(pr, nrow=n, padding=2)
+            grid_ov = make_grid(ov_both, nrow=n, padding=2)
+        else:
+            panel = torch.cat(
+                [torch.cat([t[i] for i in range(n)], dim=2) for t in rows], dim=1
+            )
+            grid_in = torch.cat([img[i] for i in range(n)], dim=2)
+            grid_gt = torch.cat([gt[i] for i in range(n)], dim=2)
+            grid_pr = torch.cat([pr[i] for i in range(n)], dim=2)
+            grid_ov = torch.cat([ov_both[i] for i in range(n)], dim=2)
+
+        step = int(self.current_epoch)
+        experiment.add_image("val/panel_input_gt_pred_overlay", panel, global_step=step)
+        experiment.add_image("val/input_cxr", grid_in, global_step=step)
+        experiment.add_image("val/gt_mask", grid_gt, global_step=step)
+        experiment.add_image("val/pred_mask", grid_pr, global_step=step)
+        experiment.add_image("val/overlay", grid_ov, global_step=step)
+
     
     def predict_step(self, batch, batch_idx):
         if isinstance(batch,list) and len(batch)==2:
@@ -110,15 +209,21 @@ class LanGuideMedSegWrapper(pl.LightningModule):
         dic.pop("epoch",None)
         self.log_dict(dic, logger=True)
         
-        #log when reach best score
+        # log when reach best score (skip if no ModelCheckpoint, e.g. standalone validate)
         ckpt_cb = self.trainer.checkpoint_callback
-        monitor = ckpt_cb.monitor 
-        mode = ckpt_cb.mode 
+        if ckpt_cb is None or not getattr(ckpt_cb, "monitor", None):
+            return
+        monitor = ckpt_cb.monitor
+        mode = ckpt_cb.mode
         arr_scores = self.get_history()[monitor]
-        best_score_idx = np.argmax(arr_scores) if mode=="max" else np.argmin(arr_scores)
-        if best_score_idx==len(arr_scores)-1:   
-            self.print("<<<<<< reach best {0} : {1} >>>>>>".format(
-                monitor,arr_scores[best_score_idx]),file = sys.stderr)
+        best_score_idx = np.argmax(arr_scores) if mode == "max" else np.argmin(arr_scores)
+        if best_score_idx == len(arr_scores) - 1:
+            self.print(
+                "<<<<<< reach best {0} : {1} >>>>>>".format(
+                    monitor, arr_scores[best_score_idx]
+                ),
+                file=sys.stderr,
+            )
     
     def test_epoch_end(self, outputs):
         dic = self.shared_epoch_end(outputs,stage="test")

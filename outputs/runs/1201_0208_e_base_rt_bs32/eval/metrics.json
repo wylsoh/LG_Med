@@ -1,0 +1,11 @@
+{
+  "finished_at": "2026-12-01T02:09:06",
+  "ckpt": "save_model/base_rt_best.ckpt",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_loss": 0.16070100665092468,
+    "test_acc": 0.9777286648750305,
+    "test_dice": 0.9072705507278442,
+    "test_MIoU": 0.8302792310714722
+  }
+}

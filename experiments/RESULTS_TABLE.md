@@ -35,12 +35,15 @@
 | P-Ours | LanGuide（论文 Table 1） | full 三句 | 论文 | 32 | 3e-4 | — | — | 0.9752 | **0.8978** | 0.8145 | 论文 |
 | P-LViT | LViT（论文 Table 1） | full | 论文 | — | — | — | — | 0.9624 | 0.8492 | 0.7379 | 论文 |
 | P-UNet++ | UNet++（论文 Table 1） | 无 | 论文 | — | — | — | — | 0.9608 | 0.8369 | 0.7196 | 论文 |
-| L-Base | 本机 AutoDL 重训（非历史 E1） | original `prompt/*.csv` | `base_best.ckpt` | 16 | 3e-4 | 11‡ | ~31 | **0.9780** | **0.9079** | **0.8314** | 2026-12-01 审计可复现 |
+| L-Base | 本机 AutoDL 既有权重（非历史 E1） | original `prompt/*.csv` | `base_best.ckpt` | 16 | 3e-4 | 11‡ | ~31 | **0.9780** | **0.9079** | **0.8314** | 2026-12-01 审计可复现 |
+| **L-Base32** | **论文协议 bs32 重训** | original `prompt/*.csv` | `base_rt_best.ckpt` | **32** | 3e-4 | **23** | 43 | **0.9777** | **0.9073** | **0.8303** | `outputs/runs/1201_0106_base_rt_bs32` |
+| **O-Official** | **干净克隆上游仓库重训+evaluate** | original | `autodl-tmp/.../medseg.ckpt` | **32** | 3e-4 | **23** | 43 | **0.9785** | **0.9104** | **0.8356** | [`OFFICIAL_RERUN.md`](OFFICIAL_RERUN.md) |
 | L-Rich | rich 提示重训 | `qata_prompt_enriched/*_rich.csv` | `rich_best.ckpt` | 16 | 3e-4 | **34** | 54 | **0.9777** | **0.9085** | **0.8323** | `.../20261201_003247_...` |
 | **E1** | **他服历史基线（文档里的 ~0.89）** | full 三句 | **已丢失** | 16 | 3e-4 | 30 | 50 | 0.9743 | **0.8947** | 0.8094 | `remote_server/.../version_7` |
 
 ‡ ckpt 内 best≈epoch 11（`val_loss≈0.193`）；外环约 epoch 31 早停。  
-**0.908 审计**：与 Junelin 上游 `model.py`/`dataset.py` 一致；换上游 `wrapper` 重测仍为 0.9079 → **非代码虚高，是本机这份 ckpt**。同权重逐图平均 Dice≈**0.8385**。详见 [`AUDIT_0p908.md`](conditions/baseline_qata/runs/20261201_005855_eval_baseline_audit_dice_bs8/eval/AUDIT_0p908.md)。
+**O-Official**：`/root/autodl-tmp/LanGuideMedSeg-MICCAI2023` 原版训+测，仍 ~0.91 → **非本仓库改动导致虚高**。  
+**L-Base32 / L-Base** 同量级，均高于论文 0.8978 / 历史 E1 0.8947（随机性）。逐图平均 Dice≈**0.8385**（旧 base，口径不同）。
 
 ---
 

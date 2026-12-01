@@ -1,0 +1,25 @@
+{
+  "run_name": "1201_0106_base_rt_bs32",
+  "migrated_from": "/root/LG_Med/experiments/conditions/baseline_qata/runs/20261201_010654_baseline_retrain_20261201_bs32_lr3e-04",
+  "best_epoch": 23,
+  "best_val_dice": 0.8793,
+  "renamed_ckpts": [
+    [
+      "QaTa_langguide_baseline_retrain_original_prompt_bs32_lr3e-04_best_model.ckpt",
+      "QaTa_langguide_baseline_retrain_original_prompt_bs32_lr3e-04_best_model.ckpt"
+    ],
+    [
+      "QaTa_langguide_baseline_retrain_original_prompt_bs32_lr3e-04_epoch23_val-dice0.8793_val-loss0.1902.ckpt",
+      "epoch23_dice0.8793.ckpt"
+    ],
+    [
+      "best.ckpt",
+      "best.ckpt"
+    ],
+    [
+      "langguide_best_model.ckpt",
+      "langguide_best_model.ckpt"
+    ]
+  ],
+  "migrated_at": "2026-12-01T02:08:30"
+}

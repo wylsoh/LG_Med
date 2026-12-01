@@ -1,14 +1,8 @@
-# Published models（SSL4MIS 风格）
+# experiments/models/（已废弃）
 
-布局对齐 [SSL4MIS](https://github.com/HiLab-git/SSL4MIS) 的 `../model/{exp}/{model}/`：
+旧「双写发布」目录。新权重只落在：
 
-```text
-experiments/models/
-  QaTa/
-    base/                 # 缩写实验名
-      lg/
-        best_model.ckpt
-        epochEE_dice0.xxxx.ckpt
-```
+- `outputs/runs/<run>/checkpoints/epochXX_dice*.ckpt`
+- 便捷副本：`save_model/<abbr>_best.ckpt`
 
-无时间戳；细则 [`../EXPERIMENT_NAMING.md`](../EXPERIMENT_NAMING.md)。
+见 [`../EXPERIMENT_NAMING.md`](../EXPERIMENT_NAMING.md)。

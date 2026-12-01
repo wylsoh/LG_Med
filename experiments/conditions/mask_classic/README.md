@@ -1,6 +1,3 @@
-# Condition: `mask_classic`
+# mask_classic（历史）
 
-Mask-grounded classic three-slot prompts (no extent adjective). CSV ready; train when needed.
-
-Runs live in `runs/`.
-Each run freezes code under `code_snapshot/` + `code_version.json`.
+Mask-grounded classic prompts. New runs → `outputs/runs/`. See `../README.md`.

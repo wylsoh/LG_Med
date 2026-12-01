@@ -1,6 +1,3 @@
-# Condition: `baseline_qata`
+# baseline_qata（历史）
 
-Original QaTa LViT three-slot prompts (Bilateral/Unilateral + count + zones).
-
-Runs live in `runs/`.
-Each run freezes code under `code_snapshot/` + `code_version.json`.
+Original QaTa three-slot prompts. New runs → `outputs/runs/`. See `../README.md`.

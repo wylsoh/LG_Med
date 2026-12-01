@@ -5,6 +5,8 @@ P-UNet++,paper,UNet++,none,paper,,,,,2113,paper,0.9608,0.8369,0.7196,Table 1 mon
 P-w/o-text,paper,LanGuide w/o text,none,paper,,,,,2113,paper,0.9610,0.8414,0.7262,Table 2/3,arXiv:2307.03942
 P-stage3,paper,LanGuide stage3 only,location_only,paper,,,,,2113,paper,0.9753,0.8981,0.8151,Table 3,arXiv:2307.03942
 L-Base,local_eval,baseline_qata,original_prompt_csv,medseg.ckpt,16,3e-4,224,~31,~31,2113,torchmetrics_global,0.9779616,0.9079131,0.8313562,evaluate.py test,experiments/conditions/baseline_qata/runs/20261201_004046_eval_baseline_qata_bs8/eval/metrics.json
+L-Base32,local_train_eval,baseline_qata,original_prompt_csv,base_rt_best.ckpt,32,3e-4,224,23,43,2113,torchmetrics_global,0.9777287,0.9072706,0.8302792,evaluate.py test,outputs/runs/1201_0208_e_base_rt_bs32/eval/metrics.json
+O-Official,official_clone,Junelin_upstream,original_prompt_csv,medseg.ckpt,32,3e-4,224,23,43,2113,torchmetrics_global,0.9784830,0.9104255,0.8355790,evaluate.py test,/root/autodl-tmp/LanGuideMedSeg-MICCAI2023/save_model/medseg.ckpt
 L-Rich,local_eval,rich_prompt_retrain,mask_grounded_rich,medseg_rich.ckpt,16,3e-4,224,34,54,2113,torchmetrics_global,0.9777440,0.9084595,0.8322729,evaluate.py test,experiments/conditions/rich_prompt/runs/20261201_003247_eval_rich_prompt_bs8/eval/metrics.json
 E1,ablation,full,full_three_sentences,,,,,,,2113,torchmetrics_global,,0.8947,0.8094,historical baseline ckpt lost,experiments/docs/EXPERIMENT_SUMMARY.md
 E2,ablation,location,location_only,,,,,,,2113,torchmetrics_global,,0.8897,0.8014,,experiments/docs/EXPERIMENT_SUMMARY.md
