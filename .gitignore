@@ -1,17 +1,47 @@
 # 数据集（可从原数据集来源下载）
 data/
 
-# 预训练模型权重（可从 HuggingFace 下载）
-lib/BiomedVLP-CXR-BERT-specialized/pytorch_model.bin
-lib/convnext-tiny-224/pytorch_model.bin
-lib/convnext-tiny-224/tf_model.h5
+# 预训练 / 大模型权重（只保留 lib/*/config、tokenizer 等小文件进库）
+# HuggingFace / TF / JAX / ONNX 等常见大文件；勿再按单文件枚举
+*.bin
 *.h5
-
-# 训练输出
-save_model/
+*.safetensors
+*.onnx
+*.msgpack
+*.ot
+*.pb
+*.tflite
+*.npz
+*.npz.index
+*.npz.data-*
+*.params
+*.pkl
+*.pickle
+*.npy
+*.npz
+*.joblib
+*.arrow
+*.parquet
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+*.7z
+*.rar
+*.gz
+*.bz2
+*.xz
+*.whl
+*.gguf
+*.ggml
 *.pt
 *.pth
 *.ckpt
+*.engine
+*.plan
+
+# 训练输出
+save_model/
 
 # 评估可视化输出
 eval_vis/
