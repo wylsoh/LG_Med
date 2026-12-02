@@ -4,6 +4,8 @@ data/
 # 预训练模型权重（可从 HuggingFace 下载）
 lib/BiomedVLP-CXR-BERT-specialized/pytorch_model.bin
 lib/convnext-tiny-224/pytorch_model.bin
+lib/convnext-tiny-224/tf_model.h5
+*.h5
 
 # 训练输出
 save_model/
