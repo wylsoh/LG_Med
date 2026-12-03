@@ -1,0 +1,11 @@
+Planning 9 cells; max parallel=3
+[launch] base_pct25
+[launch] base_pct50
+[launch] base_pct100
+[launch] rich_pct25
+[launch] rich_pct50
+[launch] rich_pct100
+[launch] ssl_pct25
+[launch] ssl_pct50
+[launch] ssl_pct100
+scripts/run_pct_matrix_parallel.sh: line 40: syntax error near unexpected token `then'

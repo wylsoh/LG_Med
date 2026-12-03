@@ -1,1 +1,0 @@
-Legacy publish from old train.py. Canonical: outputs/runs/1201_0106_base_rt_bs32/checkpoints/ and save_model/base_rt_best.ckpt

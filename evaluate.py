@@ -18,10 +18,17 @@ def get_parser():
     parser.add_argument(
         "--config", default="./config/training.yaml", type=str, help="config file"
     )
+    parser.add_argument(
+        "--ckpt",
+        default="./save_model/medseg.ckpt",
+        type=str,
+        help="checkpoint path (default: ./save_model/medseg.ckpt)",
+    )
 
     args = parser.parse_args()
     assert args.config is not None
     cfg = config.load_cfg_from_cfg_file(args.config)
+    cfg._ckpt = args.ckpt
 
     return cfg
 
@@ -33,7 +40,9 @@ if __name__ == "__main__":
     # load model
     model = LanGuideMedSegWrapper(args)
 
-    checkpoint = torch.load("./save_model/medseg.ckpt", map_location="cpu")["state_dict"]
+    ckpt_path = getattr(args, "_ckpt", "./save_model/medseg.ckpt")
+    print(f"[eval] loading {ckpt_path}", flush=True)
+    checkpoint = torch.load(ckpt_path, map_location="cpu")["state_dict"]
     model.load_state_dict(checkpoint, strict=True)
 
     # dataloader

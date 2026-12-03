@@ -37,6 +37,8 @@ _NAME_ABBREV = {
     "retrain": "rt",
     "evaluate": "e",
     "eval": "e",
+    "ssl_prompt": "ssl",
+    "self_supervised": "ssl",
 }
 
 

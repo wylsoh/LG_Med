@@ -136,15 +136,15 @@
 
 缺口：refined → gt_text ≈ **0.12** Dice。
 
-### 4.1 推理换文 smoke（未重训，n=128）
+### 4.1 推理换文（未重训，全量 test n=2113）
 
 | condition | Dice | IoU | 说明 |
 |-----------|-----:|----:|------|
-| gt_original | 0.798 | 0.703 | 原标注 |
-| mask_classic | 0.781 | 0.679 | OOD 略降 |
-| mask_rich | 0.745 | 0.635 | OOD 更明显 → 需重训（已做 §1 L-Rich） |
+| gt_original | 0.839 | 0.753 | 原标注（与 §4 gt_text 一致） |
+| mask_classic | 0.824 | 0.729 | OOD 略降（−0.015） |
+| mask_rich | 0.810 | 0.710 | OOD 更明显（−0.028）→ rich 已重训见 §1 L-Rich |
 
-来源：`agent_prompt/runs/eval_prompt_variants_smoke.json`
+来源：`agent_prompt/runs/eval_prompt_variants_test.json`（2026-12-02；smoke n=128 见同目录 `*_smoke.json`）
 
 ---
 
@@ -176,7 +176,32 @@
 
 ---
 
-## 7. 更新说明
+## 7. 文本条件 × 训练数据量（25% / 50% / 100%）
+
+对齐论文 Table 4 精神：子集只切 **train（80/20 后）**；val / test 固定；`subset_seed=42`。  
+文本三组：**original (base)** · **mask-rich** · **SSL 增强（draft→冻结分割反馈→refine）**。  
+一键并行：`bash scripts/run_pct_matrix_parallel.sh`（或串行 `run_pct_matrix.sh`；需先 `python scripts/generate_ssl_prompts.py`）。
+
+| ID | 文本 | pct | Acc | Dice | Jaccard | 来源 |
+|----|------|----:|----:|-----:|--------:|------|
+| base_pct100 | original | 100 | 0.9781 | 0.9097 | 0.8343 | `1203_0107_base_pct100` |
+| base_pct50 | original | 50 | 0.9769 | 0.9034 | 0.8239 | `1202_2349_base_pct50` |
+| base_pct25 | original | 25 | 0.9752 | 0.8963 | 0.8121 | `1202_2310_base_pct25` |
+| rich_pct100 | mask-rich | 100 | 0.9787 | 0.9122 | 0.8386 | `1203_0154_rich_pct100` |
+| rich_pct50 | mask-rich | 50 | 0.9772 | 0.9056 | 0.8275 | `1203_0108_rich_pct50` |
+| rich_pct25 | mask-rich | 25 | 0.9736 | 0.8940 | 0.8083 | `1203_0108_rich_pct25` |
+| ssl_pct100 | SSL refine | 100 | 0.9677 | 0.8715 | 0.7723 | `1203_0359_ssl_pct100` |
+| ssl_pct50 | SSL refine | 50 | 0.9674 | 0.8670 | 0.7652 | `1203_0255_ssl_pct50` |
+| ssl_pct25 | SSL refine | 25 | 0.9663 | 0.8628 | 0.7587 | `1203_0210_ssl_pct25` |
+
+填数：各 run 的 `eval/metrics.json`（官方 `evaluate.py` test）。Jaccard = `test_MIoU`。
+
+---
+
+## 8. 更新说明
 
 - 2026-12-01：写入本总表；补跑 L-Base test；收录 L-Rich（best epoch 34 / stop 54）与 agent / 消融全量。
+- 2026-12-02：补全 `eval_prompt_variants` 全量 test（n=2113）；torch 升级为 1.12.1+cu113（适配 RTX 3090）。
+- 2026-12-02：接入 SSL 提示生成 + `train_data_pct`；矩阵见 §7。
+- 2026-12-03：并行跑剩余矩阵格（rich/ssl × pct + base_pct100）；已填 base_pct25/50。
 - 再生 CSV/JSON：`python scripts/export_results_table.py`（若已添加）。

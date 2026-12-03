@@ -139,11 +139,13 @@ class PromptAgent:
         )
 
     def _rule_refine(self, draft: PromptDraft, feedback: Dict[str, Any], cues: VisualCues) -> PromptDraft:
+        """Prefer laterality/location fixes; only rewrite quantity on severe mismatch."""
         nature = draft.nature
         quantity = draft.quantity
         location = draft.location
         notes: List[str] = []
 
+        # 1) laterality first
         if feedback.get("laterality_mismatch"):
             obs = feedback.get("mask_laterality") or cues.laterality
             nature = (
@@ -153,12 +155,14 @@ class PromptAgent:
             )
             notes.append(f"fix_nature→{obs}")
 
+        # 2) location / zones from mask (or cues)
         if feedback.get("location_mismatch"):
             zones = feedback.get("mask_zones") or cues.active_zones
             if zones:
                 location = " and ".join(zones)
                 notes.append("fix_location←mask_zones")
 
+        # 3) quantity only when flagged (tol handled in build_feedback)
         if feedback.get("count_mismatch"):
             n = int(feedback.get("mask_count") or cues.n_hotspots or 1)
             n = max(1, min(10, n))
@@ -166,10 +170,12 @@ class PromptAgent:
             quantity = f"{word} infected area" if n == 1 else f"{word} infected areas"
             notes.append(f"fix_count→{n}")
 
-        # if feedback is empty / ok, lightly snap to cues
+        # Soft align location to cues only if still empty / unspecified
         if not notes and cues.active_zones:
-            location = " and ".join(cues.active_zones)
-            notes.append("align_location←cues")
+            loc_l = location.lower()
+            if "unspecified" in loc_l or not loc_l.strip():
+                location = " and ".join(cues.active_zones)
+                notes.append("align_location←cues")
 
         raw = compose_prompt(nature, quantity, location)
         return PromptDraft(
@@ -203,7 +209,9 @@ class PromptAgent:
     def _llm_refine(self, draft: PromptDraft, feedback: Dict[str, Any], cues: VisualCues) -> PromptDraft:
         system = (
             "You refine a COVID infection segmentation prompt. "
-            "Keep the same three-part template. Fix mismatches listed in feedback. "
+            "Keep the same three-part template. "
+            "Priority: fix laterality and lung-zone location first; "
+            "only change the quantity clause when feedback.count_mismatch is true. "
             "Return JSON: {\"prompt\": \"...\", \"rationale\": \"...\"}."
         )
         user = (

@@ -68,6 +68,30 @@ def get_parser():
         type=int,
         help="how many val samples in each TB panel (default: yaml or 4)",
     )
+    parser.add_argument(
+        "--train_data_pct",
+        default=None,
+        type=int,
+        help="percent of post-split train rows to use (25/50/100); default: yaml or 100",
+    )
+    parser.add_argument(
+        "--subset_seed",
+        default=None,
+        type=int,
+        help="RNG seed for train subset (default: yaml or 42)",
+    )
+    parser.add_argument(
+        "--train_csv",
+        default=None,
+        type=str,
+        help="override DATA.train_csv_path",
+    )
+    parser.add_argument(
+        "--test_csv",
+        default=None,
+        type=str,
+        help="override DATA.test_csv_path",
+    )
     args = parser.parse_args()
     assert args.config is not None
     cfg = config.load_cfg_from_cfg_file(args.config)
@@ -83,6 +107,18 @@ def get_parser():
         cfg.val_vis_num = args.val_vis_num
     elif not hasattr(cfg, "val_vis_num"):
         cfg.val_vis_num = 4
+    if args.train_csv:
+        cfg.train_csv_path = args.train_csv
+    if args.test_csv:
+        cfg.test_csv_path = args.test_csv
+    if args.train_data_pct is not None:
+        cfg.train_data_pct = int(args.train_data_pct)
+    elif not hasattr(cfg, "train_data_pct") or cfg.train_data_pct is None:
+        cfg.train_data_pct = 100
+    if args.subset_seed is not None:
+        cfg.subset_seed = int(args.subset_seed)
+    elif not hasattr(cfg, "subset_seed") or cfg.subset_seed is None:
+        cfg.subset_seed = 42
     return cfg
 
 
@@ -104,6 +140,8 @@ if __name__ == "__main__":
             "config_path": args._config_path,
             "train_csv_path": args.train_csv_path,
             "test_csv_path": getattr(args, "test_csv_path", None),
+            "train_data_pct": getattr(args, "train_data_pct", 100),
+            "subset_seed": getattr(args, "subset_seed", 42),
             "cmdline": " ".join(sys.argv),
         },
     )
@@ -123,6 +161,10 @@ if __name__ == "__main__":
             "phase": "train",
             "log_val_images": getattr(args, "log_val_images", False),
             "val_vis_num": getattr(args, "val_vis_num", 4),
+            "train_data_pct": getattr(args, "train_data_pct", 100),
+            "subset_seed": getattr(args, "subset_seed", 42),
+            "train_csv": args.train_csv_path,
+            "test_csv": getattr(args, "test_csv_path", None),
         },
     )
     print(f"[exp] run_dir = {run_dir}")
@@ -132,6 +174,10 @@ if __name__ == "__main__":
         f"{'ON' if getattr(args, 'log_val_images', True) else 'OFF'} "
         f"(n={getattr(args, 'val_vis_num', 4)}; upright CXR+GT+Pred)"
     )
+    print(
+        f"[exp] train_data_pct={getattr(args, 'train_data_pct', 100)} "
+        f"subset_seed={getattr(args, 'subset_seed', 42)}"
+    )
 
     ds_train = QaTa(
         csv_path=args.train_csv_path,
@@ -139,6 +185,8 @@ if __name__ == "__main__":
         tokenizer=args.bert_type,
         image_size=args.image_size,
         mode="train",
+        train_data_pct=getattr(args, "train_data_pct", 100),
+        subset_seed=getattr(args, "subset_seed", 42),
     )
     ds_valid = QaTa(
         csv_path=args.train_csv_path,
@@ -146,7 +194,17 @@ if __name__ == "__main__":
         tokenizer=args.bert_type,
         image_size=args.image_size,
         mode="valid",
+        train_data_pct=100,
+        subset_seed=getattr(args, "subset_seed", 42),
     )
+    write_run_info(
+        run_dir,
+        {
+            "n_train": len(ds_train),
+            "n_valid": len(ds_valid),
+        },
+    )
+    print(f"[exp] n_train={len(ds_train)} n_valid={len(ds_valid)}")
     dl_train = DataLoader(
         ds_train,
         batch_size=args.train_batch_size,
@@ -196,13 +254,17 @@ if __name__ == "__main__":
     if best and Path(best).is_file():
         best_link = run_dir / "checkpoints" / "best.ckpt"
         if Path(best).resolve() != best_link.resolve():
-            shutil.copy2(best, best_link)
-        # convenience copy into save_model/ with stem + dice for quick access
+            if best_link.exists() or best_link.is_symlink():
+                best_link.unlink()
+            best_link.symlink_to(Path(best).name)
+        # convenience symlink into save_model/ (no second full copy; disk-safe for parallel runs)
         save_root = Path("./save_model")
         save_root.mkdir(exist_ok=True)
         dice_tag = Path(best).stem  # epochXX_dice0.xxxx
         named = save_root / f"{ckpt_stem}_{dice_tag}.ckpt"
-        shutil.copy2(best, named)
+        if named.exists() or named.is_symlink():
+            named.unlink()
+        named.symlink_to(Path(best).resolve())
         alias = save_root / f"{ckpt_stem}_best.ckpt"
         if alias.exists() or alias.is_symlink():
             alias.unlink()

@@ -1,5 +1,7 @@
 import json
 import os
+
+import numpy as np
 import torch
 import pandas as pd
 from monai.transforms import (AddChanneld, Compose, Lambdad, NormalizeIntensityd,RandCoarseShuffled,RandRotated,RandZoomd,
@@ -9,11 +11,22 @@ from transformers import AutoTokenizer
 
 class QaTa(Dataset):
 
-    def __init__(self, csv_path=None, root_path=None, tokenizer=None, mode='train',image_size=[224,224]):
+    def __init__(
+        self,
+        csv_path=None,
+        root_path=None,
+        tokenizer=None,
+        mode='train',
+        image_size=[224, 224],
+        train_data_pct=100,
+        subset_seed=42,
+    ):
 
         super(QaTa, self).__init__()
 
         self.mode = mode
+        self.train_data_pct = int(train_data_pct) if train_data_pct is not None else 100
+        self.subset_seed = int(subset_seed) if subset_seed is not None else 42
 
         with open(csv_path, 'r') as f:
             self.data = pd.read_csv(f)
@@ -23,6 +36,15 @@ class QaTa(Dataset):
         if mode == 'train':
             self.image_list = self.image_list[:int(0.8*len(self.image_list))]
             self.caption_list = self.caption_list[:int(0.8*len(self.caption_list))]
+            # Paper-style data-amount ablation: subsample train only (val/test fixed).
+            pct = max(1, min(100, self.train_data_pct))
+            if pct < 100:
+                n = len(self.image_list)
+                k = max(1, int(round(n * pct / 100.0)))
+                rng = np.random.RandomState(self.subset_seed)
+                idx = sorted(rng.choice(n, size=k, replace=False).tolist())
+                self.image_list = [self.image_list[i] for i in idx]
+                self.caption_list = [self.caption_list[i] for i in idx]
         elif mode == 'valid':
             self.image_list = self.image_list[int(0.8*len(self.image_list)):]
             self.caption_list = self.caption_list[int(0.8*len(self.caption_list)):]

@@ -65,8 +65,15 @@ def build_feedback(
     draft: PromptDraft,
     cues: VisualCues,
     mask: Optional[np.ndarray] = None,
+    *,
+    quantity_abs_tol: int = 2,
 ) -> Dict[str, Any]:
-    """Compare prompt slots against cues and optional mask geometry."""
+    """Compare prompt slots against cues and optional mask geometry.
+
+    Laterality / location drive consistency. Quantity only flags a mismatch when
+    |prompt_count - mask_count| >= ``quantity_abs_tol`` (default 2) so refine
+    does not chase GT phrasing like "two areas" vs multi-zone occupancy.
+    """
     prompt_lat = _laterality_from_nature(draft.nature)
     prompt_zones = _zones_from_location(draft.location)
     prompt_count = _count_from_quantity(draft.quantity)
@@ -84,12 +91,18 @@ def build_feedback(
     if not prompt_zones and mask_zones:
         loc_mismatch = True
 
-    count_mismatch = prompt_count is not None and abs(prompt_count - mask_count) >= 1
+    count_delta = (
+        abs(prompt_count - mask_count) if prompt_count is not None else 0
+    )
+    count_mismatch = prompt_count is not None and count_delta >= max(1, int(quantity_abs_tol))
     lat_mismatch = prompt_lat != "uncertain" and mask_lat != "uncertain" and prompt_lat != mask_lat
 
-    ok = not (loc_mismatch or count_mismatch or lat_mismatch)
+    # Primary slots for "ok": laterality + location (quantity is soft)
+    primary_ok = not (loc_mismatch or lat_mismatch)
+    ok = primary_ok and not count_mismatch
     return {
         "ok": ok,
+        "primary_ok": primary_ok,
         "location_mismatch": loc_mismatch,
         "count_mismatch": count_mismatch,
         "laterality_mismatch": lat_mismatch,
@@ -97,6 +110,8 @@ def build_feedback(
         "mask_zones": mask_zones,
         "prompt_count": prompt_count,
         "mask_count": mask_count,
+        "count_delta": count_delta,
+        "quantity_abs_tol": int(quantity_abs_tol),
         "prompt_laterality": prompt_lat,
         "mask_laterality": mask_lat,
         "score": float(ok),

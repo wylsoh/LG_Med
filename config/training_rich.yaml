@@ -32,3 +32,6 @@ DATA:
 
   test_csv_path: ./data/qata_prompt_enriched/test_rich.csv
   test_root_path: ../autodl-tmp/data/QaTa-COV19-v2/Test
+
+  train_data_pct: 100
+  subset_seed: 42

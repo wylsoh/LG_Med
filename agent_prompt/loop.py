@@ -24,6 +24,10 @@ class LoopConfig:
     mock_profile: str = "bilateral"
     use_pseudo_mask: bool = True
     stop_when_ok: bool = True
+    # Quantity mismatch only if |Δcount| >= this (passed to build_feedback)
+    quantity_abs_tol: int = 2
+    # Prefer primary_ok (lat+loc) when deciding early stop
+    stop_on_primary_ok: bool = True
 
 
 @dataclass
@@ -63,6 +67,9 @@ class AgentPromptLoop:
     def __init__(self, config: Optional[LoopConfig] = None, segment_fn: Optional[MaskFn] = None):
         self.config = config or LoopConfig()
         self.segment_fn = segment_fn
+        # Real segment_fn: do not fall back to pseudo mask unless explicitly requested
+        if self.segment_fn is not None and self.config.use_pseudo_mask:
+            self.config.use_pseudo_mask = False
         self.agent = PromptAgent(backend=self.config.backend, model=self.config.model)
 
     def run(
@@ -91,15 +98,15 @@ class AgentPromptLoop:
                 mask = self.segment_fn(image, draft.raw)
                 mask_summary = {"source": "segment_fn", "shape": list(np.shape(mask))}
             elif self.config.use_pseudo_mask:
-                # Offline demo: first round uses a slightly noisy cue mask;
-                # after refine we re-synthesize from cues (stable target).
                 mask = synthesize_pseudo_mask_from_cues(cues)
-                if r == 0 and draft.location:
-                    # inject a deliberate mismatch opportunity by shuffling count in feedback path only
-                    pass
                 mask_summary = {"source": "pseudo_from_cues"}
 
-            feedback = build_feedback(draft, cues, mask=mask)
+            feedback = build_feedback(
+                draft,
+                cues,
+                mask=mask,
+                quantity_abs_tol=self.config.quantity_abs_tol,
+            )
             history.append(
                 LoopState(
                     round_idx=r,
@@ -110,7 +117,10 @@ class AgentPromptLoop:
                 )
             )
 
-            if self.config.stop_when_ok and feedback.get("ok"):
+            stop_ok = feedback.get("ok")
+            if self.config.stop_on_primary_ok:
+                stop_ok = bool(feedback.get("primary_ok", stop_ok))
+            if self.config.stop_when_ok and stop_ok:
                 break
             if r + 1 >= self.config.max_rounds:
                 break

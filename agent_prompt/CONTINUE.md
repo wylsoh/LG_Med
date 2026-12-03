@@ -202,15 +202,16 @@ smoke: agent_prompt/runs/eval_langguide_smoke.json (n=64)
 - `data/qata_prompt_enriched/train_{classic,rich}.csv` — 可直接当 `Description` 训练  
 - `scripts/generate_training_prompts.py` / `export_prompt_csv_for_training.py`  
 - `agent_prompt/rich_prompts.py`  
-- smoke：`runs/eval_prompt_variants_smoke.json`（n=128，**未重训**）
+- 全量：`runs/eval_prompt_variants_test.json`（n=2113，**未重训**，2026-12-02）
+- smoke：`runs/eval_prompt_variants_smoke.json`（n=128）
 
 | condition | Dice | IoU | n |
 |-----------|-----:|----:|--:|
-| gt_original | 0.798 | 0.703 | 128 |
-| mask_classic | 0.781 | 0.679 | 128 |
-| mask_rich | 0.745 | 0.635 | 128 |
+| gt_original | 0.839 | 0.753 | 2113 |
+| mask_classic | 0.824 | 0.729 | 2113 |
+| mask_rich | 0.810 | 0.710 | 2113 |
 
-解读：当前 `medseg.ckpt` 在 **原分布** 上最好；rich 的 extent 词对旧权重是 OOD，推理直接换文会掉点。
+解读：当前 `medseg.ckpt` 在 **原分布** 上最好；classic/rich 换文相对 gt_original 分别约 −0.015 / −0.028 Dice（OOD）。rich 重训后全局 Dice 已对齐（见下）。
 
 ### Rich 重训结果（已完成，2026-12-01）
 
@@ -241,13 +242,22 @@ smoke: agent_prompt/runs/eval_langguide_smoke.json (n=64)
 旧 conditions 归档只读；历史快照：`python scripts/restore_code_snapshot.py <run_dir>`。  
 遗留 run 迁入：`python scripts/migrate_legacy_run.py <old_run_dir> --abbr ...`。
 
+## 8.2 自监督文本增强 + 数据量矩阵（进行中）
+
+- Refine：**优先 laterality/location**；quantity 仅 `|Δ|≥2` 才改（`quantity_abs_tol=2`）。
+- SSL CSV：`scripts/generate_ssl_prompts.py` → `data/qata_prompt_enriched/{train,test}_ssl.csv`（反馈=冻结 `base_best` 预测 mask）。
+- 训练子集：`QaTa(train_data_pct=25|50|100, subset_seed=42)`；配置见 `config/training.yaml` / `training_rich.yaml` / `training_ssl.yaml`。
+- 矩阵：`bash scripts/run_pct_matrix_parallel.sh`（默认 `MAX_PARALLEL=3`）或串行 `run_pct_matrix.sh`；单格 `run_pct_cell.sh <base|rich|ssl> <25|50|100>`。`evaluate.py --ckpt` 避免抢 `medseg` 软链。
+- 磁盘：系统盘仅 ~30G；`outputs/runs` → `/root/autodl-tmp/LG_Med/runs`。并行过多会 `No space left`（ckpt≈1GB×双份）。`train.py` 对 `save_model/` / `best.ckpt` 改为 symlink。
+- 总表占位：`experiments/RESULTS_TABLE.md` §7。
+
 ## 9. 建议的下一刀实验（按优先级）
 
 1. ~~**AutoDL 跑通** `eval_agent_langguide.py`，填 §5。~~ **已完成**（全量 n=2113）。  
 2. ~~生成 mask-classic / mask-rich 训练 CSV + **rich 重训并 evaluate**。~~ **已完成**（见 §8）；可选再训 **mask_classic**。  
 3. ~~**论文协议 bs32 baseline 重训 + evaluate**。~~ **已完成**（L-Base32 Dice 0.9073）。  
-4. 若 refined Dice 相对 draft/gt 有差距：改 refine 策略（少改 quantity、多用 laterality/location）。  
-5. 闭环用真实 `segment_fn` 反馈（非 GT mask oracle）。  
+4. ~~改 refine（少改 quantity）+ 真实 `segment_fn` 闭环生成 SSL 文本。~~ **代码已完成**；全量 SSL CSV / 9 训矩阵见 §8.2。  
+5. 跑满矩阵并填 RESULTS_TABLE §7。  
 6. 可选：OpenAI backend 做措辞多样性（非主结果）。
 
 ---

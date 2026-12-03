@@ -12,9 +12,15 @@
 | baseline / baseline_qata | `base` |
 | rich_prompt | `rich` |
 | mask_classic | `classic` |
+| ssl_prompt / self_supervised | `ssl` |
 | agent_prompt_eval | `agent` |
 | retrain | `rt` |
 | eval | `e` |
+| train_data_pct=25/50/100 | `pct25` / `pct50` / `pct100` |
+
+数据量消融实验名示例：`base_pct50`、`rich_pct25`、`ssl_pct100`。  
+并行矩阵：`bash scripts/run_pct_matrix_parallel.sh`（默认 `MAX_PARALLEL=3`；ckpt≈1GB，避免打满系统盘）。  
+本机 `outputs/runs` 可链到 `/root/autodl-tmp/LG_Med/runs`。
 
 ---
 

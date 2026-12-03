@@ -1,1 +1,0 @@
-/root/LG_Med/experiments/conditions/baseline_qata/runs/20261201_010654_baseline_retrain_20261201_bs32_lr3e-04/checkpoints/QaTa_langguide_baseline_retrain_original_prompt_bs32_lr3e-04_epoch23_val-dice0.8793_val-loss0.1902.ckpt

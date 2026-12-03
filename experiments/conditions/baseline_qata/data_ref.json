@@ -1,6 +1,0 @@
-{
-  "train_csv_path": "../autodl-tmp/data/QaTa-COV19-v2/prompt/train.csv",
-  "test_csv_path": "../autodl-tmp/data/QaTa-COV19-v2/prompt/test.csv",
-  "train_root_path": "../autodl-tmp/data/QaTa-COV19-v2/Train",
-  "test_root_path": "../autodl-tmp/data/QaTa-COV19-v2/Test"
-}

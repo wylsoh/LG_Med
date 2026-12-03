@@ -67,15 +67,15 @@ QaTa test（n=2113，`medseg.ckpt`）：
 
 ## 4) Mask 接地提示变体（推理换文，未重训）
 
-`eval_prompt_variants.py` smoke n=128：
+`eval_prompt_variants.py` 全量 QaTa test（n=2113，`medseg.ckpt`）：
 
 | condition | Dice | IoU |
 |-----------|-----:|----:|
-| gt_original | 0.798 | 0.703 |
-| mask_classic | 0.781 | 0.679 |
-| mask_rich | 0.745 | 0.635 |
+| gt_original | 0.839 | 0.753 |
+| mask_classic | 0.824 | 0.729 |
+| mask_rich | 0.810 | 0.710 |
 
-旧权重偏好原标注分布；rich/classic 需重训才有意义。见 `CONTINUE.md` §8。
+旧权重偏好原标注；classic/rich 换文掉点。rich 已配对重训（见 `CONTINUE.md` §8）。smoke n=128 趋势一致。
 
 ## 文件
 
@@ -83,7 +83,8 @@ QaTa test（n=2113，`medseg.ckpt`）：
 - `../CONTINUE.md`：实验记忆 / 接着跑  
 - `eval_qata_test.json` / `eval_mosmed_test.json`：代理评估  
 - `eval_langguide_smoke.json` / `eval_langguide_test.json`：真实 LanGuide Dice  
-- `eval_prompt_variants_smoke.json`：mask classic/rich 推理对比  
+- `eval_prompt_variants_test.json`：mask classic/rich 全量推理对比  
+- `eval_prompt_variants_smoke.json`：同上 smoke  
 - `eval_*.log`：终端表  
 
 
