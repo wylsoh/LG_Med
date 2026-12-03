@@ -1,9 +1,8 @@
 # Pending / completed gran+hier runs (2026-12-03)
 
 > 代码在 **`main`**（同步分支 `cursor/agent-prompt-loop-6758`）。  
-> **新机 4080**：gran+hier+hiercos 已全部完成（§5.1）。  
-> **本机 A4000**：`gran_*` 四格已完成（§5.2）；`hier` / `hiercos` 仍在跑。脚本遇已有 `eval/metrics.json` 会 skip。
-
+> **新机 4080**：gran+hier+hiercos 已全部完成（§5.1）→ **主结果以此为准，可复用，不必他机重跑**。  
+> **本机 A4000**：`gran_*` 四格已完成（§5.2）；`hier` / `hiercos` **停跑并复用 4080 数字**（勿重复训）。
 ---
 
 ## 0. 新机准备（一次）
@@ -143,7 +142,7 @@ date: 2026-12-03 · finished ~19:59 CST
 mode: parallel MAX_PARALLEL=3
 ```
 
-### 5.2 本机 · RTX A4000（gran 完；hier 进行中）
+### 5.2 本机 · RTX A4000（gran 完；hier/hiercos 复用 4080）
 
 | ID | Acc | Dice | Jaccard | run 目录 |
 |----|----:|-----:|--------:|----------|
@@ -151,14 +150,13 @@ mode: parallel MAX_PARALLEL=3
 | gran_natqty | 0.9697 | 0.8790 | 0.7842 | `outputs/runs/1203_1649_gran_natqty_bs32` |
 | gran_loc | 0.9786 | 0.9106 | 0.8358 | `outputs/runs/1203_1743_gran_loc_bs32` |
 | gran_full | 0.9778 | 0.9071 | 0.8301 | `outputs/runs/1203_1909_gran_full_bs32` |
-| hier | | | | 训练中 `outputs/runs/1203_2000_hier` |
-| hiercos | | | | 排队 |
+| hier | 0.9775 | 0.9070 | 0.8298 | **reuse** §5.1 `1203_1813_hier`（本机 `1203_2000_hier` 已中止） |
+| hiercos | 0.9761 | 0.9031 | 0.8234 | **reuse** §5.1 `1203_1837_hiercos` |
 
 ```text
 host: autodl-container-76db429c66-b229d6b7 (NVIDIA RTX A4000)
 date: 2026-12-03
-git: main @ 18d0b40+
-mode: serial gran queue → WAIT_GPU hier queue
+policy: already-finished cells on 4080 are reused; do not retrain hier/hiercos here
 ```
 
 ---

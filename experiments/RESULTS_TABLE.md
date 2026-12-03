@@ -217,8 +217,8 @@ smoke n=128：`eval_prompt_variants_sized_smoke.json`（同序趋势）。
 | gran_natqty | nature+quantity · bs32 | 0.9697 | 0.8790 | 0.7842 | `1203_1649_gran_natqty_bs32` |
 | **gran_loc** | location only · bs32 | **0.9786** | **0.9106** | **0.8358** | `1203_1743_gran_loc_bs32` |
 | gran_full | full · bs32 | 0.9778 | 0.9071 | 0.8301 | `1203_1909_gran_full_bs32` |
-| hier | 三槽分层注入 decoder | — | — | — | 训练中 `1203_2000_hier` |
-| hiercos | hier + cosine/InfoNCE | — | — | — | 排队 |
+| hier | 三槽分层注入 decoder | 0.9775 | 0.9070 | 0.8298 | **reuse 4080** `1203_1813_hier` |
+| hiercos | hier + cosine/InfoNCE | 0.9761 | 0.9031 | 0.8234 | **reuse 4080** `1203_1837_hiercos` |
 
 ### 8.2 新机 · RTX 4080 SUPER（`autodl-container-e0d941905a`，全矩阵已完）
 
@@ -245,5 +245,5 @@ smoke n=128：`eval_prompt_variants_sized_smoke.json`（同序趋势）。
 - 2026-12-02：补全 `eval_prompt_variants` 全量 test（n=2113）；torch 升级为 1.12.1+cu113（适配 RTX 3090）。
 - 2026-12-02：接入 SSL 提示生成 + `train_data_pct`；矩阵见 §7。
 - 2026-12-03：并行跑剩余矩阵格（rich/ssl × pct + base_pct100）；已填 §7。
-- 2026-12-03：§8 新机 4080 gran+hier **已填**；本机 A4000 **gran_* 四格已填**，hier/hiercos 仍在跑。
+- 2026-12-03：§8 新机 4080 gran+hier **已填**；本机 A4000 **gran_* 四格已填**；hier/hiercos **复用 4080、本机停跑**。
 - 再生 CSV/JSON：`python scripts/export_results_table.py`。
