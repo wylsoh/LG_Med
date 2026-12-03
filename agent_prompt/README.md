@@ -33,17 +33,20 @@ python3 demo_agent_loop.py --backend openai --bad-init
 
 ## 更准 / 更丰富的训练提示（mask 接地）
 
-不满足于只有 Bilateral/Unilateral 两档时，可从 GT mask 生成几何对齐提示，并加 Focal/Moderate/Extensive：
+不满足于只有 Bilateral/Unilateral 两档时，可从 GT mask 生成几何对齐提示，并加 Focal/Moderate/Extensive；对**紧凑病灶**还可加尺寸句（约 D cm / H×W cm，QC 不通过则不加）：
 
 ```bash
 python scripts/generate_training_prompts.py --split both
 python scripts/export_prompt_csv_for_training.py \
   --src data/qata_prompt_enriched/train.csv \
-  --column Description_mask_rich \
-  --out data/qata_prompt_enriched/train_rich.csv
-# 将 training.yaml 的 train/test csv 指到 train_rich.csv / test_rich.csv 后重训
+  --column Description_mask_sized \
+  --out data/qata_prompt_enriched/train_sized.csv
+# 将 training.yaml 的 train/test csv 指到对应 csv 后重训
 python eval_prompt_variants.py --limit 128   # 旧权重上推理换文对比（预期原标注更高）
 ```
+
+临床写法参考（中文报告意图，输出仍为英文 QaTa 模板）：`runs/refs/cxr_report_normal.jpg`、`runs/refs/cxr_report_abnormal_nodule6mm.jpg`。  
+尺寸逻辑与准确度门控：`lesion_size.py`（无 DICOM spacing 时用假定 FOV=35cm；弥漫大片感染跳过数字）。
 
 详见 `CONTINUE.md` §8。
 

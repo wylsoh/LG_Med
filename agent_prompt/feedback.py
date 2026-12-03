@@ -78,8 +78,23 @@ def build_feedback(
     prompt_zones = _zones_from_location(draft.location)
     prompt_count = _count_from_quantity(draft.quantity)
 
+    size_info: Dict[str, Any] = {
+        "size_ok": False,
+        "size_phrase": None,
+        "size_confidence": 0.0,
+        "size_reason": "no_mask",
+    }
     if mask is not None:
         mask_zones, mask_count, mask_lat = mask_zone_occupation(mask)
+        from .lesion_size import estimate_lesion_size
+
+        size_est = estimate_lesion_size(mask)
+        size_info = {
+            "size_ok": bool(size_est.ok),
+            "size_phrase": size_est.phrase,
+            "size_confidence": float(size_est.confidence),
+            "size_reason": size_est.reason,
+        }
     else:
         # no real mask yet: treat cues as a noisy observation of the image
         mask_zones = list(cues.active_zones)
@@ -115,6 +130,7 @@ def build_feedback(
         "prompt_laterality": prompt_lat,
         "mask_laterality": mask_lat,
         "score": float(ok),
+        **size_info,
     }
 
 

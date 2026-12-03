@@ -196,6 +196,7 @@ smoke: agent_prompt/runs/eval_langguide_smoke.json (n=64)
 | `Description` | 原 LViT 标注 | 基线 |
 | `Description_mask_classic` | 同模板，方位/侧别来自 mask | 更准的三槽训练标签 |
 | `Description_mask_rich` | `Extensive/Moderate/Focal` + 同上 | 比「就两个性质词」更有区分度 |
+| `Description_mask_sized` | classic + `about 0.6 cm` / `about 2.5 x 1.8 cm`（QC 通过才加） | 仿报告尺寸细节；弥漫灶不加数字 |
 
 产物（`data/` gitignore，仅本机）：
 - `data/qata_prompt_enriched/{train,test}.csv` — 三列并存  

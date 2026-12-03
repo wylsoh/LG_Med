@@ -25,7 +25,12 @@ def main() -> int:
     ap.add_argument(
         "--column",
         default="Description_mask_classic",
-        choices=["Description", "Description_mask_classic", "Description_mask_rich"],
+        choices=[
+            "Description",
+            "Description_mask_classic",
+            "Description_mask_rich",
+            "Description_mask_sized",
+        ],
     )
     ap.add_argument("--out", required=True)
     args = ap.parse_args()

@@ -4,18 +4,24 @@ The original QaTa text is almost only:
   Bilateral|Unilateral pulmonary infection, N infected area(s), <zones>.
 
 This module builds prompts grounded on the segmentation mask so that
-location / laterality match geometry, and optionally adds a short extent
-word (Focal / Moderate / Extensive) that still fits CXR-BERT max_length=24.
+location / laterality match geometry, and optionally adds:
+  - a short extent word (Focal / Moderate / Extensive)
+  - a compact lesion-size clause (about D cm / about H x W cm)
+both constrained to CXR-BERT max_length=24.
+
+Size phrasing follows clinical report *intent* (cf. 直径约6mm) but stays in
+QaTa English; see ``lesion_size.py`` for QC gates (skip diffuse masks).
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import List, Optional, Sequence
+from dataclasses import dataclass, field
+from typing import Any, Dict, List, Optional, Sequence
 
 import numpy as np
 
 from .features import mask_zone_occupation
+from .lesion_size import estimate_lesion_size, fit_sized_prompt
 from .prompt_agent import NUM_WORDS, compose_prompt
 
 
@@ -25,12 +31,17 @@ class PromptBundle:
 
     classic: str  # geometry-accurate QaTa 3-slot (no extent adjective)
     rich: str  # + Focal/Moderate/Extensive (still short)
+    sized: str  # classic + size clause when QC passes / else classic
     zones: List[str]
     laterality: str
     n_areas: int
     extent: str  # focal | moderate | extensive
     area_ratio: float
-
+    size_phrase: Optional[str] = None
+    size_ok: bool = False
+    size_confidence: float = 0.0
+    size_reason: str = ""
+    size_meta: Dict[str, Any] = field(default_factory=dict)
 
 def _format_side(levels: Sequence[str], side: str) -> Optional[str]:
     """Compress upper/middle/lower on one side into QaTa-style phrasing."""
@@ -157,12 +168,31 @@ def prompts_from_mask(
     rich_nature = f"{extent_cap} {nature[0].lower()}{nature[1:]}"
     rich = compose_prompt(rich_nature, quantity, location)
 
+    # Sized: numeric cm only when lesion_size QC says the mask is compact.
+    # Do not stack Extensive + cm (token budget + double-counting extent).
+    size_est = estimate_lesion_size(m)
+    sized, used_size = fit_sized_prompt(
+        nature, quantity, location, size_est.phrase if size_est.ok else None
+    )
+    if not used_size:
+        sized = classic
+
     return PromptBundle(
         classic=classic,
         rich=rich,
+        sized=sized,
         zones=list(zones),
         laterality=lat,
         n_areas=n_areas,
         extent=extent,
         area_ratio=area_ratio,
+        size_phrase=size_est.phrase if used_size else None,
+        size_ok=bool(used_size),
+        size_confidence=float(size_est.confidence),
+        size_reason=size_est.reason if used_size else size_est.reason,
+        size_meta={
+            "assumed_fov_width_cm": size_est.assumed_fov_width_cm,
+            "cm_per_px": round(size_est.cm_per_px, 5),
+            "n_components_kept": len(size_est.measures),
+        },
     )

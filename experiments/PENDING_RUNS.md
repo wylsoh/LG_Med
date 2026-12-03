@@ -128,17 +128,19 @@ tail -f outputs/matrix_logs/pending_all_nohup.log
 
 | ID | Acc | Dice | Jaccard | run 目录 |
 |----|----:|-----:|--------:|----------|
-| gran_notext | | | | |
-| gran_natqty | | | | |
-| gran_loc | | | | |
-| gran_full | | | | |
-| hier | | | | |
-| hiercos | | | | |
+| gran_notext | 0.9696 | 0.8756 | 0.7787 | `outputs/runs/1203_1653_gran_notext_bs32` |
+| gran_natqty | 0.9716 | 0.8820 | 0.7888 | `outputs/runs/1203_1657_gran_natqty_bs32` |
+| gran_loc | 0.9782 | 0.9092 | 0.8335 | `outputs/runs/1203_1657_gran_loc_bs32` |
+| gran_full | 0.9779 | 0.9085 | 0.8323 | `outputs/runs/1203_1820_gran_full_bs32` |
+| hier | 0.9775 | 0.9070 | 0.8298 | `outputs/runs/1203_1813_hier` |
+| hiercos | 0.9761 | 0.9031 | 0.8234 | `outputs/runs/1203_1837_hiercos` |
 
 机器 / 日期 / ckpt 备注：
 
 ```text
-host:
-date:
-git: main @ <sha>
+host: autodl-container-e0d941905a-5f8a00a8 (RTX 4080 SUPER)
+date: 2026-12-03
+git: main @ a7c44d8
+mode: parallel MAX_PARALLEL=3; each cell train→evaluate.py→eval/metrics.json
+finished: ~19:59 CST
 ```

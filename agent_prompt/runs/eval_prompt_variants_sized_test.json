@@ -1,0 +1,250 @@
+{
+  "config": {
+    "n": 2113,
+    "ckpt": "./save_model/base_best.ckpt",
+    "device": "cuda",
+    "note": "Inference-only prompt swap; not a retrained model."
+  },
+  "langguide_segmentation": {
+    "gt_original": {
+      "name": "gt_original",
+      "dice_mean": 0.8413975464020169,
+      "iou_mean": 0.7563816998453389,
+      "n": 2113,
+      "prompt_metrics": {}
+    },
+    "mask_classic": {
+      "name": "mask_classic",
+      "dice_mean": 0.8292609413445436,
+      "iou_mean": 0.7370249264888671,
+      "n": 2113,
+      "prompt_metrics": {}
+    },
+    "mask_rich": {
+      "name": "mask_rich",
+      "dice_mean": 0.813272820091763,
+      "iou_mean": 0.7175164784346809,
+      "n": 2113,
+      "prompt_metrics": {}
+    },
+    "mask_sized": {
+      "name": "mask_sized",
+      "dice_mean": 0.8020461960009055,
+      "iou_mean": 0.7073128310373022,
+      "n": 2113,
+      "prompt_metrics": {}
+    }
+  },
+  "examples": [
+    {
+      "image": "mask_sub-S08047_ses-E16280_run-1_bp-chest_vp-ap_dx.png",
+      "prompts": {
+        "gt_original": "Bilateral pulmonary infection, two infected areas, all left lung and all right lung.",
+        "mask_classic": "Bilateral pulmonary infection, two infected areas, all left lung and all right lung.",
+        "mask_rich": "Extensive bilateral pulmonary infection, two infected areas, all left lung and all right lung.",
+        "mask_sized": "Bilateral pulmonary infection, two infected areas, all left lung and all right lung."
+      },
+      "dice": {
+        "gt_original": 0.9704114440161031,
+        "mask_classic": 0.9704114440161031,
+        "mask_rich": 0.9329244163072357,
+        "mask_sized": 0.9704114440161031
+      },
+      "extent": "extensive",
+      "zones": [
+        "upper left lung",
+        "middle left lung",
+        "lower left lung",
+        "upper right lung",
+        "middle right lung",
+        "lower right lung"
+      ],
+      "size_ok": false,
+      "size_phrase": null,
+      "size_reason": "diffuse_skip_numeric"
+    },
+    {
+      "image": "mask_sub-S08047_ses-E16628_run-1_bp-chest_vp-ap_dx.png",
+      "prompts": {
+        "gt_original": "Bilateral pulmonary infection, two infected areas, all left lung and all right lung.",
+        "mask_classic": "Bilateral pulmonary infection, two infected areas, all left lung and all right lung.",
+        "mask_rich": "Extensive bilateral pulmonary infection, two infected areas, all left lung and all right lung.",
+        "mask_sized": "Bilateral pulmonary infection, two infected areas, all left lung and all right lung."
+      },
+      "dice": {
+        "gt_original": 0.9640946502076083,
+        "mask_classic": 0.9640946502076083,
+        "mask_rich": 0.965417270658241,
+        "mask_sized": 0.9640946502076083
+      },
+      "extent": "extensive",
+      "zones": [
+        "upper left lung",
+        "middle left lung",
+        "lower left lung",
+        "upper right lung",
+        "middle right lung",
+        "lower right lung"
+      ],
+      "size_ok": false,
+      "size_phrase": null,
+      "size_reason": "diffuse_skip_numeric"
+    },
+    {
+      "image": "mask_sub-S08047_ses-E16837_run-1_bp-chest_cr.png",
+      "prompts": {
+        "gt_original": "Bilateral pulmonary infection, two infected areas, all left lung and all right lung.",
+        "mask_classic": "Bilateral pulmonary infection, two infected areas, upper middle left lung and upper middle right lung.",
+        "mask_rich": "Extensive bilateral pulmonary infection, two infected areas, upper middle left lung and upper middle right lung.",
+        "mask_sized": "Bilateral pulmonary infection, two infected areas, upper middle left lung and upper middle right lung."
+      },
+      "dice": {
+        "gt_original": 0.973449491808056,
+        "mask_classic": 0.97341620097282,
+        "mask_rich": 0.9729560405151427,
+        "mask_sized": 0.97341620097282
+      },
+      "extent": "extensive",
+      "zones": [
+        "upper left lung",
+        "middle left lung",
+        "upper right lung",
+        "middle right lung"
+      ],
+      "size_ok": false,
+      "size_phrase": null,
+      "size_reason": "diffuse_skip_numeric"
+    },
+    {
+      "image": "mask_sub-S08047_ses-E17130_run-1_bp-chest_cr.png",
+      "prompts": {
+        "gt_original": "Bilateral pulmonary infection, two infected areas, all left lung and lower right lung.",
+        "mask_classic": "Bilateral pulmonary infection, two infected areas, all left lung and middle lower right lung.",
+        "mask_rich": "Extensive bilateral pulmonary infection, two infected areas, all left lung and middle lower right lung.",
+        "mask_sized": "Bilateral pulmonary infection, two infected areas, all left lung and middle lower right lung."
+      },
+      "dice": {
+        "gt_original": 0.9547627294800995,
+        "mask_classic": 0.956353857825529,
+        "mask_rich": 0.9501776879694671,
+        "mask_sized": 0.956353857825529
+      },
+      "extent": "extensive",
+      "zones": [
+        "upper left lung",
+        "middle left lung",
+        "lower left lung",
+        "middle right lung",
+        "lower right lung"
+      ],
+      "size_ok": false,
+      "size_phrase": null,
+      "size_reason": "diffuse_skip_numeric"
+    },
+    {
+      "image": "mask_sub-S08047_ses-E17511_run-1_bp-chest_vp-ap_dx.png",
+      "prompts": {
+        "gt_original": "Bilateral pulmonary infection, two infected areas,lower left lung and all right lung.",
+        "mask_classic": "Bilateral pulmonary infection, two infected areas, middle left lung and all right lung.",
+        "mask_rich": "Extensive bilateral pulmonary infection, two infected areas, middle left lung and all right lung.",
+        "mask_sized": "Bilateral pulmonary infection, two infected areas, middle left lung and all right lung."
+      },
+      "dice": {
+        "gt_original": 0.940745722189289,
+        "mask_classic": 0.9415099970201798,
+        "mask_rich": 0.9411149305080619,
+        "mask_sized": 0.9415099970201798
+      },
+      "extent": "extensive",
+      "zones": [
+        "middle left lung",
+        "upper right lung",
+        "middle right lung",
+        "lower right lung"
+      ],
+      "size_ok": false,
+      "size_phrase": null,
+      "size_reason": "diffuse_skip_numeric"
+    },
+    {
+      "image": "mask_sub-S08047_ses-E17539_run-1_bp-chest_vp-ap_dx.png",
+      "prompts": {
+        "gt_original": "Bilateral pulmonary infection, two infected areas, all left lung and lower right lung.",
+        "mask_classic": "Bilateral pulmonary infection, two infected areas, all left lung and all right lung.",
+        "mask_rich": "Extensive bilateral pulmonary infection, two infected areas, all left lung and all right lung.",
+        "mask_sized": "Bilateral pulmonary infection, two infected areas, all left lung and all right lung."
+      },
+      "dice": {
+        "gt_original": 0.9072681704325211,
+        "mask_classic": 0.7715837959270353,
+        "mask_rich": 0.7726076555159924,
+        "mask_sized": 0.7715837959270353
+      },
+      "extent": "extensive",
+      "zones": [
+        "upper left lung",
+        "middle left lung",
+        "lower left lung",
+        "upper right lung",
+        "middle right lung",
+        "lower right lung"
+      ],
+      "size_ok": false,
+      "size_phrase": null,
+      "size_reason": "diffuse_skip_numeric"
+    },
+    {
+      "image": "mask_sub-S08047_ses-E17682_run-1_bp-chest_vp-ap_dx.png",
+      "prompts": {
+        "gt_original": "Bilateral pulmonary infection, two infected areas, all left lung and all right lung.",
+        "mask_classic": "Bilateral pulmonary infection, two infected areas, all left lung and all right lung.",
+        "mask_rich": "Extensive bilateral pulmonary infection, two infected areas, all left lung and all right lung.",
+        "mask_sized": "Bilateral pulmonary infection, two infected areas, all left lung and all right lung."
+      },
+      "dice": {
+        "gt_original": 0.9735737454696826,
+        "mask_classic": 0.9735737454696826,
+        "mask_rich": 0.9731392052292951,
+        "mask_sized": 0.9735737454696826
+      },
+      "extent": "extensive",
+      "zones": [
+        "upper left lung",
+        "middle left lung",
+        "lower left lung",
+        "upper right lung",
+        "middle right lung",
+        "lower right lung"
+      ],
+      "size_ok": false,
+      "size_phrase": null,
+      "size_reason": "diffuse_skip_numeric"
+    },
+    {
+      "image": "mask_sub-S08047_ses-E17934_run-1_bp-chest_vp-ap_dx.png",
+      "prompts": {
+        "gt_original": "Bilateral pulmonary infection, two infected areas, all left lung and all right lung.",
+        "mask_classic": "Bilateral pulmonary infection, two infected areas, all left lung and upper middle right lung.",
+        "mask_rich": "Extensive bilateral pulmonary infection, two infected areas, all left lung and upper middle right lung.",
+        "mask_sized": "Bilateral pulmonary infection, two infected areas, all left lung and upper middle right lung."
+      },
+      "dice": {
+        "gt_original": 0.9706637692626104,
+        "mask_classic": 0.968057496507883,
+        "mask_rich": 0.9633249370295555,
+        "mask_sized": 0.968057496507883
+      },
+      "extent": "extensive",
+      "zones": [
+        "upper left lung",
+        "middle left lung",
+        "lower left lung",
+        "upper right lung",
+        "middle right lung"
+      ],
+      "size_ok": false,
+      "size_phrase": null,
+      "size_reason": "diffuse_skip_numeric"
+    }
+  ]
+}

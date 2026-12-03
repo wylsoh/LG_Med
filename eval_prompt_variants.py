@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Compare LanGuide Dice under original vs mask-classic vs mask-rich prompts.
+"""Compare LanGuide Dice under original / classic / rich / sized prompts.
 
 Does not retrain — only swaps the text condition at inference to see whether
-geometry-accurate / richer prompts already help the current ckpt.
+geometry-accurate / richer / sized prompts already help the current ckpt.
 """
 
 from __future__ import annotations
@@ -120,16 +120,19 @@ def main() -> int:
         bundle = prompts_from_mask(mask_pil)
         classic = bundle.classic
         rich = bundle.rich
+        sized = bundle.sized
         if enriched is not None and name in enriched.index:
             row = enriched.loc[name]
             classic = str(row.get("Description_mask_classic", classic))
             rich = str(row.get("Description_mask_rich", rich))
+            sized = str(row.get("Description_mask_sized", sized))
 
         image_t = image_t.to(device)
         conds = {
             "gt_original": orig,
             "mask_classic": classic,
             "mask_rich": rich,
+            "mask_sized": sized,
         }
         for cname, prompt in conds.items():
             pred = predict(image_t, prompt)
@@ -144,12 +147,15 @@ def main() -> int:
                     "dice": {k: dices[k][-1] for k in conds},
                     "extent": bundle.extent,
                     "zones": bundle.zones,
+                    "size_ok": bundle.size_ok,
+                    "size_phrase": bundle.size_phrase,
+                    "size_reason": bundle.size_reason,
                 }
             )
         if (idx + 1) % 20 == 0 or idx + 1 == n:
             print(f"processed {idx+1}/{n}", flush=True)
 
-    order = ["gt_original", "mask_classic", "mask_rich"]
+    order = ["gt_original", "mask_classic", "mask_rich", "mask_sized"]
     summary = {k: summarize_condition(k, dices[k], ious[k]).to_dict() for k in order}
     out = {
         "config": {

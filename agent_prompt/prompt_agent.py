@@ -177,14 +177,38 @@ class PromptAgent:
                 location = " and ".join(cues.active_zones)
                 notes.append("align_location←cues")
 
-        raw = compose_prompt(nature, quantity, location)
+        # 4) optional size clause from mask QC (agent-assisted; numbers only if ok)
+        size_phrase = feedback.get("size_phrase")
+        size_ok = bool(feedback.get("size_ok"))
+        size_conf = float(feedback.get("size_confidence") or 0.0)
+        used_size = False
+        if size_ok and size_phrase and size_conf >= 0.55:
+            from .lesion_size import fit_sized_prompt
+
+            raw, used_size = fit_sized_prompt(nature, quantity, location, size_phrase)
+            if used_size:
+                # keep quantity slot text in sync with composed sentence
+                from .lesion_size import inject_size_into_quantity
+
+                quantity = inject_size_into_quantity(quantity, size_phrase)
+                notes.append(f"add_size←{size_phrase}")
+            else:
+                raw = compose_prompt(nature, quantity, location)
+                notes.append("size_dropped_token_budget")
+        else:
+            raw = compose_prompt(nature, quantity, location)
+
         return PromptDraft(
             nature=nature,
             quantity=quantity,
             location=location,
             raw=raw,
             rationale="rule_refine: " + (", ".join(notes) if notes else "no_change"),
-            meta={"backend": "rule", "feedback": feedback},
+            meta={
+                "backend": "rule",
+                "feedback": feedback,
+                "size_injected": used_size,
+            },
         )
 
     # ------------------------------------------------------------------ llm

@@ -2,7 +2,11 @@
 """Generate mask-grounded prompts for QaTa train/test CSVs.
 
 Writes CSV with columns:
-  Image, Description (original), Description_mask_classic, Description_mask_rich
+  Image, Description (original),
+  Description_mask_classic, Description_mask_rich, Description_mask_sized
+
+``Description_mask_sized`` adds a short cm clause (about D cm / H x W cm)
+when mask QC says the lesion is compact; otherwise equals classic.
 
 Usage::
 
@@ -58,7 +62,8 @@ def main() -> int:
         n = len(df) if not args.limit else min(args.limit, len(df))
         print(f"[{split}] generating prompts for n={n}/{len(df)} from {csv_path}")
 
-        classic_list, rich_list, meta = [], [], []
+        classic_list, rich_list, sized_list, meta = [], [], [], []
+        n_sized_ok = 0
         for i in range(n):
             name = str(df.iloc[i]["Image"])
             gt_path = os.path.join(data_root, "GTs", name)
@@ -67,6 +72,7 @@ def main() -> int:
                 orig = str(df.iloc[i]["Description"])
                 classic_list.append(orig)
                 rich_list.append(orig)
+                sized_list.append(orig)
                 meta.append({"ok": False, "reason": "missing_gt"})
                 continue
             mask = np.asarray(Image.open(gt_path).convert("L"))
@@ -77,6 +83,9 @@ def main() -> int:
             bundle = prompts_from_mask(mask)
             classic_list.append(bundle.classic)
             rich_list.append(bundle.rich)
+            sized_list.append(bundle.sized)
+            if bundle.size_ok:
+                n_sized_ok += 1
             meta.append(
                 {
                     "ok": True,
@@ -85,14 +94,19 @@ def main() -> int:
                     "n_areas": bundle.n_areas,
                     "zones": bundle.zones,
                     "area_ratio": round(bundle.area_ratio, 5),
+                    "size_ok": bundle.size_ok,
+                    "size_phrase": bundle.size_phrase,
+                    "size_confidence": round(bundle.size_confidence, 3),
+                    "size_reason": bundle.size_reason,
                 }
             )
             if (i + 1) % 500 == 0 or i + 1 == n:
-                print(f"  [{split}] {i+1}/{n}", flush=True)
+                print(f"  [{split}] {i+1}/{n} sized_ok={n_sized_ok}", flush=True)
 
         out = df.iloc[:n].copy()
         out["Description_mask_classic"] = classic_list
         out["Description_mask_rich"] = rich_list
+        out["Description_mask_sized"] = sized_list
         # drop unnamed empty columns from source csv
         out = out.loc[:, [c for c in out.columns if not str(c).startswith("Unnamed")]]
 
@@ -105,6 +119,8 @@ def main() -> int:
         report = {
             "split": split,
             "n": n,
+            "sized_ok": n_sized_ok,
+            "sized_rate": round(n_sized_ok / max(n, 1), 4),
             "out_csv": str(out_csv),
             "examples": [
                 {
@@ -112,6 +128,7 @@ def main() -> int:
                     "original": str(out.iloc[j]["Description"]),
                     "mask_classic": classic_list[j],
                     "mask_rich": rich_list[j],
+                    "mask_sized": sized_list[j],
                     **meta[j],
                 }
                 for j in range(min(8, n))
@@ -120,9 +137,12 @@ def main() -> int:
         (out_dir / f"{split}_report.json").write_text(
             json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
         )
-        print(f"[{split}] wrote {out_csv}")
+        print(f"[{split}] wrote {out_csv} sized_ok={n_sized_ok}/{n}")
 
-    print("Done. Use Description_mask_classic / Description_mask_rich for training.")
+    print(
+        "Done. Use Description_mask_classic / Description_mask_rich / "
+        "Description_mask_sized for training."
+    )
     return 0
 
 
