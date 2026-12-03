@@ -177,6 +177,7 @@ smoke n=128：`eval_prompt_variants_sized_smoke.json`（同序趋势）。
 | Agent LanGuide | `agent_prompt/runs/eval_langguide_test.json` |
 | Prompt variants（含 sized） | `agent_prompt/runs/eval_prompt_variants_sized_test.json` |
 | gran / hier 矩阵 | `outputs/runs/1203_*_{gran_*,hier,hiercos}*/eval/metrics.json` |
+| A4000 已完成 metrics 快照 | [`results_snapshots/a4000_20261203/`](results_snapshots/a4000_20261203/) |
 | sized 重训（进行中） | `outputs/runs/1203_2017_sized_bs32/` |
 | 消融总表 | `experiments/docs/EXPERIMENT_SUMMARY.md` |
 | Run 注册表 | `experiments/REGISTRY.md` |
