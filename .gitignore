@@ -110,3 +110,6 @@ env/
 
 # 发布权重目录（大文件；*.ckpt 已忽略，这里忽略整树二进制产物）
 experiments/models/**/*.ckpt
+
+# local email notify secrets (never commit)
+.notify_email.env

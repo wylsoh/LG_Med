@@ -67,18 +67,103 @@ def _overlay(rgb: np.ndarray, mask: np.ndarray, color: Tuple[int, int, int], alp
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
-def _to_rgb(image_t) -> np.ndarray:
-    """CHW torch/np [0,1] → HWC uint8."""
-    x = image_t.detach().cpu().numpy() if hasattr(image_t, "detach") else np.asarray(image_t)
-    if x.ndim == 3 and x.shape[0] in (1, 3):
-        x = np.transpose(x, (1, 2, 0))
-    if x.ndim == 2:
-        x = np.stack([x, x, x], axis=-1)
-    if x.shape[-1] == 1:
-        x = np.repeat(x, 3, axis=-1)
-    if x.max() <= 1.5:
-        x = x * 255.0
-    return np.clip(x, 0, 255).astype(np.uint8)
+def _load_original_rgb(root_path: str, image_name: str) -> np.ndarray:
+    """Raw CXR from disk (RGB uint8), not model-normalized tensor."""
+    from PIL import Image
+
+    path = Path(root_path) / "Images" / image_name.replace("mask_", "")
+    return np.asarray(Image.open(path).convert("RGB"))
+
+
+def _load_original_gt(root_path: str, image_name: str) -> np.ndarray:
+    from PIL import Image
+
+    path = Path(root_path) / "GTs" / image_name
+    gt = np.asarray(Image.open(path))
+    if gt.ndim == 3:
+        gt = gt[..., 0]
+    return (gt > 127).astype(np.float32)
+
+
+def _resize_mask(mask: np.ndarray, hw: Tuple[int, int]) -> np.ndarray:
+    """Nearest-neighbor resize mask to (H, W)."""
+    from PIL import Image
+
+    h, w = hw
+    im = Image.fromarray((mask > 0.5).astype(np.uint8) * 255)
+    im = im.resize((w, h), Image.NEAREST)
+    return (np.asarray(im) > 127).astype(np.float32)
+
+
+def _rot90_cw(x: np.ndarray) -> np.ndarray:
+    """Clockwise 90°."""
+    return np.ascontiguousarray(np.rot90(x, k=-1))
+
+
+def _pred_to_disk(mask: np.ndarray, disk_hw: Tuple[int, int]) -> np.ndarray:
+    """Map model/MONAI mask (H↔W vs disk) onto disk CXR shape."""
+    # Model spatial axes are transposed vs PIL disk; resize in model axes then .T.
+    h, w = disk_hw
+    m = _resize_mask(mask, (w, h))
+    return np.ascontiguousarray(m.T)
+
+
+def _render_pair_figure(
+    *,
+    fig_dir: Path,
+    root_path: str,
+    name: str,
+    rank: int,
+    improve: str,
+    baseline: str,
+    delta: float,
+    dice_improve: float,
+    dice_baseline: float,
+    prompt_improve: str,
+    prompt_baseline: str,
+    pred_b: np.ndarray,
+    pred_i: np.ndarray,
+    plt,
+    rotate_cw90: bool = False,
+) -> Path:
+    """Original upright CXR + overlays (preds mapped from model/MONAI axes).
+
+    Disk QaTa CXRs are already head-up; old panels looked sideways because they
+    showed the model tensor. Optional ``rotate_cw90`` is left for rare cases.
+    """
+    rgb = _load_original_rgb(root_path, name)
+    gt = _load_original_gt(root_path, name)
+    if gt.shape[:2] != rgb.shape[:2]:
+        gt = _resize_mask(gt, rgb.shape[:2])
+    pb = _pred_to_disk(pred_b, rgb.shape[:2])
+    pi = _pred_to_disk(pred_i, rgb.shape[:2])
+    if rotate_cw90:
+        rgb, gt, pb, pi = map(_rot90_cw, (rgb, gt, pb, pi))
+
+    panels = [
+        ("Image", rgb),
+        ("GT", _overlay(rgb, gt, (0, 255, 0))),
+        (f"{baseline}\nDice {dice_baseline:.3f}", _overlay(rgb, pb, (255, 64, 64))),
+        (f"{improve}\nDice {dice_improve:.3f} (Δ{delta:+.3f})", _overlay(rgb, pi, (64, 128, 255))),
+    ]
+    fig, axes = plt.subplots(1, 4, figsize=(14, 4))
+    for ax, (title, im) in zip(axes, panels):
+        ax.imshow(im)
+        ax.set_title(title, fontsize=9)
+        ax.axis("off")
+    fig.suptitle(
+        f"{name}\n"
+        f"base: {prompt_baseline[:90]}\n"
+        f"impr: {prompt_improve[:90]}",
+        fontsize=8,
+        y=1.08,
+    )
+    fig.tight_layout()
+    safe = re.sub(r"[^a-zA-Z0-9_.-]+", "_", name)[:80]
+    fig_path = fig_dir / f"{improve}_vs_{baseline}_r{rank:02d}_{safe}.png"
+    fig.savefig(fig_path, dpi=140, bbox_inches="tight")
+    plt.close(fig)
+    return fig_path
 
 
 def main() -> int:
@@ -106,6 +191,12 @@ def main() -> int:
         "--pairs",
         default="location:no_text,full:nature_quantity,full:location,mask_classic:full,mask_rich:full",
         help="comma list of improve:baseline pairs for qualitative panels",
+    )
+    ap.add_argument(
+        "--regen-figures",
+        default="",
+        help="Path to existing metrics.json: only redraw qualitative panels "
+        "(original CXR overlays). Skips full test sweep.",
     )
     args = ap.parse_args()
 
@@ -178,6 +269,7 @@ def main() -> int:
     dices: Dict[str, List[float]] = defaultdict(list)
     ious: Dict[str, List[float]] = defaultdict(list)
     per_image: List[Dict[str, Any]] = []
+    name_to_idx = {name: i for i, name in enumerate(ds.image_list)}
 
     def encode(prompt: str):
         tok = tokenizer.encode_plus(
@@ -197,6 +289,52 @@ def main() -> int:
     def predict(image_t, prompt: str):
         pred = model([image_t.unsqueeze(0), encode(prompt)])
         return (pred.squeeze().detach().cpu().numpy() > 0.5).astype(np.float32)
+
+    # Fast path: redraw panels from an existing metrics.json (no full sweep)
+    if args.regen_figures:
+        meta_path = Path(args.regen_figures)
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        pair_reports = meta.get("pair_improvements") or {}
+        # write into same folder as metrics.json
+        fig_dir = meta_path.parent / "figures"
+        fig_dir.mkdir(parents=True, exist_ok=True)
+        n_fig = 0
+        for key, report in pair_reports.items():
+            if "_vs_" not in key:
+                continue
+            improve, baseline = key.split("_vs_", 1)
+            for rank, item in enumerate(report.get("top") or [], start=1):
+                name = item["image"]
+                idx = name_to_idx.get(name)
+                if idx is None:
+                    print(f"[skip] not in test set: {name}", flush=True)
+                    continue
+                (image_t, _), _ = ds[idx]
+                image_t = image_t.to(device)
+                prompt_b = item.get("prompt_baseline") or ""
+                prompt_i = item.get("prompt_improve") or ""
+                pred_b = predict(image_t, prompt_b)
+                pred_i = predict(image_t, prompt_i)
+                path = _render_pair_figure(
+                    fig_dir=fig_dir,
+                    root_path=cfg.test_root_path,
+                    name=name,
+                    rank=rank,
+                    improve=improve,
+                    baseline=baseline,
+                    delta=float(item.get("delta_dice", 0.0)),
+                    dice_improve=float(item.get("dice_improve", 0.0)),
+                    dice_baseline=float(item.get("dice_baseline", 0.0)),
+                    prompt_improve=prompt_i,
+                    prompt_baseline=prompt_b,
+                    pred_b=pred_b,
+                    pred_i=pred_i,
+                    plt=plt,
+                )
+                n_fig += 1
+                print(f"[fig] {path.name}", flush=True)
+        print(f"Regenerated {n_fig} figures under {fig_dir} (original upright CXR)")
+        return 0
 
     for idx in range(n):
         (image_t, _), gt_t = ds[idx]
@@ -294,46 +432,30 @@ def main() -> int:
             ],
         }
 
-        # Render qualitative panels for top positive deltas
+        # Render qualitative panels for top positive deltas (original upright CXR)
         for rank, (i, delta, row) in enumerate(top, start=1):
             if delta <= 0.02:
                 continue
-            (image_t, _), gt_t = ds[i]
-            gt = (gt_t.numpy() > 0.5).astype(np.float32).squeeze()
-            rgb = _to_rgb(image_t)
+            (image_t, _), _ = ds[i]
             image_t = image_t.to(device)
             pred_b = predict(image_t, row["prompts"][baseline])
             pred_i = predict(image_t, row["prompts"][improve])
-
-            panels = [
-                ("Image", rgb),
-                ("GT", _overlay(rgb, gt, (0, 255, 0))),
-                (
-                    f"{baseline}\nDice {row['dice'][baseline]:.3f}",
-                    _overlay(rgb, pred_b, (255, 64, 64)),
-                ),
-                (
-                    f"{improve}\nDice {row['dice'][improve]:.3f} (Δ{delta:+.3f})",
-                    _overlay(rgb, pred_i, (64, 128, 255)),
-                ),
-            ]
-            fig, axes = plt.subplots(1, 4, figsize=(14, 4))
-            for ax, (title, im) in zip(axes, panels):
-                ax.imshow(im)
-                ax.set_title(title, fontsize=9)
-                ax.axis("off")
-            fig.suptitle(
-                f"{row['image']}\n"
-                f"base: {row['prompts'][baseline][:90]}\n"
-                f"impr: {row['prompts'][improve][:90]}",
-                fontsize=8,
-                y=1.08,
+            _render_pair_figure(
+                fig_dir=fig_dir,
+                root_path=cfg.test_root_path,
+                name=row["image"],
+                rank=rank,
+                improve=improve,
+                baseline=baseline,
+                delta=float(delta),
+                dice_improve=float(row["dice"][improve]),
+                dice_baseline=float(row["dice"][baseline]),
+                prompt_improve=row["prompts"][improve],
+                prompt_baseline=row["prompts"][baseline],
+                pred_b=pred_b,
+                pred_i=pred_i,
+                plt=plt,
             )
-            fig.tight_layout()
-            safe = re.sub(r"[^a-zA-Z0-9_.-]+", "_", row["image"])[:80]
-            fig_path = fig_dir / f"{improve}_vs_{baseline}_r{rank:02d}_{safe}.png"
-            fig.savefig(fig_path, dpi=140, bbox_inches="tight")
-            plt.close(fig)
 
     out = {
         "config": {
