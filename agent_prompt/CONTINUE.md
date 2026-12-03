@@ -269,18 +269,18 @@ CSV：`data/qata_prompt_granularity/`；配置：`config/training_gran_*.yaml`�
 2. ~~生成 mask-classic / mask-rich 训练 CSV + **rich 重训并 evaluate**。~~ **已完成**（见 §8）；可选再训 **mask_classic**。  
 3. ~~**论文协议 bs32 baseline 重训 + evaluate**。~~ **已完成**（L-Base32 Dice 0.9073）。  
 4. ~~改 refine（少改 quantity）+ 真实 `segment_fn` 闭环生成 SSL 文本。~~ **代码已完成**；全量 SSL CSV / 9 训矩阵见 §8.2。  
-5. 跑满矩阵并填 RESULTS_TABLE §7。  
-6. **跑完 gran_* 四格 + hier / hiercos**，填 Table-3 对照与分层融合结果。  
-7. 可选：OpenAI backend 做措辞多样性（非主结果）。
+5. ~~跑满矩阵并填 RESULTS_TABLE §7。~~ **已完成**（ssl v0 差；可选 SSL v2）。  
+6. **新机优先**：论文粒度重训 `gran_*` 四格 + `hier` / `hiercos` → 见 [`experiments/PENDING_RUNS.md`](../experiments/PENDING_RUNS.md)。  
+7. 可选：SSL v2 再生再训；OpenAI backend 措辞多样性。
 
 ---
 
-## 10. 给新会话的开场提示（可复制）
+## 10. 给新会话 / 新服务器的开场提示（可复制）
 
 ```text
-请读 agent_prompt/CONTINUE.md、agent_prompt/runs/EVAL_SUMMARY.md、
-experiments/RESULTS_TABLE.md。
-当前在分支 cursor/agent-prompt-loop-6758。
-rich 重训已完成（medseg_rich ≈ baseline Dice 0.908）。
-下一步：缩小 agent_refined→gt_text 的 Dice 缺口，或可选 mask_classic 重训。
+请读 experiments/PENDING_RUNS.md（待跑清单）、agent_prompt/CONTINUE.md、
+experiments/RESULTS_TABLE.md。分支 main。
+优先：bash scripts/run_granularity_retrain.sh
+然后：WAIT_GPU=1 bash scripts/run_hier_experiments.sh
+把 metrics.json 填回 RESULTS_TABLE / PENDING_RUNS 占位表。
 ```

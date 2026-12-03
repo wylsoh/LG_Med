@@ -198,10 +198,26 @@
 
 ---
 
-## 8. 更新说明
+## 8. 待跑：论文粒度重训 + 分层融合（占位）
+
+清单与一键命令见 [`PENDING_RUNS.md`](PENDING_RUNS.md)。协议：各条件**分别重训** + `evaluate.py`（全局 Acc/Dice/Jaccard）。
+
+| ID | 设定 | Acc | Dice | Jaccard | 来源 |
+|----|------|----:|-----:|--------:|------|
+| gran_notext | w/o text · bs32 重训 | | | | `*_gran_notext*` |
+| gran_natqty | nature+quantity · bs32 | | | | `*_gran_natqty*` |
+| gran_loc | location only · bs32 | | | | `*_gran_loc*` |
+| gran_full | full · bs32 | | | | `*_gran_full*` |
+| hier | 三槽分层注入 decoder | | | | `*_hier*` |
+| hiercos | hier + cosine/InfoNCE | | | | `*_hiercos*` |
+
+---
+
+## 9. 更新说明
 
 - 2026-12-01：写入本总表；补跑 L-Base test；收录 L-Rich（best epoch 34 / stop 54）与 agent / 消融全量。
 - 2026-12-02：补全 `eval_prompt_variants` 全量 test（n=2113）；torch 升级为 1.12.1+cu113（适配 RTX 3090）。
 - 2026-12-02：接入 SSL 提示生成 + `train_data_pct`；矩阵见 §7。
-- 2026-12-03：并行跑剩余矩阵格（rich/ssl × pct + base_pct100）；已填 base_pct25/50。
+- 2026-12-03：并行跑剩余矩阵格（rich/ssl × pct + base_pct100）；已填 §7。
+- 2026-12-03：增加 §8 待跑粒度重训 / hier；交接 `PENDING_RUNS.md`。
 - 再生 CSV/JSON：`python scripts/export_results_table.py`（若已添加）。

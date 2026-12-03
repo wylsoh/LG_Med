@@ -1,0 +1,144 @@
+# Pending experiments (new server handoff)
+
+> 目标：在**另一台**有 GPU / QaTa 数据的机器上跑完下列未完成实验。  
+> 代码已在 **`main`**（同步分支 `cursor/agent-prompt-loop-6758`）。  
+> 本机 AutoDL 上 `gran_notext` 可能仍在训；新机请按下方「从零」开跑，脚本遇已有 `eval/metrics.json` 会 skip。
+
+---
+
+## 0. 新机准备（一次）
+
+```bash
+git clone https://github.com/wylsoh/LG_Med.git && cd LG_Med
+git checkout main && git pull
+
+# 数据与权重（路径与 config 默认一致，可改 yaml）
+# ../autodl-tmp/data/QaTa-COV19-v2/{Train,Test,prompt}
+# ./lib/BiomedVLP-CXR-BERT-specialized/pytorch_model.bin
+# ./lib/convnext-tiny-224/pytorch_model.bin
+
+# 建议把 runs 放到大盘，避免系统盘打满（ckpt≈1GB/格）
+mkdir -p /root/autodl-tmp/LG_Med/runs
+ln -sfn /root/autodl-tmp/LG_Med/runs outputs/runs
+
+pip install -r requirements.txt   # 按本机 CUDA 对齐 torch
+```
+
+磁盘经验：每格训练约 **1GB ckpt**；gran×4 + hier×2 ≈ **6GB+**；不要并行写太多 ckpt。
+
+---
+
+## 1. 论文 Table-3 文本粒度重训（优先）
+
+**协议**：每档文本**单独重训**（非冻结换文）· bs=32 · lr=3e-4 · 100% train · `evaluate.py`。
+
+| ID | 文本 | config | 产出 abbr |
+|----|------|--------|-----------|
+| gran_notext | 空文本 | `config/training_gran_no_text.yaml` | `gran_notext` |
+| gran_natqty | 性质+数量 | `config/training_gran_natqty.yaml` | `gran_natqty` |
+| gran_loc | 仅方位 | `config/training_gran_loc.yaml` | `gran_loc` |
+| gran_full | 完整三句 | `config/training_gran_full.yaml` | `gran_full` |
+
+```bash
+# 生成 CSV → data/qata_prompt_granularity/（gitignore，仅本机）
+python3 scripts/generate_granularity_csvs.py
+
+# 串行四格（训完自动 evaluate，写 outputs/runs/*/eval/metrics.json）
+bash scripts/run_granularity_retrain.sh
+
+# 或单格：
+# bash scripts/run_granularity_retrain.sh notext
+# bash scripts/run_granularity_retrain.sh natqty loc full
+```
+
+填表：`experiments/RESULTS_TABLE.md` §8 与本文件 §5。
+
+对照论文 Table 3（重训口径 Acc/Dice/Jaccard）：w/o text · stage1+2 · stage3 · full。
+
+---
+
+## 2. 分层文本注入（A）+ 余弦对齐（B）
+
+依赖：原 `prompt/{train,test}.csv`（完整三句）；`QaTa(text_slots=True)` 运行时拆槽。
+
+| ID | 内容 | config | abbr |
+|----|------|--------|------|
+| **hier** | nature→decoder16，quantity→decoder8，location→decoder4 | `config/training_hier.yaml` | `hier` |
+| **hiercos** | A + 每层 cosine gate / InfoNCE（λ=0.1） | `config/training_hier_cosine.yaml` | `hiercos` |
+
+```bash
+# GPU 空闲后串行（建议在 gran 全部结束后）
+WAIT_GPU=1 bash scripts/run_hier_experiments.sh
+
+# 或分别：
+# python -u train.py --config ./config/training_hier.yaml --exp_name hier --no_log_val_images
+# python -u evaluate.py --config ./config/training_hier.yaml --ckpt outputs/runs/<..._hier>/checkpoints/best.ckpt
+# 同理 hiercos / training_hier_cosine.yaml
+```
+
+代码：`utils/model_hier.py` · `utils/text_slots.py` · `engine/wrapper.py`（`model_variant`）。
+
+建议对照：**gran_full**（同分布全文）与 **base_pct100 / L-Base32**。
+
+---
+
+## 3. 可选：SSL v2 再生 + 重训
+
+旧 SSL v0 伪标签差（已矩阵验证差）。v2 脚本：`scripts/generate_ssl_prompts.py`（空提示分割→`prompts_from_mask`→QC）。
+
+```bash
+# 需可用的 base ckpt（如 save_model/base_pct100_best.ckpt 或 base_best.ckpt）
+python3 scripts/generate_ssl_prompts.py \
+  --ckpt ./save_model/base_best.ckpt \
+  --split both \
+  --report ./data/qata_prompt_enriched/ssl_prompt_report.json
+
+# 再训一格验证（例 100%）
+bash scripts/run_pct_cell.sh ssl 100
+```
+
+非阻塞主线；gran + hier 优先。
+
+---
+
+## 4. 一键队列（新机推荐）
+
+```bash
+cd /root/LG_Med
+git pull origin main
+mkdir -p outputs/matrix_logs /root/autodl-tmp/LG_Med/runs
+ln -sfn /root/autodl-tmp/LG_Med/runs outputs/runs
+
+nohup bash -c '
+  set -e
+  python3 scripts/generate_granularity_csvs.py
+  bash scripts/run_granularity_retrain.sh
+  WAIT_GPU=1 bash scripts/run_hier_experiments.sh
+' > outputs/matrix_logs/pending_all_nohup.log 2>&1 &
+
+echo $! > outputs/matrix_logs/pending_all.pid
+tail -f outputs/matrix_logs/pending_all_nohup.log
+```
+
+跑完后把各 `outputs/runs/*_{gran_*,hier,hiercos}/eval/metrics.json` 数字贴进 `RESULTS_TABLE.md`。
+
+---
+
+## 5. 结果占位（跑完填）
+
+| ID | Acc | Dice | Jaccard | run 目录 |
+|----|----:|-----:|--------:|----------|
+| gran_notext | | | | |
+| gran_natqty | | | | |
+| gran_loc | | | | |
+| gran_full | | | | |
+| hier | | | | |
+| hiercos | | | | |
+
+机器 / 日期 / ckpt 备注：
+
+```text
+host:
+date:
+git: main @ <sha>
+```
