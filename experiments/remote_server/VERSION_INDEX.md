@@ -1,3 +1,5 @@
+> **Note (2026-12-03):** Raw `logs/` / `code_snapshot/` / Lightning dumps were removed from the repo as dirty artifacts. Numbers below are an index only; see `experiments/docs/` and `RESULTS_TABLE.md` for curated results.
+
 # 他服 Lightning version ↔ 实验对照表
 
 依据各 `version_*/hparams.yaml` 中的 `model_save_filename` / `text_mode` 整理。  

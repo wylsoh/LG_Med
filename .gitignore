@@ -86,9 +86,13 @@ experiments/runs/*/logs/
 lightning_logs/
 log_file/
 
-# 他服拷入的大型日志可按需取消下一行注释再提交文档-only
-# experiments/remote_server/lightning_logs/
-# experiments/remote_server/logs/*.log
+# 他服 / 历史 dirty 实验原始产物（结论见 docs + RESULTS_TABLE）
+experiments/remote_server/logs/
+experiments/remote_server/code_snapshot/
+experiments/remote_server/lightning_logs/
+experiments/**/*.pptx
+experiments/**/git_diff.patch
+experiments/conditions/*/runs/**/git_diff.patch
 
 # Python
 __pycache__/

@@ -1,1 +1,0 @@
-/root/LG_Med/experiments/conditions/rich_prompt/runs/20261130_040936_rich_prompt_legacy_inflight_bs16_lr3e-04/checkpoints/medseg_rich.ckpt
