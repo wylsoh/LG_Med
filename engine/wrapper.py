@@ -1,5 +1,11 @@
 from utils.model import LanGuideMedSeg
-from utils.model_hier import LanGuideMedSegHier, LanGuideMedSegHierCosine
+from utils.model_hier import (
+    LanGuideMedSegHier,
+    LanGuideMedSegHierCosine,
+    LanGuideMedSegHierFull,
+    LanGuideMedSegHierPyramid,
+)
+import torch.nn.functional as F
 from monai.losses import DiceCELoss
 from torchmetrics import Accuracy,Dice
 from torchmetrics.classification import BinaryJaccardIndex
@@ -70,6 +76,23 @@ class LanGuideMedSegWrapper(pl.LightningModule):
             self.model = LanGuideMedSegHierCosine(
                 args.bert_type, args.vision_type, args.project_dim
             )
+        elif variant in ("hier_full", "hierarchical_full", "hier+full"):
+            loc_mix = float(getattr(args, "hier_loc_mix", 0.5) or 0.5)
+            self.model = LanGuideMedSegHierFull(
+                args.bert_type,
+                args.vision_type,
+                args.project_dim,
+                loc_mix=loc_mix,
+            )
+        elif variant in ("hier_pyramid", "hierarchical_pyramid", "hier+pyramid"):
+            loc_mix = float(getattr(args, "hier_loc_mix", 0.5) or 0.5)
+            self.model = LanGuideMedSegHierPyramid(
+                args.bert_type,
+                args.vision_type,
+                args.project_dim,
+                loc_mix=loc_mix,
+                return_stages=True,
+            )
         else:
             self.model = LanGuideMedSeg(
                 args.bert_type, args.vision_type, args.project_dim
@@ -79,6 +102,12 @@ class LanGuideMedSegWrapper(pl.LightningModule):
         # Val panels in TensorBoard (default ON): upright input CXR + GT + Pred + overlay.
         self.log_val_images = bool(getattr(args, "log_val_images", True))
         self.val_vis_num = int(getattr(args, "val_vis_num", 4) or 4)
+        # Deep supervision on 3 GuideDecoder outs: pred16, pred8, pred4 (final always 1.0)
+        self.deep_sup_weights = getattr(args, "deep_sup_weights", [0.25, 0.35, 0.5])
+        if isinstance(self.deep_sup_weights, str):
+            self.deep_sup_weights = [
+                float(x) for x in self.deep_sup_weights.split(",") if x.strip()
+            ]
         
         self.loss_fn = DiceCELoss()
 
@@ -105,14 +134,33 @@ class LanGuideMedSegWrapper(pl.LightningModule):
         x, y = batch
         out = self(x)
         aux = None
+        stages = None
         if isinstance(out, (tuple, list)):
             preds, aux = out[0], out[1]
+            if isinstance(aux, dict) and "pred16" in aux:
+                stages = aux
+                aux = None
         else:
             preds = out
         loss = self.loss_fn(preds, y)
+        # Coarse→fine deep supervision
+        if stages is not None:
+            keys = [k for k in ("pred16", "pred8", "pred4") if k in stages]
+            ws = list(self.deep_sup_weights)
+            while len(ws) < len(keys):
+                ws.append(0.25)
+            for key, w in zip(keys, ws):
+                if float(w) <= 0:
+                    continue
+                p = stages[key]
+                y_ds = F.interpolate(y.float(), size=p.shape[-2:], mode="nearest")
+                loss = loss + float(w) * self.loss_fn(p, y_ds)
         if aux is not None and self.cosine_loss_weight > 0:
             loss = loss + self.cosine_loss_weight * aux
-        return {'loss': loss, 'preds': preds.detach(), 'y': y.detach()}    
+        ret = {'loss': loss, 'preds': preds.detach(), 'y': y.detach()}
+        if stages is not None:
+            ret['stages'] = {k: v.detach() for k, v in stages.items()}
+        return ret
     
     def training_step(self, batch, batch_idx):
         return self.shared_step(batch,batch_idx)
@@ -121,6 +169,8 @@ class LanGuideMedSegWrapper(pl.LightningModule):
         out = self.shared_step(batch, batch_idx)
         if self.log_val_images and batch_idx == 0:
             self._log_val_panel(batch, out["preds"])
+            if out.get("stages"):
+                self._log_stage_panel(batch, out["stages"])
         return out
     
     def test_step(self, batch, batch_idx):
@@ -176,6 +226,53 @@ class LanGuideMedSegWrapper(pl.LightningModule):
         experiment.add_image("val/gt_mask", grid_gt, global_step=step)
         experiment.add_image("val/pred_mask", grid_pr, global_step=step)
         experiment.add_image("val/overlay", grid_ov, global_step=step)
+
+    def _log_stage_panel(self, batch, stages: dict):
+        """TB panel: Input | GT | pred16 | pred8 | pred4 | final (3 GuideDecoders)."""
+        logger = self.logger
+        if logger is None or not hasattr(logger, "experiment"):
+            return
+        experiment = logger.experiment
+        if not hasattr(experiment, "add_image"):
+            return
+        x, y = batch
+        image = x[0] if isinstance(x, (list, tuple)) else x
+        final = stages.get("pred_final")
+        if final is None:
+            return
+        n = min(self.val_vis_num, image.shape[0], y.shape[0], final.shape[0])
+        if n <= 0:
+            return
+
+        img = _to_display_rgb(image[:n], upright=True)
+        gt = _mask_rgb(y[:n], (0.0, 0.85, 0.0), upright=True)
+
+        def _up_mask(p, color):
+            p_up = F.interpolate(p[:n].float(), size=img.shape[-2:], mode="bilinear", align_corners=False)
+            return _mask_rgb(p_up, color, upright=True)
+
+        rows = [img, gt]
+        colors = {
+            "pred16": (0.95, 0.55, 0.1),
+            "pred8": (0.95, 0.35, 0.1),
+            "pred4": (0.95, 0.2, 0.15),
+        }
+        for key in ("pred16", "pred8", "pred4"):
+            if key in stages:
+                rows.append(_up_mask(stages[key], colors[key]))
+        rows.append(_mask_rgb(final[:n], (0.95, 0.15, 0.15), upright=True))
+        try:
+            from torchvision.utils import make_grid
+            panel = make_grid(torch.cat(rows, dim=0), nrow=n, padding=2)
+        except ImportError:
+            panel = torch.cat(
+                [torch.cat([t[i] for i in range(n)], dim=2) for t in rows], dim=1
+            )
+        experiment.add_image(
+            "val/coarse_to_fine_3guidedecoder_input_gt_s16_s8_s4_final",
+            panel,
+            global_step=int(self.current_epoch),
+        )
 
     
     def predict_step(self, batch, batch_idx):

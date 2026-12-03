@@ -53,22 +53,31 @@ class LanGuideMedSegHier(nn.Module):
             ]
         return image_features
 
-    def _slot_texts(self, text) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-        """Accept slotted dict or fall back to full text for all stages."""
+    def _slot_texts(
+        self, text
+    ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+        """Accept slotted dict or fall back to full text for all stages.
+
+        Returns ``(nature, quantity, location, full)`` last-layer BERT features.
+        """
         if isinstance(text, dict) and "nature" in text:
             t_nat = _encode_slot(self.text_encoder, text["nature"])
             t_qty = _encode_slot(self.text_encoder, text["quantity"])
             t_loc = _encode_slot(self.text_encoder, text["location"])
-            return t_nat, t_qty, t_loc
+            if "full" in text:
+                t_full = _encode_slot(self.text_encoder, text["full"])
+            else:
+                t_full = t_nat  # degenerate
+            return t_nat, t_qty, t_loc, t_full
         # legacy single prompt
         out = self.text_encoder(text["input_ids"], text["attention_mask"])
         t = out["feature"][-1]
-        return t, t, t
+        return t, t, t, t
 
     def forward(self, data):
         image, text = data
         feats = self._vision_tokens(image)
-        t_nat, t_qty, t_loc = self._slot_texts(text)
+        t_nat, t_qty, t_loc, _t_full = self._slot_texts(text)
 
         os32 = feats[3]
         os16 = self.decoder16(os32, feats[2], t_nat)
@@ -79,6 +88,137 @@ class LanGuideMedSegHier(nn.Module):
         )
         os1 = self.decoder1(os4)
         return self.out(os1).sigmoid()
+
+
+def _fuse_txt(a: torch.Tensor, b: torch.Tensor, w_b: float = 0.5) -> torch.Tensor:
+    """Token-wise mix of two [B,L,C] BERT features (L must match, typically 24)."""
+    w = float(w_b)
+    return (1.0 - w) * a + w * b
+
+
+class LanGuideMedSegHierFull(LanGuideMedSegHier):
+    """Hierarchical slots + full-text at the deep/shallow ends.
+
+    Motivation: exclusive slot routing removed location from deep layers and
+    underperformed vs full-text baseline. Keep mid-level quantity specialization,
+    but restore full prompt where coarse/fine localization needs it.
+
+      decoder16 (deep / first GuideDecoder): **full**
+      decoder8  (mid):                         **quantity**
+      decoder4  (shallow / last GuideDecoder): **mix(full, location)**
+    """
+
+    def __init__(
+        self,
+        bert_type,
+        vision_type,
+        project_dim=512,
+        *,
+        loc_mix: float = 0.5,
+    ):
+        super().__init__(bert_type, vision_type, project_dim)
+        # how much location vs full at the shallow stage (0=full only, 1=location only)
+        self.loc_mix = float(loc_mix)
+
+    def forward(self, data):
+        image, text = data
+        feats = self._vision_tokens(image)
+        _t_nat, t_qty, t_loc, t_full = self._slot_texts(text)
+        t_shallow = _fuse_txt(t_full, t_loc, self.loc_mix)
+
+        os32 = feats[3]
+        os16 = self.decoder16(os32, feats[2], t_full)
+        os8 = self.decoder8(os16, feats[1], t_qty)
+        os4 = self.decoder4(os8, feats[0], t_shallow)
+        os4 = rearrange(
+            os4, "B (H W) C -> B C H W", H=self.spatial_dim[-1], W=self.spatial_dim[-1]
+        )
+        os1 = self.decoder1(os4)
+        return self.out(os1).sigmoid()
+
+
+class _StageSegHead(nn.Module):
+    """Lightweight 1×1 head → sigmoid mask at a decoder stage resolution."""
+
+    def __init__(self, in_channels: int):
+        super().__init__()
+        self.proj = nn.Sequential(
+            nn.Conv2d(in_channels, in_channels // 2, kernel_size=1, bias=False),
+            nn.BatchNorm2d(in_channels // 2),
+            nn.GELU(),
+            nn.Conv2d(in_channels // 2, 1, kernel_size=1),
+        )
+
+    def forward(self, tokens: torch.Tensor, hw: int) -> torch.Tensor:
+        x = rearrange(tokens, "B (H W) C -> B C H W", H=hw, W=hw)
+        return self.proj(x).sigmoid()
+
+
+class LanGuideMedSegHierPyramid(LanGuideMedSegHierFull):
+    """Coarse→fine deep supervision on the paper's **3 GuideDecoders**.
+
+    Faithful to Zhong et al.: ConvNeXt still exposes 4 encoder feature maps as
+    skips, but text fusion happens only in decoder16 / decoder8 / decoder4
+    (ablation Table 2). We do **not** add a 4th GuideDecoder.
+
+    Text routing = ``hier_full`` (deep full · mid quantity · shallow full⊙loc).
+    Deep supervision after each GuideDecoder::
+
+      pred16 @ 14×14  — coarse blob / laterality
+      pred8  @ 28×28  — multi-area structure
+      pred4  @ 56×56  — zone boundaries
+      final  @ 224    — pixel mask (SubpixelUpsample, no extra GuideDecoder)
+    """
+
+    def __init__(
+        self,
+        bert_type,
+        vision_type,
+        project_dim=512,
+        *,
+        loc_mix: float = 0.5,
+        return_stages: bool = True,
+    ):
+        super().__init__(bert_type, vision_type, project_dim, loc_mix=loc_mix)
+        feature_dim = [768, 384, 192, 96]
+        self.head16 = _StageSegHead(feature_dim[1])  # 384 @ 14×14
+        self.head8 = _StageSegHead(feature_dim[2])  # 192 @ 28×28
+        self.head4 = _StageSegHead(feature_dim[3])  # 96  @ 56×56
+        self.return_stages = bool(return_stages)
+
+    def forward(self, data):
+        image, text = data
+        feats = self._vision_tokens(image)
+        _t_nat, t_qty, t_loc, t_full = self._slot_texts(text)
+        t_shallow = _fuse_txt(t_full, t_loc, self.loc_mix)
+
+        os32 = feats[3]
+        os16 = self.decoder16(os32, feats[2], t_full)  # [B, 14*14, 384]
+        os8 = self.decoder8(os16, feats[1], t_qty)  # [B, 28*28, 192]
+        os4_tok = self.decoder4(os8, feats[0], t_shallow)  # [B, 56*56, 96]
+
+        pred16 = self.head16(os16, self.spatial_dim[1])  # 14
+        pred8 = self.head8(os8, self.spatial_dim[2])  # 28
+        pred4 = self.head4(os4_tok, self.spatial_dim[3])  # 56
+
+        os4 = rearrange(
+            os4_tok,
+            "B (H W) C -> B C H W",
+            H=self.spatial_dim[-1],
+            W=self.spatial_dim[-1],
+        )
+        os1 = self.decoder1(os4)
+        final = self.out(os1).sigmoid()
+
+        if not self.return_stages:
+            return final
+        stages = {
+            "pred16": pred16,
+            "pred8": pred8,
+            "pred4": pred4,
+            "pred_final": final,
+        }
+        return final, stages
 
 
 class _StageCosineAlign(nn.Module):
@@ -129,7 +269,7 @@ class LanGuideMedSegHierCosine(LanGuideMedSegHier):
     def forward(self, data) -> Tuple[torch.Tensor, torch.Tensor]:
         image, text = data
         feats = self._vision_tokens(image)
-        t_nat, t_qty, t_loc = self._slot_texts(text)
+        t_nat, t_qty, t_loc, _t_full = self._slot_texts(text)
 
         os32 = feats[3]
         os32_g, nce16 = self.align16(os32, t_nat)

@@ -258,7 +258,13 @@ smoke: agent_prompt/runs/eval_langguide_smoke.json (n=64)
 脚本：`bash scripts/run_granularity_retrain.sh`（`WAIT_GPU=1`）。  
 CSV：`data/qata_prompt_granularity/`；配置：`config/training_gran_*.yaml`。
 
-## 8.4 分层文本注入 + 余弦对齐（已接线，排队）
+## 8.4 分层文本注入 + 余弦对齐 + 粗→细金字塔
+
+- `hier` / `hiercos`：已测完（见 RESULTS_TABLE §8）。
+- `hier_full`：深层灌全文、浅层 full⊙location（进行中）。
+- **`hier_pyramid`**：跟原文 **3 个 GuideDecoder**（Table 2）；ConvNeXt 四特征只作 skip。深度监督 pred16/8/4 + final（**14→28→56→224**）+ `hier_full` 文本路由；TB `val/coarse_to_fine_3guidedecoder_*`；`scripts/viz_coarse_to_fine.py`。
+
+观察建议选图：① Focal 单侧小结节；② Bilateral 多灶；③ Extensive 大片实变；④ 难例（卫星灶只在细层出现）。
 
 - **A `hier`**：nature→decoder16，quantity→decoder8，location→decoder4（`utils/model_hier.py`，`config/training_hier.yaml`）。
 - **B `hiercos`**：A + 每层 cosine gate / InfoNCE（`cosine_loss_weight=0.1`，`config/training_hier_cosine.yaml`）。
@@ -273,7 +279,9 @@ CSV：`data/qata_prompt_granularity/`；配置：`config/training_gran_*.yaml`�
 5. ~~跑满矩阵并填 RESULTS_TABLE §7。~~ **已完成**（ssl v0 差；可选 SSL v2）。  
 6. ~~论文粒度重训 `gran_*` + `hier` / `hiercos`。~~ **已完成**（RESULTS_TABLE §8；loc≈full≃0.909）。  
 7. **进行中**：mask_sized 配对重训 + evaluate（`1203_2017_sized_bs32`）。  
-8. 可选：SSL v2 再生再训；OpenAI backend 措辞多样性。
+8. **进行中**：`hier_full`（深层全文 + 中层 quantity + 浅层 full⊙location，bs32）对照旧 hier。  
+9. **排队**：`hier_pyramid` 粗→细深度监督（`config/training_hier_pyramid.yaml`；GPU 空闲后自动训；可视化 `scripts/viz_coarse_to_fine.py`）。  
+10. 可选：SSL v2 再生再训；OpenAI backend 措辞多样性。
 
 ---
 

@@ -4,6 +4,8 @@
 > 代码已在 **`main`**（同步分支 `cursor/agent-prompt-loop-6758`）。  
 > 本机 AutoDL 上 `gran_notext` 可能仍在训；新机请按下方「从零」开跑，脚本遇已有 `eval/metrics.json` 会 skip。
 
+> **Skip policy**：任一格若本机或他机已有完整 `outputs/runs/*_<abbr>/eval/metrics.json`（含 `test_dice`），**不要重跑**；把数字同步进 `RESULTS_TABLE.md` / 本文件 §5 即可。
+
 ---
 
 ## 0. 新机准备（一次）

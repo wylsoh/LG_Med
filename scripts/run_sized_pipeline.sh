@@ -58,6 +58,19 @@ python -u eval_prompt_variants.py \
   --out agent_prompt/runs/eval_prompt_variants_sized_test.json \
   2>&1 | tee -a "$LOG" | tee "$LOG_DIR/eval_sized_full.log"
 
+EXIST=$(ls -1dt outputs/runs/*_sized outputs/runs/*_sized_* 2>/dev/null | head -1 || true)
+if [[ -n "$EXIST" && -f "$EXIST/eval/metrics.json" ]]; then
+  if python3 - "$EXIST/eval/metrics.json" <<'PY'
+import json,sys
+d=json.load(open(sys.argv[1]))
+sys.exit(0 if (d.get("test_metrics") or {}).get("test_dice") is not None else 1)
+PY
+  then
+    echo "[skip] sized already done -> $EXIST" | tee -a "$LOG"
+    exit 0
+  fi
+fi
+
 echo "[train] sized bs32" | tee -a "$LOG"
 python -u train.py \
   --config ./config/training_sized.yaml \
