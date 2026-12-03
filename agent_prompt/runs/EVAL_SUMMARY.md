@@ -67,15 +67,17 @@ QaTa test（n=2113，`medseg.ckpt`）：
 
 ## 4) Mask 接地提示变体（推理换文，未重训）
 
-`eval_prompt_variants.py` 全量 QaTa test（n=2113，`medseg.ckpt`）：
+`eval_prompt_variants.py` 全量 QaTa test（n=2113，`base_best.ckpt`，2026-12-03）：
 
 | condition | Dice | IoU |
 |-----------|-----:|----:|
-| gt_original | 0.839 | 0.753 |
-| mask_classic | 0.824 | 0.729 |
-| mask_rich | 0.810 | 0.710 |
+| gt_original | 0.841 | 0.756 |
+| mask_classic | 0.829 | 0.737 |
+| mask_rich | 0.813 | 0.717 |
+| mask_sized | 0.802 | 0.707 |
 
-旧权重偏好原标注；classic/rich 换文掉点。rich 已配对重训（见 `CONTINUE.md` §8）。smoke n=128 趋势一致。
+旧权重偏好原标注；sized 掉点最大（OOD）。sized 配对重训进行中（`1203_2017_sized_bs32`）。  
+产物：`eval_prompt_variants_sized_test.json` / `*_smoke.json`。
 
 ## 文件
 

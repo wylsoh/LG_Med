@@ -140,11 +140,15 @@
 
 | condition | Dice | IoU | 说明 |
 |-----------|-----:|----:|------|
-| gt_original | 0.839 | 0.753 | 原标注（与 §4 gt_text 一致） |
-| mask_classic | 0.824 | 0.729 | OOD 略降（−0.015） |
-| mask_rich | 0.810 | 0.710 | OOD 更明显（−0.028）→ rich 已重训见 §1 L-Rich |
+| gt_original | 0.841 | 0.756 | 原标注（`base_best.ckpt`，2026-12-03 复测） |
+| mask_classic | 0.829 | 0.737 | OOD −0.012 |
+| mask_rich | 0.813 | 0.717 | OOD −0.028 |
+| mask_sized | 0.802 | 0.707 | OOD −0.039（尺寸句对旧权重更偏） |
 
-来源：`agent_prompt/runs/eval_prompt_variants_test.json`（2026-12-02；smoke n=128 见同目录 `*_smoke.json`）
+来源：`agent_prompt/runs/eval_prompt_variants_sized_test.json`（ckpt=`base_best.ckpt`）。  
+对照旧测（`medseg.ckpt`，2026-12-02）：gt 0.839 / classic 0.824 / rich 0.810。  
+smoke n=128：`eval_prompt_variants_sized_smoke.json`（同序趋势）。  
+**sized 配对重训进行中**：`outputs/runs/1203_2017_sized_bs32`（bs32；训完后补 §1 / 本表）。
 
 ---
 
@@ -171,6 +175,9 @@
 | L-Rich metrics | `experiments/conditions/rich_prompt/runs/20261201_003247_eval_rich_prompt_bs8/eval/metrics.json` |
 | Rich 训练 run | `experiments/conditions/rich_prompt/runs/20261130_040936_rich_prompt_legacy_inflight_bs16_lr3e-04/` |
 | Agent LanGuide | `agent_prompt/runs/eval_langguide_test.json` |
+| Prompt variants（含 sized） | `agent_prompt/runs/eval_prompt_variants_sized_test.json` |
+| gran / hier 矩阵 | `outputs/runs/1203_*_{gran_*,hier,hiercos}*/eval/metrics.json` |
+| sized 重训（进行中） | `outputs/runs/1203_2017_sized_bs32/` |
 | 消融总表 | `experiments/docs/EXPERIMENT_SUMMARY.md` |
 | Run 注册表 | `experiments/REGISTRY.md` |
 
@@ -198,18 +205,24 @@
 
 ---
 
-## 8. 待跑：论文粒度重训 + 分层融合（占位）
+## 8. 论文粒度重训 + 分层融合（已完成，2026-12-03）
 
-清单与一键命令见 [`PENDING_RUNS.md`](PENDING_RUNS.md)。协议：各条件**分别重训** + `evaluate.py`（全局 Acc/Dice/Jaccard）。
+清单与命令见 [`PENDING_RUNS.md`](PENDING_RUNS.md)。协议：各条件**分别重训** + `evaluate.py`（全局 Acc/Dice/Jaccard，bs=32，lr=3e-4，100% train）。
 
 | ID | 设定 | Acc | Dice | Jaccard | 来源 |
 |----|------|----:|-----:|--------:|------|
-| gran_notext | w/o text · bs32 重训 | | | | `*_gran_notext*` |
-| gran_natqty | nature+quantity · bs32 | | | | `*_gran_natqty*` |
-| gran_loc | location only · bs32 | | | | `*_gran_loc*` |
-| gran_full | full · bs32 | | | | `*_gran_full*` |
-| hier | 三槽分层注入 decoder | | | | `*_hier*` |
-| hiercos | hier + cosine/InfoNCE | | | | `*_hiercos*` |
+| gran_notext | w/o text · bs32 重训 | 0.9696 | 0.8756 | 0.7787 | `1203_1653_gran_notext_bs32` |
+| gran_natqty | nature+quantity · bs32 | 0.9716 | 0.8820 | 0.7888 | `1203_1657_gran_natqty_bs32` |
+| **gran_loc** | location only · bs32 | **0.9782** | **0.9092** | **0.8335** | `1203_1657_gran_loc_bs32` |
+| gran_full | full · bs32 | 0.9779 | 0.9085 | 0.8323 | `1203_1820_gran_full_bs32` |
+| hier | 三槽分层注入 decoder（bs16） | 0.9775 | 0.9070 | 0.8298 | `1203_1813_hier` |
+| hiercos | hier + cosine/InfoNCE（bs16） | 0.9761 | 0.9031 | 0.8234 | `1203_1837_hiercos` |
+
+解读（对齐论文 Table 3 趋势）：
+- **loc ≈ full ≫ natqty > notext**：方位主导；无文本/仅性质+数量明显更低。
+- 本机 loc/full Dice ~0.909，高于论文 stage3/full（0.898）；相对序一致。
+- hier / hiercos 接近 full，**未超过 gran_loc**；cosine 略低于 plain hier。
+- 对照同机 L-Base32 / base_pct100（§1/§7，Dice ~0.907–0.910）：gran_loc/full 同量级。
 
 ---
 
@@ -219,5 +232,5 @@
 - 2026-12-02：补全 `eval_prompt_variants` 全量 test（n=2113）；torch 升级为 1.12.1+cu113（适配 RTX 3090）。
 - 2026-12-02：接入 SSL 提示生成 + `train_data_pct`；矩阵见 §7。
 - 2026-12-03：并行跑剩余矩阵格（rich/ssl × pct + base_pct100）；已填 §7。
-- 2026-12-03：增加 §8 待跑粒度重训 / hier；交接 `PENDING_RUNS.md`。
-- 再生 CSV/JSON：`python scripts/export_results_table.py`（若已添加）。
+- 2026-12-03：§8 粒度重训 + hier/hiercos **已填完**；§4.1 补 mask_sized 全量换文；sized 重训进行中。
+- 再生 CSV/JSON：`python scripts/export_results_table.py`。

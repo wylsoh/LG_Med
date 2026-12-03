@@ -1,4 +1,4 @@
-# Pending experiments (new server handoff)
+# Pending experiments — **gran/hier DONE** (2026-12-03)
 
 > 目标：在**另一台**有 GPU / QaTa 数据的机器上跑完下列未完成实验。  
 > 代码已在 **`main`**（同步分支 `cursor/agent-prompt-loop-6758`）。  
@@ -144,3 +144,11 @@ git: main @ a7c44d8
 mode: parallel MAX_PARALLEL=3; each cell train→evaluate.py→eval/metrics.json
 finished: ~19:59 CST
 ```
+
+---
+
+## 6. Follow-on (sized prompts)
+
+- Enriched CSV sized_ok: train 2767/7145 · test 775/2113
+- Inference OOD (base_best, n=2113): sized Dice **0.802** (gt 0.841)
+- Retrain in progress: `outputs/runs/1203_2017_sized_bs32`

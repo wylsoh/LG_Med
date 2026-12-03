@@ -206,14 +206,14 @@ smoke: agent_prompt/runs/eval_langguide_smoke.json (n=64)
 - 全量：`runs/eval_prompt_variants_test.json`（n=2113，**未重训**，2026-12-02）
 - smoke：`runs/eval_prompt_variants_smoke.json`（n=128）
 
-| condition | Dice | IoU | n |
-|-----------|-----:|----:|--:|
-| gt_original | 0.839 | 0.753 | 2113 |
-| mask_classic | 0.824 | 0.729 | 2113 |
-| mask_rich | 0.810 | 0.710 | 2113 |
+| condition | Dice | IoU | n | 备注 |
+|-----------|-----:|----:|--:|------|
+| gt_original | 0.841 | 0.756 | 2113 | `base_best`，2026-12-03 |
+| mask_classic | 0.829 | 0.737 | 2113 | OOD −0.012 |
+| mask_rich | 0.813 | 0.717 | 2113 | OOD −0.028 |
+| mask_sized | 0.802 | 0.707 | 2113 | OOD −0.039；尺寸句 |
 
-解读：当前 `medseg.ckpt` 在 **原分布** 上最好；classic/rich 换文相对 gt_original 分别约 −0.015 / −0.028 Dice（OOD）。rich 重训后全局 Dice 已对齐（见下）。
-
+解读：冻结权重仍偏原分布；sized 掉点最大。rich 已配对重训对齐（见下）；**sized 重训进行中**（`1203_2017_sized_bs32`）。产物：`runs/eval_prompt_variants_sized_test.json`。
 ### Rich 重训结果（已完成，2026-12-01）
 
 | 条件 | ckpt | Acc | Dice | Jaccard |
@@ -271,8 +271,9 @@ CSV：`data/qata_prompt_granularity/`；配置：`config/training_gran_*.yaml`�
 3. ~~**论文协议 bs32 baseline 重训 + evaluate**。~~ **已完成**（L-Base32 Dice 0.9073）。  
 4. ~~改 refine（少改 quantity）+ 真实 `segment_fn` 闭环生成 SSL 文本。~~ **代码已完成**；全量 SSL CSV / 9 训矩阵见 §8.2。  
 5. ~~跑满矩阵并填 RESULTS_TABLE §7。~~ **已完成**（ssl v0 差；可选 SSL v2）。  
-6. **新机优先**：论文粒度重训 `gran_*` 四格 + `hier` / `hiercos` → 见 [`experiments/PENDING_RUNS.md`](../experiments/PENDING_RUNS.md)。  
-7. 可选：SSL v2 再生再训；OpenAI backend 措辞多样性。
+6. ~~论文粒度重训 `gran_*` + `hier` / `hiercos`。~~ **已完成**（RESULTS_TABLE §8；loc≈full≃0.909）。  
+7. **进行中**：mask_sized 配对重训 + evaluate（`1203_2017_sized_bs32`）。  
+8. 可选：SSL v2 再生再训；OpenAI backend 措辞多样性。
 
 ---
 
