@@ -1,4 +1,4 @@
-# 数据集（可从原数据集来源下载）
+# 数据集（可从原数据集来源下载；本机 CSV / 增强提示也不入库）
 data/
 
 # 预训练 / 大模型权重（只保留 lib/*/config、tokenizer 等小文件进库）
@@ -13,7 +13,7 @@ data/
 *.tflite
 *.npz
 *.npz.index
-*.npz.data-*
+*.tensorflow.data-*
 *.params
 *.pkl
 *.pickle
@@ -46,13 +46,29 @@ save_model/
 # 评估可视化输出
 eval_vis/
 
-# 新布局：outputs/runs（大文件忽略；INFO / registry 可提交）
+# -------- 本机实验运行产物（不入库）--------
+# 训练 / 矩阵 / 排队日志与 PID
+outputs/matrix_logs/
+*.pid
+*.nohup
+
+# 定性样例图、逐图 Dice、本机 registry（可本机再生成）
+outputs/samples/
+outputs/registry.json
+outputs/registry.md
+
+# 新布局：outputs/runs（大文件忽略；INFO 可本机保留）
+outputs/runs/
 outputs/runs/*/checkpoints/
 outputs/runs/*/lightning_logs/
 outputs/runs/*/logs/
 outputs/runs/*/eval/vis/
 outputs/runs/*/eval/**/*.png
 outputs/runs/*/*.ckpt
+
+# agent 评估：保留摘要 md / 小 json；忽略日志与超大中间文件
+agent_prompt/runs/*.log
+agent_prompt/runs/**/*.png
 
 # 历史 conditions 布局（只读归档）
 experiments/conditions/*/runs/*/checkpoints/
@@ -90,4 +106,3 @@ env/
 
 # 发布权重目录（大文件；*.ckpt 已忽略，这里忽略整树二进制产物）
 experiments/models/**/*.ckpt
-

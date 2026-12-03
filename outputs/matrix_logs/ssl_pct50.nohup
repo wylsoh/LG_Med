@@ -1,380 +1,0 @@
-======== TRAIN ssl_pct50 ========
-cuda: True
-[exp] run_dir = /root/LG_Med/outputs/runs/1203_0255_ssl_pct50
-[exp] ckpt_stem = ssl
-[exp] val TB panels: OFF (n=4; upright CXR+GT+Pred)
-[exp] train_data_pct=50 subset_seed=42
-Explicitly passing a `revision` is encouraged when loading a model with custom code to ensure no malicious code has been contributed in a newer revision.
-Explicitly passing a `revision` is encouraged when loading a model with custom code to ensure no malicious code has been contributed in a newer revision.
-[exp] n_train=2858 n_valid=1429
-Some weights of the model checkpoint at ./lib/convnext-tiny-224 were not used when initializing ConvNextModel: ['classifier.bias', 'classifier.weight']
-- This IS expected if you are initializing ConvNextModel from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
-- This IS NOT expected if you are initializing ConvNextModel from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
-Explicitly passing a `revision` is encouraged when loading a configuration with custom code to ensure no malicious code has been contributed in a newer revision.
-Explicitly passing a `revision` is encouraged when loading a model with custom code to ensure no malicious code has been contributed in a newer revision.
-GPU available: True (cuda), used: True
-TPU available: False, using: 0 TPU cores
-IPU available: False, using: 0 IPUs
-HPU available: False, using: 0 HPUs
-start training
-You are using a CUDA device ('NVIDIA GeForce RTX 3090') that has Tensor Cores. To properly utilize them, you should set `torch.set_float32_matmul_precision('medium' | 'high')` which will trade-off precision for performance. For more details, read https://pytorch.org/docs/stable/generated/torch.set_float32_matmul_precision.html#torch.set_float32_matmul_precision
-Missing logger folder: /root/LG_Med/outputs/runs/1203_0255_ssl_pct50/lightning_logs
-LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0]
-
-  | Name          | Type           | Params
--------------------------------------------------
-0 | model         | LanGuideMedSeg | 153 M 
-1 | loss_fn       | DiceCELoss     | 0     
-2 | train_metrics | ModuleDict     | 0     
-3 | val_metrics   | ModuleDict     | 0     
-4 | test_metrics  | ModuleDict     | 0     
--------------------------------------------------
-44.0 M    Trainable params
-109 M     Non-trainable params
-153 M     Total params
-614.324   Total estimated model params size (MB)
-
-================================================================================2026-12-03 02:56:13
-{'epoch': 0, 'val_loss': 0.8310855627059937, 'val_acc': 0.8782323598861694, 'val_dice': 0.00040901050670072436, 'val_MIoU': 0.0002045470755547285}
-<<<<<< reach best val_loss : 0.8310855627059937 >>>>>>
-
-================================================================================2026-12-03 02:57:40
-{'epoch': 0, 'val_loss': 0.32630395889282227, 'val_acc': 0.9582532644271851, 'val_dice': 0.7616052627563477, 'val_MIoU': 0.6149939298629761}
-<<<<<< reach best val_loss : 0.32630395889282227 >>>>>>
-{'epoch': 0, 'train_loss': 0.3290458619594574, 'train_acc': 0.9240531921386719, 'train_dice': 0.7410703897476196, 'train_MIoU': 0.588651180267334}
-Epoch 0, global step 179: 'val_loss' reached 0.32630 (best 0.32630), saving model to '/root/LG_Med/outputs/runs/1203_0255_ssl_pct50/checkpoints/epoch00_dice0.7616.ckpt' as top 1
-
-================================================================================2026-12-03 02:59:10
-{'epoch': 1, 'val_loss': 0.29963523149490356, 'val_acc': 0.9561955332756042, 'val_dice': 0.7857916355133057, 'val_MIoU': 0.6471636891365051}
-<<<<<< reach best val_loss : 0.29963523149490356 >>>>>>
-{'epoch': 1, 'train_loss': 0.26191815733909607, 'train_acc': 0.9502511024475098, 'train_dice': 0.8175482153892517, 'train_MIoU': 0.691400945186615}
-Epoch 1, global step 358: 'val_loss' reached 0.29964 (best 0.29964), saving model to '/root/LG_Med/outputs/runs/1203_0255_ssl_pct50/checkpoints/epoch01_dice0.7858.ckpt' as top 1
-
-================================================================================2026-12-03 03:00:41
-{'epoch': 2, 'val_loss': 0.3183613121509552, 'val_acc': 0.9523869156837463, 'val_dice': 0.7707644701004028, 'val_MIoU': 0.6270274519920349}
-{'epoch': 2, 'train_loss': 0.24531333148479462, 'train_acc': 0.9536083340644836, 'train_dice': 0.8287945985794067, 'train_MIoU': 0.7076423168182373}
-Epoch 2, global step 537: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:02:05
-{'epoch': 3, 'val_loss': 0.3182346820831299, 'val_acc': 0.9471911787986755, 'val_dice': 0.7647280693054199, 'val_MIoU': 0.6190767288208008}
-{'epoch': 3, 'train_loss': 0.22980479896068573, 'train_acc': 0.9579460024833679, 'train_dice': 0.8435550928115845, 'train_MIoU': 0.7294381260871887}
-Epoch 3, global step 716: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:03:37
-{'epoch': 4, 'val_loss': 0.35332944989204407, 'val_acc': 0.9361988306045532, 'val_dice': 0.7287144064903259, 'val_MIoU': 0.5732107162475586}
-{'epoch': 4, 'train_loss': 0.22222702205181122, 'train_acc': 0.9582610726356506, 'train_dice': 0.8448149561882019, 'train_MIoU': 0.7313243746757507}
-Epoch 4, global step 895: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:05:02
-{'epoch': 5, 'val_loss': 0.3502439260482788, 'val_acc': 0.9336944222450256, 'val_dice': 0.7244933843612671, 'val_MIoU': 0.5680043697357178}
-{'epoch': 5, 'train_loss': 0.21365006268024445, 'train_acc': 0.9608216881752014, 'train_dice': 0.8547650575637817, 'train_MIoU': 0.7463666200637817}
-Epoch 5, global step 1074: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:06:30
-{'epoch': 6, 'val_loss': 0.32472527027130127, 'val_acc': 0.9447718262672424, 'val_dice': 0.7560235857963562, 'val_MIoU': 0.6077475547790527}
-{'epoch': 6, 'train_loss': 0.21400213241577148, 'train_acc': 0.960696280002594, 'train_dice': 0.8541415929794312, 'train_MIoU': 0.7454163432121277}
-Epoch 6, global step 1253: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:07:58
-{'epoch': 7, 'val_loss': 0.2854868173599243, 'val_acc': 0.9630864262580872, 'val_dice': 0.809503972530365, 'val_MIoU': 0.6799719929695129}
-<<<<<< reach best val_loss : 0.2854868173599243 >>>>>>
-{'epoch': 7, 'train_loss': 0.20505839586257935, 'train_acc': 0.9627770185470581, 'train_dice': 0.861386239528656, 'train_MIoU': 0.7565219402313232}
-Epoch 7, global step 1432: 'val_loss' reached 0.28549 (best 0.28549), saving model to '/root/LG_Med/outputs/runs/1203_0255_ssl_pct50/checkpoints/epoch07_dice0.8095.ckpt' as top 1
-
-================================================================================2026-12-03 03:09:23
-{'epoch': 8, 'val_loss': 0.2766936123371124, 'val_acc': 0.9639174938201904, 'val_dice': 0.8101089596748352, 'val_MIoU': 0.6808261871337891}
-<<<<<< reach best val_loss : 0.2766936123371124 >>>>>>
-{'epoch': 8, 'train_loss': 0.1993764489889145, 'train_acc': 0.9628794193267822, 'train_dice': 0.8620946407318115, 'train_MIoU': 0.7576154470443726}
-Epoch 8, global step 1611: 'val_loss' reached 0.27669 (best 0.27669), saving model to '/root/LG_Med/outputs/runs/1203_0255_ssl_pct50/checkpoints/epoch08_dice0.8101.ckpt' as top 1
-
-================================================================================2026-12-03 03:10:56
-{'epoch': 9, 'val_loss': 0.2943357527256012, 'val_acc': 0.9630373120307922, 'val_dice': 0.7888342142105103, 'val_MIoU': 0.6513015627861023}
-{'epoch': 9, 'train_loss': 0.1783760040998459, 'train_acc': 0.9677843451499939, 'train_dice': 0.8795523047447205, 'train_MIoU': 0.7850008010864258}
-Epoch 9, global step 1790: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:12:22
-{'epoch': 10, 'val_loss': 0.2660427987575531, 'val_acc': 0.9636974930763245, 'val_dice': 0.8145909905433655, 'val_MIoU': 0.6871813535690308}
-<<<<<< reach best val_loss : 0.2660427987575531 >>>>>>
-{'epoch': 10, 'train_loss': 0.1924237757921219, 'train_acc': 0.9649249315261841, 'train_dice': 0.8686510920524597, 'train_MIoU': 0.7678012251853943}
-Epoch 10, global step 1969: 'val_loss' reached 0.26604 (best 0.26604), saving model to '/root/LG_Med/outputs/runs/1203_0255_ssl_pct50/checkpoints/epoch10_dice0.8146.ckpt' as top 1
-
-================================================================================2026-12-03 03:13:52
-{'epoch': 11, 'val_loss': 0.2928560674190521, 'val_acc': 0.9588951468467712, 'val_dice': 0.7919695377349854, 'val_MIoU': 0.6555874347686768}
-{'epoch': 11, 'train_loss': 0.2045084834098816, 'train_acc': 0.9625441431999207, 'train_dice': 0.860996425151825, 'train_MIoU': 0.7559208273887634}
-Epoch 11, global step 2148: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:15:21
-{'epoch': 12, 'val_loss': 0.2666045129299164, 'val_acc': 0.9637454748153687, 'val_dice': 0.8153113126754761, 'val_MIoU': 0.6882072687149048}
-{'epoch': 12, 'train_loss': 0.18985536694526672, 'train_acc': 0.9658145904541016, 'train_dice': 0.8717713952064514, 'train_MIoU': 0.7726904153823853}
-Epoch 12, global step 2327: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:16:43
-{'epoch': 13, 'val_loss': 0.27771201729774475, 'val_acc': 0.9604764580726624, 'val_dice': 0.8018106818199158, 'val_MIoU': 0.6691853404045105}
-{'epoch': 13, 'train_loss': 0.17562751471996307, 'train_acc': 0.9676852822303772, 'train_dice': 0.8791890740394592, 'train_MIoU': 0.7844222187995911}
-Epoch 13, global step 2506: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:18:16
-{'epoch': 14, 'val_loss': 0.2739350497722626, 'val_acc': 0.9654504060745239, 'val_dice': 0.810441255569458, 'val_MIoU': 0.6812956929206848}
-{'epoch': 14, 'train_loss': 0.16385266184806824, 'train_acc': 0.970097005367279, 'train_dice': 0.8878955245018005, 'train_MIoU': 0.7983921766281128}
-Epoch 14, global step 2685: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:19:43
-{'epoch': 15, 'val_loss': 0.2915097177028656, 'val_acc': 0.9661518931388855, 'val_dice': 0.8035823106765747, 'val_MIoU': 0.6716570258140564}
-{'epoch': 15, 'train_loss': 0.15826258063316345, 'train_acc': 0.9711948037147522, 'train_dice': 0.8919816017150879, 'train_MIoU': 0.805024266242981}
-Epoch 15, global step 2864: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:21:11
-{'epoch': 16, 'val_loss': 0.27475953102111816, 'val_acc': 0.9644888639450073, 'val_dice': 0.8163504004478455, 'val_MIoU': 0.6896892786026001}
-{'epoch': 16, 'train_loss': 0.15573745965957642, 'train_acc': 0.9716362953186035, 'train_dice': 0.8934128284454346, 'train_MIoU': 0.8073588013648987}
-Epoch 16, global step 3043: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:22:40
-{'epoch': 17, 'val_loss': 0.26946699619293213, 'val_acc': 0.9668815732002258, 'val_dice': 0.8144728541374207, 'val_MIoU': 0.6870132684707642}
-{'epoch': 17, 'train_loss': 0.14565201103687286, 'train_acc': 0.9737023115158081, 'train_dice': 0.9008517265319824, 'train_MIoU': 0.8195907473564148}
-Epoch 17, global step 3222: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:24:03
-{'epoch': 18, 'val_loss': 0.27024880051612854, 'val_acc': 0.9630513787269592, 'val_dice': 0.8143617510795593, 'val_MIoU': 0.686855137348175}
-{'epoch': 18, 'train_loss': 0.1369355022907257, 'train_acc': 0.9752740263938904, 'train_dice': 0.9067833423614502, 'train_MIoU': 0.8294636607170105}
-Epoch 18, global step 3401: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:25:33
-{'epoch': 19, 'val_loss': 0.3019849359989166, 'val_acc': 0.9663435816764832, 'val_dice': 0.799135684967041, 'val_MIoU': 0.6654670834541321}
-{'epoch': 19, 'train_loss': 0.13788120448589325, 'train_acc': 0.974791944026947, 'train_dice': 0.9045917987823486, 'train_MIoU': 0.8258033990859985}
-Epoch 19, global step 3580: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:26:59
-{'epoch': 20, 'val_loss': 0.26861125230789185, 'val_acc': 0.9657359719276428, 'val_dice': 0.8162092566490173, 'val_MIoU': 0.6894877552986145}
-{'epoch': 20, 'train_loss': 0.1313404142856598, 'train_acc': 0.9759026765823364, 'train_dice': 0.9089831709861755, 'train_MIoU': 0.8331522941589355}
-Epoch 20, global step 3759: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:28:29
-{'epoch': 21, 'val_loss': 0.2722843885421753, 'val_acc': 0.9631807804107666, 'val_dice': 0.8105765581130981, 'val_MIoU': 0.681486964225769}
-{'epoch': 21, 'train_loss': 0.13333700597286224, 'train_acc': 0.9756974577903748, 'train_dice': 0.9083600640296936, 'train_MIoU': 0.832105815410614}
-Epoch 21, global step 3938: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:29:58
-{'epoch': 22, 'val_loss': 0.3480214476585388, 'val_acc': 0.9622265100479126, 'val_dice': 0.7624971866607666, 'val_MIoU': 0.6161579489707947}
-{'epoch': 22, 'train_loss': 0.13326910138130188, 'train_acc': 0.9756988286972046, 'train_dice': 0.9080522656440735, 'train_MIoU': 0.8315895199775696}
-Epoch 22, global step 4117: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:31:24
-{'epoch': 23, 'val_loss': 0.2752890884876251, 'val_acc': 0.9668311476707458, 'val_dice': 0.8133788704872131, 'val_MIoU': 0.6854579448699951}
-{'epoch': 23, 'train_loss': 0.16120421886444092, 'train_acc': 0.9700499176979065, 'train_dice': 0.8871321082115173, 'train_MIoU': 0.7971585988998413}
-Epoch 23, global step 4296: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:32:56
-{'epoch': 24, 'val_loss': 0.2894561290740967, 'val_acc': 0.9628186225891113, 'val_dice': 0.8004212975502014, 'val_MIoU': 0.6672520637512207}
-{'epoch': 24, 'train_loss': 0.13954059779644012, 'train_acc': 0.9748156070709229, 'train_dice': 0.9048676490783691, 'train_MIoU': 0.8262630701065063}
-Epoch 24, global step 4475: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:34:24
-{'epoch': 25, 'val_loss': 0.26818203926086426, 'val_acc': 0.9647236466407776, 'val_dice': 0.8176007866859436, 'val_MIoU': 0.6914761066436768}
-{'epoch': 25, 'train_loss': 0.13620644807815552, 'train_acc': 0.9751807451248169, 'train_dice': 0.9061900973320007, 'train_MIoU': 0.828471302986145}
-Epoch 25, global step 4654: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:35:50
-{'epoch': 26, 'val_loss': 0.2635703384876251, 'val_acc': 0.9666711688041687, 'val_dice': 0.8183533549308777, 'val_MIoU': 0.6925533413887024}
-<<<<<< reach best val_loss : 0.2635703384876251 >>>>>>
-{'epoch': 26, 'train_loss': 0.12449723482131958, 'train_acc': 0.9770248532295227, 'train_dice': 0.913245439529419, 'train_MIoU': 0.8403420448303223}
-Epoch 26, global step 4833: 'val_loss' reached 0.26357 (best 0.26357), saving model to '/root/LG_Med/outputs/runs/1203_0255_ssl_pct50/checkpoints/epoch26_dice0.8184.ckpt' as top 1
-
-================================================================================2026-12-03 03:37:21
-{'epoch': 27, 'val_loss': 0.31643766164779663, 'val_acc': 0.9522525072097778, 'val_dice': 0.7661759257316589, 'val_MIoU': 0.6209766864776611}
-{'epoch': 27, 'train_loss': 0.14029240608215332, 'train_acc': 0.9744122624397278, 'train_dice': 0.9034734964370728, 'train_MIoU': 0.8239415287971497}
-Epoch 27, global step 5012: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:38:48
-{'epoch': 28, 'val_loss': 0.2672821283340454, 'val_acc': 0.9663013815879822, 'val_dice': 0.8193292617797852, 'val_MIoU': 0.6939523816108704}
-{'epoch': 28, 'train_loss': 0.1482962667942047, 'train_acc': 0.9729427099227905, 'train_dice': 0.897920548915863, 'train_MIoU': 0.8147512674331665}
-Epoch 28, global step 5191: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:40:17
-{'epoch': 29, 'val_loss': 0.26498064398765564, 'val_acc': 0.9651551246643066, 'val_dice': 0.8136377334594727, 'val_MIoU': 0.6858256459236145}
-{'epoch': 29, 'train_loss': 0.14367379248142242, 'train_acc': 0.9733040928840637, 'train_dice': 0.89943927526474, 'train_MIoU': 0.8172553777694702}
-Epoch 29, global step 5370: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:41:44
-{'epoch': 30, 'val_loss': 0.26904481649398804, 'val_acc': 0.9654403924942017, 'val_dice': 0.8143147230148315, 'val_MIoU': 0.6867882609367371}
-{'epoch': 30, 'train_loss': 0.12188735604286194, 'train_acc': 0.9769524335861206, 'train_dice': 0.9128986597061157, 'train_MIoU': 0.8397550582885742}
-Epoch 30, global step 5549: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:43:11
-{'epoch': 31, 'val_loss': 0.27373164892196655, 'val_acc': 0.9665521383285522, 'val_dice': 0.8130751252174377, 'val_MIoU': 0.6850265860557556}
-{'epoch': 31, 'train_loss': 0.11489590257406235, 'train_acc': 0.9783737659454346, 'train_dice': 0.9185131788253784, 'train_MIoU': 0.849306046962738}
-Epoch 31, global step 5728: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:44:39
-{'epoch': 32, 'val_loss': 0.26076382398605347, 'val_acc': 0.967900276184082, 'val_dice': 0.8230488896369934, 'val_MIoU': 0.6993059515953064}
-<<<<<< reach best val_loss : 0.26076382398605347 >>>>>>
-{'epoch': 32, 'train_loss': 0.11114267259836197, 'train_acc': 0.9790761470794678, 'train_dice': 0.9207738041877747, 'train_MIoU': 0.8531797528266907}
-Epoch 32, global step 5907: 'val_loss' reached 0.26076 (best 0.26076), saving model to '/root/LG_Med/outputs/runs/1203_0255_ssl_pct50/checkpoints/epoch32_dice0.8230.ckpt' as top 1
-
-================================================================================2026-12-03 03:46:07
-{'epoch': 33, 'val_loss': 0.2610768675804138, 'val_acc': 0.9671382904052734, 'val_dice': 0.8238305449485779, 'val_MIoU': 0.7004352807998657}
-{'epoch': 33, 'train_loss': 0.1026211753487587, 'train_acc': 0.9802381992340088, 'train_dice': 0.9250928163528442, 'train_MIoU': 0.8606257438659668}
-Epoch 33, global step 6086: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:47:37
-{'epoch': 34, 'val_loss': 0.2618076801300049, 'val_acc': 0.966724693775177, 'val_dice': 0.8207026124000549, 'val_MIoU': 0.6959250569343567}
-{'epoch': 34, 'train_loss': 0.10169162601232529, 'train_acc': 0.9805054068565369, 'train_dice': 0.925940752029419, 'train_MIoU': 0.8620947599411011}
-Epoch 34, global step 6265: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:49:05
-{'epoch': 35, 'val_loss': 0.26539137959480286, 'val_acc': 0.9671898484230042, 'val_dice': 0.8202633857727051, 'val_MIoU': 0.6952936053276062}
-{'epoch': 35, 'train_loss': 0.10409092158079147, 'train_acc': 0.979915201663971, 'train_dice': 0.9235984086990356, 'train_MIoU': 0.8580425977706909}
-Epoch 35, global step 6444: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:50:32
-{'epoch': 36, 'val_loss': 0.27016690373420715, 'val_acc': 0.9657283425331116, 'val_dice': 0.8111070394515991, 'val_MIoU': 0.6822372078895569}
-{'epoch': 36, 'train_loss': 0.09862152487039566, 'train_acc': 0.9804074168205261, 'train_dice': 0.9257748126983643, 'train_MIoU': 0.8618069291114807}
-Epoch 36, global step 6623: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:52:02
-{'epoch': 37, 'val_loss': 0.2728578448295593, 'val_acc': 0.9663991332054138, 'val_dice': 0.8089580535888672, 'val_MIoU': 0.6792019605636597}
-{'epoch': 37, 'train_loss': 0.09448125958442688, 'train_acc': 0.9814124703407288, 'train_dice': 0.9295430779457092, 'train_MIoU': 0.8683609366416931}
-Epoch 37, global step 6802: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:53:30
-{'epoch': 38, 'val_loss': 0.274774432182312, 'val_acc': 0.9667839407920837, 'val_dice': 0.8133795261383057, 'val_MIoU': 0.6854588985443115}
-{'epoch': 38, 'train_loss': 0.0928870141506195, 'train_acc': 0.9816811680793762, 'train_dice': 0.9305799007415771, 'train_MIoU': 0.870172381401062}
-Epoch 38, global step 6981: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:55:02
-{'epoch': 39, 'val_loss': 0.25551465153694153, 'val_acc': 0.9665665030479431, 'val_dice': 0.823628306388855, 'val_MIoU': 0.7001429200172424}
-<<<<<< reach best val_loss : 0.25551465153694153 >>>>>>
-{'epoch': 39, 'train_loss': 0.08592056483030319, 'train_acc': 0.9826802015304565, 'train_dice': 0.9341943860054016, 'train_MIoU': 0.8765148520469666}
-Epoch 39, global step 7160: 'val_loss' reached 0.25551 (best 0.25551), saving model to '/root/LG_Med/outputs/runs/1203_0255_ssl_pct50/checkpoints/epoch39_dice0.8236.ckpt' as top 1
-
-================================================================================2026-12-03 03:56:31
-{'epoch': 40, 'val_loss': 0.2796778082847595, 'val_acc': 0.9675297141075134, 'val_dice': 0.8136728405952454, 'val_MIoU': 0.6858755350112915}
-{'epoch': 40, 'train_loss': 0.08379995822906494, 'train_acc': 0.9831603169441223, 'train_dice': 0.936056911945343, 'train_MIoU': 0.8797996044158936}
-Epoch 40, global step 7339: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:57:57
-{'epoch': 41, 'val_loss': 0.26324570178985596, 'val_acc': 0.966968834400177, 'val_dice': 0.8213781118392944, 'val_MIoU': 0.696897029876709}
-{'epoch': 41, 'train_loss': 0.08458923548460007, 'train_acc': 0.9830799698829651, 'train_dice': 0.9358937740325928, 'train_MIoU': 0.8795116543769836}
-Epoch 41, global step 7518: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 03:59:07
-{'epoch': 42, 'val_loss': 0.2948184907436371, 'val_acc': 0.9662477374076843, 'val_dice': 0.7979073524475098, 'val_MIoU': 0.6637652516365051}
-{'epoch': 42, 'train_loss': 0.08344216644763947, 'train_acc': 0.9834499359130859, 'train_dice': 0.9371187686920166, 'train_MIoU': 0.8816777467727661}
-Epoch 42, global step 7697: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 04:00:29
-{'epoch': 43, 'val_loss': 0.2863529920578003, 'val_acc': 0.965888261795044, 'val_dice': 0.8057765364646912, 'val_MIoU': 0.6747284531593323}
-{'epoch': 43, 'train_loss': 0.08630070835351944, 'train_acc': 0.9825190901756287, 'train_dice': 0.9335431456565857, 'train_MIoU': 0.8753687739372253}
-Epoch 43, global step 7876: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 04:01:55
-{'epoch': 44, 'val_loss': 0.26802799105644226, 'val_acc': 0.9659094214439392, 'val_dice': 0.8180322051048279, 'val_MIoU': 0.6920934915542603}
-{'epoch': 44, 'train_loss': 0.08421383053064346, 'train_acc': 0.9829352498054504, 'train_dice': 0.9351800680160522, 'train_MIoU': 0.8782519102096558}
-Epoch 44, global step 8055: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 04:03:29
-{'epoch': 45, 'val_loss': 0.27030619978904724, 'val_acc': 0.9661740064620972, 'val_dice': 0.8174348473548889, 'val_MIoU': 0.6912387609481812}
-{'epoch': 45, 'train_loss': 0.08109348267316818, 'train_acc': 0.9835009574890137, 'train_dice': 0.9375102519989014, 'train_MIoU': 0.8823710680007935}
-Epoch 45, global step 8234: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 04:04:55
-{'epoch': 46, 'val_loss': 0.263503760099411, 'val_acc': 0.9661447405815125, 'val_dice': 0.8198941946029663, 'val_MIoU': 0.6947632431983948}
-{'epoch': 46, 'train_loss': 0.08119665086269379, 'train_acc': 0.9834901094436646, 'train_dice': 0.9373468160629272, 'train_MIoU': 0.8820815086364746}
-Epoch 46, global step 8413: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 04:06:26
-{'epoch': 47, 'val_loss': 0.2730475962162018, 'val_acc': 0.9658300280570984, 'val_dice': 0.8190944194793701, 'val_MIoU': 0.6936154961585999}
-{'epoch': 47, 'train_loss': 0.08168932795524597, 'train_acc': 0.9834792613983154, 'train_dice': 0.9371906518936157, 'train_MIoU': 0.8818051815032959}
-Epoch 47, global step 8592: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 04:07:56
-{'epoch': 48, 'val_loss': 0.267855703830719, 'val_acc': 0.9659802913665771, 'val_dice': 0.8133198022842407, 'val_MIoU': 0.6853740811347961}
-{'epoch': 48, 'train_loss': 0.08505471050739288, 'train_acc': 0.9826276302337646, 'train_dice': 0.9341431260108948, 'train_MIoU': 0.8764244318008423}
-Epoch 48, global step 8771: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 04:09:20
-{'epoch': 49, 'val_loss': 0.30898579955101013, 'val_acc': 0.9655693769454956, 'val_dice': 0.8022261261940002, 'val_MIoU': 0.6697642207145691}
-{'epoch': 49, 'train_loss': 0.07905498147010803, 'train_acc': 0.9838405847549438, 'train_dice': 0.9386366605758667, 'train_MIoU': 0.884368896484375}
-Epoch 49, global step 8950: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 04:10:54
-{'epoch': 50, 'val_loss': 0.26264435052871704, 'val_acc': 0.9660321474075317, 'val_dice': 0.8226894736289978, 'val_MIoU': 0.6987870931625366}
-{'epoch': 50, 'train_loss': 0.07945266366004944, 'train_acc': 0.983946681022644, 'train_dice': 0.9390040636062622, 'train_MIoU': 0.8850215077400208}
-Epoch 50, global step 9129: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 04:12:20
-{'epoch': 51, 'val_loss': 0.29247403144836426, 'val_acc': 0.9608786106109619, 'val_dice': 0.7924121022224426, 'val_MIoU': 0.6561941504478455}
-{'epoch': 51, 'train_loss': 0.07819989323616028, 'train_acc': 0.9837784171104431, 'train_dice': 0.9383866786956787, 'train_MIoU': 0.8839251399040222}
-Epoch 51, global step 9308: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 04:13:49
-{'epoch': 52, 'val_loss': 0.28210392594337463, 'val_acc': 0.9660136699676514, 'val_dice': 0.8125400543212891, 'val_MIoU': 0.6842674016952515}
-{'epoch': 52, 'train_loss': 0.08197157084941864, 'train_acc': 0.9833090305328369, 'train_dice': 0.9366220831871033, 'train_MIoU': 0.8807989954948425}
-Epoch 52, global step 9487: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 04:15:19
-{'epoch': 53, 'val_loss': 0.27363887429237366, 'val_acc': 0.9652882218360901, 'val_dice': 0.8105151057243347, 'val_MIoU': 0.6814001202583313}
-{'epoch': 53, 'train_loss': 0.08199799060821533, 'train_acc': 0.9835067391395569, 'train_dice': 0.9372517466545105, 'train_MIoU': 0.8819131851196289}
-Epoch 53, global step 9666: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 04:16:44
-{'epoch': 54, 'val_loss': 0.2726978361606598, 'val_acc': 0.9667240381240845, 'val_dice': 0.8164042234420776, 'val_MIoU': 0.6897661089897156}
-{'epoch': 54, 'train_loss': 0.07547501474618912, 'train_acc': 0.984406590461731, 'train_dice': 0.9406019449234009, 'train_MIoU': 0.8878644704818726}
-Epoch 54, global step 9845: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 04:18:16
-{'epoch': 55, 'val_loss': 0.27610763907432556, 'val_acc': 0.9665964245796204, 'val_dice': 0.8119326233863831, 'val_MIoU': 0.6834061741828918}
-{'epoch': 55, 'train_loss': 0.06951645016670227, 'train_acc': 0.9856321215629578, 'train_dice': 0.9453054666519165, 'train_MIoU': 0.8962838649749756}
-Epoch 55, global step 10024: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 04:19:42
-{'epoch': 56, 'val_loss': 0.27195343375205994, 'val_acc': 0.9668805003166199, 'val_dice': 0.8190974593162537, 'val_MIoU': 0.6936198472976685}
-{'epoch': 56, 'train_loss': 0.06765857338905334, 'train_acc': 0.9859995245933533, 'train_dice': 0.9467235207557678, 'train_MIoU': 0.8988364934921265}
-Epoch 56, global step 10203: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 04:21:10
-{'epoch': 57, 'val_loss': 0.2817816734313965, 'val_acc': 0.9645524621009827, 'val_dice': 0.7999119162559509, 'val_MIoU': 0.6665443181991577}
-{'epoch': 57, 'train_loss': 0.07620371133089066, 'train_acc': 0.9842535257339478, 'train_dice': 0.9402214884757996, 'train_MIoU': 0.8871867060661316}
-Epoch 57, global step 10382: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 04:22:38
-{'epoch': 58, 'val_loss': 0.2736443877220154, 'val_acc': 0.9658586978912354, 'val_dice': 0.8113188743591309, 'val_MIoU': 0.6825370192527771}
-{'epoch': 58, 'train_loss': 0.07783790677785873, 'train_acc': 0.9840531349182129, 'train_dice': 0.9392619132995605, 'train_MIoU': 0.8854793906211853}
-Epoch 58, global step 10561: 'val_loss' was not in top 1
-
-================================================================================2026-12-03 04:24:03
-{'epoch': 59, 'val_loss': 0.27051979303359985, 'val_acc': 0.9669245481491089, 'val_dice': 0.8222150802612305, 'val_MIoU': 0.6981028914451599}
-{'epoch': 59, 'train_loss': 0.0768582820892334, 'train_acc': 0.9839354157447815, 'train_dice': 0.9389042258262634, 'train_MIoU': 0.8848440051078796}
-Epoch 59, global step 10740: 'val_loss' was not in top 1
-done training
-[exp] best = /root/LG_Med/outputs/runs/1203_0255_ssl_pct50/checkpoints/epoch39_dice0.8236.ckpt
-[exp] also = save_model/ssl_epoch39_dice0.8236.ckpt
-[exp] artifacts under /root/LG_Med/outputs/runs/1203_0255_ssl_pct50
-[exp] TensorBoard: tensorboard --logdir /root/LG_Med/outputs/runs/1203_0255_ssl_pct50/lightning_logs --port 6006
-======== EVAL ssl_pct50 ========
-2026-12-03 04:24:12,148 - Created a temporary directory at /tmp/tmp89p4_mjv
-2026-12-03 04:24:12,148 - Writing /tmp/tmp89p4_mjv/_remote_module_non_scriptable.py
-Some weights of the model checkpoint at ./lib/convnext-tiny-224 were not used when initializing ConvNextModel: ['classifier.weight', 'classifier.bias']
-- This IS expected if you are initializing ConvNextModel from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
-- This IS NOT expected if you are initializing ConvNextModel from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
-Explicitly passing a `revision` is encouraged when loading a configuration with custom code to ensure no malicious code has been contributed in a newer revision.
-Explicitly passing a `revision` is encouraged when loading a model with custom code to ensure no malicious code has been contributed in a newer revision.
-[eval] loading /root/LG_Med/outputs/runs/1203_0255_ssl_pct50/checkpoints/best.ckpt
-Explicitly passing a `revision` is encouraged when loading a model with custom code to ensure no malicious code has been contributed in a newer revision.
-2026-12-03 04:24:15,006 - GPU available: True (cuda), used: True
-2026-12-03 04:24:15,007 - TPU available: False, using: 0 TPU cores
-2026-12-03 04:24:15,007 - IPU available: False, using: 0 IPUs
-2026-12-03 04:24:15,007 - HPU available: False, using: 0 HPUs
-2026-12-03 04:24:15,037 - You are using a CUDA device ('NVIDIA GeForce RTX 3090') that has Tensor Cores. To properly utilize them, you should set `torch.set_float32_matmul_precision('medium' | 'high')` which will trade-off precision for performance. For more details, read https://pytorch.org/docs/stable/generated/torch.set_float32_matmul_precision.html#torch.set_float32_matmul_precision
-2026-12-03 04:24:21,434 - LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0]
-Testing: 0it [00:00, ?it/s]Testing:   0%|          | 0/265 [00:00<?, ?it/s]Testing DataLoader 0:   0%|          | 0/265 [00:00<?, ?it/s]Testing DataLoader 0:   0%|          | 1/265 [00:10<48:00, 10.91s/it]Testing DataLoader 0:   1%|          | 2/265 [00:11<24:11,  5.52s/it]Testing DataLoader 0:   1%|          | 3/265 [00:11<16:14,  3.72s/it]Testing DataLoader 0:   2%|▏         | 4/265 [00:11<12:14,  2.81s/it]Testing DataLoader 0:   2%|▏         | 5/265 [00:11<09:51,  2.27s/it]Testing DataLoader 0:   2%|▏         | 6/265 [00:11<08:15,  1.92s/it]Testing DataLoader 0:   3%|▎         | 7/265 [00:11<07:08,  1.66s/it]Testing DataLoader 0:   3%|▎         | 8/265 [00:11<06:15,  1.46s/it]Testing DataLoader 0:   3%|▎         | 9/265 [00:11<05:36,  1.31s/it]Testing DataLoader 0:   4%|▍         | 10/265 [00:11<05:04,  1.20s/it]Testing DataLoader 0:   4%|▍         | 11/265 [00:12<04:38,  1.10s/it]Testing DataLoader 0:   5%|▍         | 12/265 [00:12<04:16,  1.01s/it]Testing DataLoader 0:   5%|▍         | 13/265 [00:12<03:58,  1.06it/s]Testing DataLoader 0:   5%|▌         | 14/265 [00:12<03:42,  1.13it/s]Testing DataLoader 0:   6%|▌         | 15/265 [00:12<03:28,  1.20it/s]Testing DataLoader 0:   6%|▌         | 16/265 [00:12<03:16,  1.27it/s]Testing DataLoader 0:   6%|▋         | 17/265 [00:12<03:05,  1.33it/s]Testing DataLoader 0:   7%|▋         | 18/265 [00:12<02:56,  1.40it/s]Testing DataLoader 0:   7%|▋         | 19/265 [00:12<02:47,  1.47it/s]Testing DataLoader 0:   8%|▊         | 20/265 [00:13<02:40,  1.53it/s]Testing DataLoader 0:   8%|▊         | 21/265 [00:13<02:33,  1.59it/s]Testing DataLoader 0:   8%|▊         | 22/265 [00:13<02:27,  1.65it/s]Testing DataLoader 0:   9%|▊         | 23/265 [00:13<02:21,  1.71it/s]Testing DataLoader 0:   9%|▉         | 24/265 [00:13<02:16,  1.77it/s]Testing DataLoader 0:   9%|▉         | 25/265 [00:13<02:11,  1.83it/s]Testing DataLoader 0:  10%|▉         | 26/265 [00:13<02:06,  1.88it/s]Testing DataLoader 0:  10%|█         | 27/265 [00:13<02:02,  1.94it/s]Testing DataLoader 0:  11%|█         | 28/265 [00:14<01:59,  1.99it/s]Testing DataLoader 0:  11%|█         | 29/265 [00:14<01:55,  2.05it/s]Testing DataLoader 0:  11%|█▏        | 30/265 [00:14<01:51,  2.10it/s]Testing DataLoader 0:  12%|█▏        | 31/265 [00:14<01:48,  2.15it/s]Testing DataLoader 0:  12%|█▏        | 32/265 [00:14<01:45,  2.20it/s]Testing DataLoader 0:  12%|█▏        | 33/265 [00:14<01:42,  2.26it/s]Testing DataLoader 0:  13%|█▎        | 34/265 [00:14<01:40,  2.31it/s]Testing DataLoader 0:  13%|█▎        | 35/265 [00:14<01:37,  2.35it/s]Testing DataLoader 0:  14%|█▎        | 36/265 [00:14<01:35,  2.40it/s]Testing DataLoader 0:  14%|█▍        | 37/265 [00:15<01:32,  2.45it/s]Testing DataLoader 0:  14%|█▍        | 38/265 [00:15<01:30,  2.50it/s]Testing DataLoader 0:  15%|█▍        | 39/265 [00:15<01:28,  2.55it/s]Testing DataLoader 0:  15%|█▌        | 40/265 [00:15<01:26,  2.59it/s]Testing DataLoader 0:  15%|█▌        | 41/265 [00:15<01:24,  2.64it/s]Testing DataLoader 0:  16%|█▌        | 42/265 [00:15<01:23,  2.68it/s]Testing DataLoader 0:  16%|█▌        | 43/265 [00:15<01:21,  2.72it/s]Testing DataLoader 0:  17%|█▋        | 44/265 [00:15<01:19,  2.77it/s]Testing DataLoader 0:  17%|█▋        | 45/265 [00:15<01:18,  2.81it/s]Testing DataLoader 0:  17%|█▋        | 46/265 [00:16<01:16,  2.85it/s]Testing DataLoader 0:  18%|█▊        | 47/265 [00:16<01:15,  2.89it/s]Testing DataLoader 0:  18%|█▊        | 48/265 [00:16<01:14,  2.93it/s]Testing DataLoader 0:  18%|█▊        | 49/265 [00:16<01:12,  2.98it/s]Testing DataLoader 0:  19%|█▉        | 50/265 [00:16<01:11,  3.02it/s]Testing DataLoader 0:  19%|█▉        | 51/265 [00:16<01:10,  3.05it/s]Testing DataLoader 0:  20%|█▉        | 52/265 [00:16<01:08,  3.09it/s]Testing DataLoader 0:  20%|██        | 53/265 [00:16<01:07,  3.12it/s]Testing DataLoader 0:  20%|██        | 54/265 [00:17<01:06,  3.17it/s]Testing DataLoader 0:  21%|██        | 55/265 [00:17<01:05,  3.20it/s]Testing DataLoader 0:  21%|██        | 56/265 [00:17<01:04,  3.24it/s]Testing DataLoader 0:  22%|██▏       | 57/265 [00:17<01:03,  3.28it/s]Testing DataLoader 0:  22%|██▏       | 58/265 [00:17<01:02,  3.31it/s]Testing DataLoader 0:  22%|██▏       | 59/265 [00:17<01:01,  3.35it/s]Testing DataLoader 0:  23%|██▎       | 60/265 [00:17<01:00,  3.38it/s]Testing DataLoader 0:  23%|██▎       | 61/265 [00:17<00:59,  3.41it/s]Testing DataLoader 0:  23%|██▎       | 62/265 [00:17<00:58,  3.45it/s]Testing DataLoader 0:  24%|██▍       | 63/265 [00:18<00:57,  3.48it/s]Testing DataLoader 0:  24%|██▍       | 64/265 [00:18<00:57,  3.51it/s]Testing DataLoader 0:  25%|██▍       | 65/265 [00:18<00:56,  3.55it/s]Testing DataLoader 0:  25%|██▍       | 66/265 [00:18<00:55,  3.58it/s]Testing DataLoader 0:  25%|██▌       | 67/265 [00:18<00:54,  3.61it/s]Testing DataLoader 0:  26%|██▌       | 68/265 [00:18<00:54,  3.64it/s]Testing DataLoader 0:  26%|██▌       | 69/265 [00:18<00:53,  3.68it/s]Testing DataLoader 0:  26%|██▋       | 70/265 [00:18<00:52,  3.71it/s]Testing DataLoader 0:  27%|██▋       | 71/265 [00:19<00:51,  3.74it/s]Testing DataLoader 0:  27%|██▋       | 72/265 [00:19<00:51,  3.76it/s]Testing DataLoader 0:  28%|██▊       | 73/265 [00:19<00:50,  3.80it/s]Testing DataLoader 0:  28%|██▊       | 74/265 [00:19<00:49,  3.83it/s]Testing DataLoader 0:  28%|██▊       | 75/265 [00:19<00:49,  3.85it/s]Testing DataLoader 0:  29%|██▊       | 76/265 [00:19<00:48,  3.88it/s]Testing DataLoader 0:  29%|██▉       | 77/265 [00:19<00:47,  3.92it/s]Testing DataLoader 0:  29%|██▉       | 78/265 [00:19<00:47,  3.94it/s]Testing DataLoader 0:  30%|██▉       | 79/265 [00:19<00:46,  3.96it/s]Testing DataLoader 0:  30%|███       | 80/265 [00:20<00:46,  3.99it/s]Testing DataLoader 0:  31%|███       | 81/265 [00:20<00:45,  4.01it/s]Testing DataLoader 0:  31%|███       | 82/265 [00:20<00:45,  4.05it/s]Testing DataLoader 0:  31%|███▏      | 83/265 [00:20<00:44,  4.07it/s]Testing DataLoader 0:  32%|███▏      | 84/265 [00:20<00:44,  4.09it/s]Testing DataLoader 0:  32%|███▏      | 85/265 [00:20<00:43,  4.12it/s]Testing DataLoader 0:  32%|███▏      | 86/265 [00:20<00:43,  4.15it/s]Testing DataLoader 0:  33%|███▎      | 87/265 [00:20<00:42,  4.17it/s]Testing DataLoader 0:  33%|███▎      | 88/265 [00:20<00:42,  4.20it/s]Testing DataLoader 0:  34%|███▎      | 89/265 [00:21<00:41,  4.23it/s]Testing DataLoader 0:  34%|███▍      | 90/265 [00:21<00:41,  4.27it/s]Testing DataLoader 0:  34%|███▍      | 91/265 [00:21<00:40,  4.29it/s]Testing DataLoader 0:  35%|███▍      | 92/265 [00:21<00:40,  4.30it/s]Testing DataLoader 0:  35%|███▌      | 93/265 [00:21<00:39,  4.32it/s]Testing DataLoader 0:  35%|███▌      | 94/265 [00:21<00:39,  4.35it/s]Testing DataLoader 0:  36%|███▌      | 95/265 [00:21<00:38,  4.38it/s]Testing DataLoader 0:  36%|███▌      | 96/265 [00:21<00:38,  4.39it/s]Testing DataLoader 0:  37%|███▋      | 97/265 [00:21<00:38,  4.41it/s]Testing DataLoader 0:  37%|███▋      | 98/265 [00:22<00:37,  4.43it/s]Testing DataLoader 0:  37%|███▋      | 99/265 [00:22<00:37,  4.45it/s]Testing DataLoader 0:  38%|███▊      | 100/265 [00:22<00:36,  4.47it/s]Testing DataLoader 0:  38%|███▊      | 101/265 [00:22<00:36,  4.49it/s]Testing DataLoader 0:  38%|███▊      | 102/265 [00:22<00:36,  4.51it/s]Testing DataLoader 0:  39%|███▉      | 103/265 [00:22<00:35,  4.53it/s]Testing DataLoader 0:  39%|███▉      | 104/265 [00:22<00:35,  4.54it/s]Testing DataLoader 0:  40%|███▉      | 105/265 [00:23<00:35,  4.56it/s]Testing DataLoader 0:  40%|████      | 106/265 [00:23<00:34,  4.58it/s]Testing DataLoader 0:  40%|████      | 107/265 [00:23<00:34,  4.59it/s]Testing DataLoader 0:  41%|████      | 108/265 [00:23<00:34,  4.62it/s]Testing DataLoader 0:  41%|████      | 109/265 [00:23<00:33,  4.64it/s]Testing DataLoader 0:  42%|████▏     | 110/265 [00:23<00:33,  4.65it/s]Testing DataLoader 0:  42%|████▏     | 111/265 [00:23<00:32,  4.67it/s]Testing DataLoader 0:  42%|████▏     | 112/265 [00:23<00:32,  4.68it/s]Testing DataLoader 0:  43%|████▎     | 113/265 [00:24<00:32,  4.71it/s]Testing DataLoader 0:  43%|████▎     | 114/265 [00:24<00:31,  4.73it/s]Testing DataLoader 0:  43%|████▎     | 115/265 [00:24<00:31,  4.74it/s]Testing DataLoader 0:  44%|████▍     | 116/265 [00:24<00:31,  4.76it/s]Testing DataLoader 0:  44%|████▍     | 117/265 [00:24<00:30,  4.78it/s]Testing DataLoader 0:  45%|████▍     | 118/265 [00:24<00:30,  4.79it/s]Testing DataLoader 0:  45%|████▍     | 119/265 [00:24<00:30,  4.81it/s]Testing DataLoader 0:  45%|████▌     | 120/265 [00:24<00:30,  4.83it/s]Testing DataLoader 0:  46%|████▌     | 121/265 [00:24<00:29,  4.84it/s]Testing DataLoader 0:  46%|████▌     | 122/265 [00:25<00:29,  4.87it/s]Testing DataLoader 0:  46%|████▋     | 123/265 [00:25<00:29,  4.88it/s]Testing DataLoader 0:  47%|████▋     | 124/265 [00:25<00:28,  4.89it/s]Testing DataLoader 0:  47%|████▋     | 125/265 [00:25<00:28,  4.91it/s]Testing DataLoader 0:  48%|████▊     | 126/265 [00:25<00:28,  4.93it/s]Testing DataLoader 0:  48%|████▊     | 127/265 [00:25<00:27,  4.95it/s]Testing DataLoader 0:  48%|████▊     | 128/265 [00:25<00:27,  4.96it/s]Testing DataLoader 0:  49%|████▊     | 129/265 [00:25<00:27,  4.98it/s]Testing DataLoader 0:  49%|████▉     | 130/265 [00:26<00:27,  5.00it/s]Testing DataLoader 0:  49%|████▉     | 131/265 [00:26<00:26,  5.01it/s]Testing DataLoader 0:  50%|████▉     | 132/265 [00:26<00:26,  5.02it/s]Testing DataLoader 0:  50%|█████     | 133/265 [00:26<00:26,  5.04it/s]Testing DataLoader 0:  51%|█████     | 134/265 [00:26<00:25,  5.05it/s]Testing DataLoader 0:  51%|█████     | 135/265 [00:26<00:25,  5.06it/s]Testing DataLoader 0:  51%|█████▏    | 136/265 [00:26<00:25,  5.08it/s]Testing DataLoader 0:  52%|█████▏    | 137/265 [00:26<00:25,  5.10it/s]Testing DataLoader 0:  52%|█████▏    | 138/265 [00:27<00:24,  5.11it/s]Testing DataLoader 0:  52%|█████▏    | 139/265 [00:27<00:24,  5.12it/s]Testing DataLoader 0:  53%|█████▎    | 140/265 [00:27<00:24,  5.13it/s]Testing DataLoader 0:  53%|█████▎    | 141/265 [00:27<00:24,  5.15it/s]Testing DataLoader 0:  54%|█████▎    | 142/265 [00:27<00:23,  5.16it/s]Testing DataLoader 0:  54%|█████▍    | 143/265 [00:27<00:23,  5.17it/s]Testing DataLoader 0:  54%|█████▍    | 144/265 [00:27<00:23,  5.18it/s]Testing DataLoader 0:  55%|█████▍    | 145/265 [00:27<00:23,  5.19it/s]Testing DataLoader 0:  55%|█████▌    | 146/265 [00:28<00:22,  5.21it/s]Testing DataLoader 0:  55%|█████▌    | 147/265 [00:28<00:22,  5.23it/s]Testing DataLoader 0:  56%|█████▌    | 148/265 [00:28<00:22,  5.24it/s]Testing DataLoader 0:  56%|█████▌    | 149/265 [00:28<00:22,  5.25it/s]Testing DataLoader 0:  57%|█████▋    | 150/265 [00:28<00:21,  5.27it/s]Testing DataLoader 0:  57%|█████▋    | 151/265 [00:28<00:21,  5.28it/s]Testing DataLoader 0:  57%|█████▋    | 152/265 [00:28<00:21,  5.30it/s]Testing DataLoader 0:  58%|█████▊    | 153/265 [00:28<00:21,  5.31it/s]Testing DataLoader 0:  58%|█████▊    | 154/265 [00:28<00:20,  5.32it/s]Testing DataLoader 0:  58%|█████▊    | 155/265 [00:29<00:20,  5.33it/s]Testing DataLoader 0:  59%|█████▉    | 156/265 [00:29<00:20,  5.34it/s]Testing DataLoader 0:  59%|█████▉    | 157/265 [00:29<00:20,  5.34it/s]Testing DataLoader 0:  60%|█████▉    | 158/265 [00:29<00:19,  5.35it/s]Testing DataLoader 0:  60%|██████    | 159/265 [00:29<00:19,  5.37it/s]Testing DataLoader 0:  60%|██████    | 160/265 [00:29<00:19,  5.38it/s]Testing DataLoader 0:  61%|██████    | 161/265 [00:29<00:19,  5.39it/s]Testing DataLoader 0:  61%|██████    | 162/265 [00:29<00:19,  5.40it/s]Testing DataLoader 0:  62%|██████▏   | 163/265 [00:30<00:18,  5.41it/s]Testing DataLoader 0:  62%|██████▏   | 164/265 [00:30<00:18,  5.43it/s]Testing DataLoader 0:  62%|██████▏   | 165/265 [00:30<00:18,  5.44it/s]Testing DataLoader 0:  63%|██████▎   | 166/265 [00:30<00:18,  5.45it/s]Testing DataLoader 0:  63%|██████▎   | 167/265 [00:30<00:17,  5.47it/s]Testing DataLoader 0:  63%|██████▎   | 168/265 [00:30<00:17,  5.48it/s]Testing DataLoader 0:  64%|██████▍   | 169/265 [00:30<00:17,  5.49it/s]Testing DataLoader 0:  64%|██████▍   | 170/265 [00:30<00:17,  5.50it/s]Testing DataLoader 0:  65%|██████▍   | 171/265 [00:31<00:17,  5.51it/s]Testing DataLoader 0:  65%|██████▍   | 172/265 [00:31<00:16,  5.53it/s]Testing DataLoader 0:  65%|██████▌   | 173/265 [00:31<00:16,  5.54it/s]Testing DataLoader 0:  66%|██████▌   | 174/265 [00:31<00:16,  5.55it/s]Testing DataLoader 0:  66%|██████▌   | 175/265 [00:31<00:16,  5.56it/s]Testing DataLoader 0:  66%|██████▋   | 176/265 [00:31<00:15,  5.57it/s]Testing DataLoader 0:  67%|██████▋   | 177/265 [00:31<00:15,  5.58it/s]Testing DataLoader 0:  67%|██████▋   | 178/265 [00:31<00:15,  5.59it/s]Testing DataLoader 0:  68%|██████▊   | 179/265 [00:31<00:15,  5.61it/s]Testing DataLoader 0:  68%|██████▊   | 180/265 [00:32<00:15,  5.62it/s]Testing DataLoader 0:  68%|██████▊   | 181/265 [00:32<00:14,  5.63it/s]Testing DataLoader 0:  69%|██████▊   | 182/265 [00:32<00:14,  5.63it/s]Testing DataLoader 0:  69%|██████▉   | 183/265 [00:32<00:14,  5.64it/s]Testing DataLoader 0:  69%|██████▉   | 184/265 [00:32<00:14,  5.65it/s]Testing DataLoader 0:  70%|██████▉   | 185/265 [00:32<00:14,  5.67it/s]Testing DataLoader 0:  70%|███████   | 186/265 [00:32<00:13,  5.68it/s]Testing DataLoader 0:  71%|███████   | 187/265 [00:32<00:13,  5.68it/s]Testing DataLoader 0:  71%|███████   | 188/265 [00:33<00:13,  5.69it/s]Testing DataLoader 0:  71%|███████▏  | 189/265 [00:33<00:13,  5.71it/s]Testing DataLoader 0:  72%|███████▏  | 190/265 [00:33<00:13,  5.71it/s]Testing DataLoader 0:  72%|███████▏  | 191/265 [00:33<00:12,  5.72it/s]Testing DataLoader 0:  72%|███████▏  | 192/265 [00:33<00:12,  5.73it/s]Testing DataLoader 0:  73%|███████▎  | 193/265 [00:33<00:12,  5.75it/s]Testing DataLoader 0:  73%|███████▎  | 194/265 [00:33<00:12,  5.76it/s]Testing DataLoader 0:  74%|███████▎  | 195/265 [00:33<00:12,  5.76it/s]Testing DataLoader 0:  74%|███████▍  | 196/265 [00:33<00:11,  5.77it/s]Testing DataLoader 0:  74%|███████▍  | 197/265 [00:34<00:11,  5.79it/s]Testing DataLoader 0:  75%|███████▍  | 198/265 [00:34<00:11,  5.80it/s]Testing DataLoader 0:  75%|███████▌  | 199/265 [00:34<00:11,  5.80it/s]Testing DataLoader 0:  75%|███████▌  | 200/265 [00:34<00:11,  5.81it/s]Testing DataLoader 0:  76%|███████▌  | 201/265 [00:34<00:10,  5.83it/s]Testing DataLoader 0:  76%|███████▌  | 202/265 [00:34<00:10,  5.84it/s]Testing DataLoader 0:  77%|███████▋  | 203/265 [00:34<00:10,  5.84it/s]Testing DataLoader 0:  77%|███████▋  | 204/265 [00:34<00:10,  5.86it/s]Testing DataLoader 0:  77%|███████▋  | 205/265 [00:34<00:10,  5.87it/s]Testing DataLoader 0:  78%|███████▊  | 206/265 [00:35<00:10,  5.87it/s]Testing DataLoader 0:  78%|███████▊  | 207/265 [00:35<00:09,  5.88it/s]Testing DataLoader 0:  78%|███████▊  | 208/265 [00:35<00:09,  5.89it/s]Testing DataLoader 0:  79%|███████▉  | 209/265 [00:35<00:09,  5.90it/s]Testing DataLoader 0:  79%|███████▉  | 210/265 [00:35<00:09,  5.91it/s]Testing DataLoader 0:  80%|███████▉  | 211/265 [00:35<00:09,  5.91it/s]Testing DataLoader 0:  80%|████████  | 212/265 [00:35<00:08,  5.92it/s]Testing DataLoader 0:  80%|████████  | 213/265 [00:35<00:08,  5.94it/s]Testing DataLoader 0:  81%|████████  | 214/265 [00:36<00:08,  5.94it/s]Testing DataLoader 0:  81%|████████  | 215/265 [00:36<00:08,  5.95it/s]Testing DataLoader 0:  82%|████████▏ | 216/265 [00:36<00:08,  5.96it/s]Testing DataLoader 0:  82%|████████▏ | 217/265 [00:36<00:08,  5.97it/s]Testing DataLoader 0:  82%|████████▏ | 218/265 [00:36<00:07,  5.98it/s]Testing DataLoader 0:  83%|████████▎ | 219/265 [00:36<00:07,  5.98it/s]Testing DataLoader 0:  83%|████████▎ | 220/265 [00:36<00:07,  6.00it/s]Testing DataLoader 0:  83%|████████▎ | 221/265 [00:36<00:07,  6.01it/s]Testing DataLoader 0:  84%|████████▍ | 222/265 [00:36<00:07,  6.01it/s]Testing DataLoader 0:  84%|████████▍ | 223/265 [00:37<00:06,  6.02it/s]Testing DataLoader 0:  85%|████████▍ | 224/265 [00:37<00:06,  6.03it/s]Testing DataLoader 0:  85%|████████▍ | 225/265 [00:37<00:06,  6.04it/s]Testing DataLoader 0:  85%|████████▌ | 226/265 [00:37<00:06,  6.05it/s]Testing DataLoader 0:  86%|████████▌ | 227/265 [00:37<00:06,  6.05it/s]Testing DataLoader 0:  86%|████████▌ | 228/265 [00:37<00:06,  6.07it/s]Testing DataLoader 0:  86%|████████▋ | 229/265 [00:37<00:05,  6.07it/s]Testing DataLoader 0:  87%|████████▋ | 230/265 [00:37<00:05,  6.08it/s]Testing DataLoader 0:  87%|████████▋ | 231/265 [00:37<00:05,  6.08it/s]Testing DataLoader 0:  88%|████████▊ | 232/265 [00:38<00:05,  6.09it/s]Testing DataLoader 0:  88%|████████▊ | 233/265 [00:38<00:05,  6.10it/s]Testing DataLoader 0:  88%|████████▊ | 234/265 [00:38<00:05,  6.11it/s]Testing DataLoader 0:  89%|████████▊ | 235/265 [00:38<00:04,  6.11it/s]Testing DataLoader 0:  89%|████████▉ | 236/265 [00:38<00:04,  6.12it/s]Testing DataLoader 0:  89%|████████▉ | 237/265 [00:38<00:04,  6.13it/s]Testing DataLoader 0:  90%|████████▉ | 238/265 [00:38<00:04,  6.14it/s]Testing DataLoader 0:  90%|█████████ | 239/265 [00:38<00:04,  6.14it/s]Testing DataLoader 0:  91%|█████████ | 240/265 [00:39<00:04,  6.15it/s]Testing DataLoader 0:  91%|█████████ | 241/265 [00:39<00:03,  6.15it/s]Testing DataLoader 0:  91%|█████████▏| 242/265 [00:39<00:03,  6.16it/s]Testing DataLoader 0:  92%|█████████▏| 243/265 [00:39<00:03,  6.17it/s]Testing DataLoader 0:  92%|█████████▏| 244/265 [00:39<00:03,  6.18it/s]Testing DataLoader 0:  92%|█████████▏| 245/265 [00:39<00:03,  6.18it/s]Testing DataLoader 0:  93%|█████████▎| 246/265 [00:39<00:03,  6.19it/s]Testing DataLoader 0:  93%|█████████▎| 247/265 [00:39<00:02,  6.20it/s]Testing DataLoader 0:  94%|█████████▎| 248/265 [00:39<00:02,  6.21it/s]Testing DataLoader 0:  94%|█████████▍| 249/265 [00:40<00:02,  6.22it/s]Testing DataLoader 0:  94%|█████████▍| 250/265 [00:40<00:02,  6.22it/s]Testing DataLoader 0:  95%|█████████▍| 251/265 [00:40<00:02,  6.23it/s]Testing DataLoader 0:  95%|█████████▌| 252/265 [00:40<00:02,  6.23it/s]Testing DataLoader 0:  95%|█████████▌| 253/265 [00:40<00:01,  6.24it/s]Testing DataLoader 0:  96%|█████████▌| 254/265 [00:40<00:01,  6.25it/s]Testing DataLoader 0:  96%|█████████▌| 255/265 [00:40<00:01,  6.26it/s]Testing DataLoader 0:  97%|█████████▋| 256/265 [00:40<00:01,  6.26it/s]Testing DataLoader 0:  97%|█████████▋| 257/265 [00:40<00:01,  6.27it/s]Testing DataLoader 0:  97%|█████████▋| 258/265 [00:41<00:01,  6.28it/s]Testing DataLoader 0:  98%|█████████▊| 259/265 [00:41<00:00,  6.28it/s]Testing DataLoader 0:  98%|█████████▊| 260/265 [00:41<00:00,  6.29it/s]Testing DataLoader 0:  98%|█████████▊| 261/265 [00:41<00:00,  6.29it/s]Testing DataLoader 0:  99%|█████████▉| 262/265 [00:41<00:00,  6.31it/s]Testing DataLoader 0:  99%|█████████▉| 263/265 [00:41<00:00,  6.31it/s]Testing DataLoader 0: 100%|█████████▉| 264/265 [00:41<00:00,  6.31it/s]Testing DataLoader 0: 100%|██████████| 265/265 [00:41<00:00,  6.32it/s]                                                                       {'test_loss': 0.21286016702651978, 'test_acc': 0.9673535823822021, 'test_dice': 0.8669878244400024, 'test_MIoU': 0.7652060389518738}
-Testing DataLoader 0: 100%|██████████| 265/265 [00:41<00:00,  6.32it/s]Testing DataLoader 0: 100%|██████████| 265/265 [00:41<00:00,  6.31it/s]
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-       Test metric             DataLoader 0
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-        test_MIoU           0.7652060389518738
-        test_acc            0.9673535823822021
-        test_dice           0.8669878244400024
-        test_loss           0.21286016702651978
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-Wrote /root/LG_Med/outputs/runs/1203_0255_ssl_pct50/eval/metrics.json {'test_loss': 0.21286016702651978, 'test_acc': 0.9673535823822021, 'test_dice': 0.8669878244400024, 'test_MIoU': 0.7652060389518738}
-[done] ssl_pct50
