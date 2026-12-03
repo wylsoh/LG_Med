@@ -1,0 +1,582 @@
+{
+  "config": {
+    "n": 2113,
+    "ckpt": "./save_model/base_pct100_best.ckpt",
+    "device": "cuda",
+    "enriched_csv": "./data/qata_prompt_enriched/test.csv",
+    "ssl_csv": "./data/qata_prompt_enriched/test_ssl_v0.csv",
+    "note": "Inference-only text swap on a frozen ckpt (not paper-style retrain). Dice/IoU are per-image means."
+  },
+  "summary": {
+    "no_text": {
+      "name": "no_text",
+      "dice_mean": 0.6899168429598804,
+      "iou_mean": 0.5603071658068492,
+      "n": 2113,
+      "prompt_metrics": {}
+    },
+    "nature": {
+      "name": "nature",
+      "dice_mean": 0.749897740507653,
+      "iou_mean": 0.632974564502745,
+      "n": 2113,
+      "prompt_metrics": {}
+    },
+    "quantity": {
+      "name": "quantity",
+      "dice_mean": 0.7630616086819979,
+      "iou_mean": 0.6497700093723943,
+      "n": 2113,
+      "prompt_metrics": {}
+    },
+    "nature_quantity": {
+      "name": "nature_quantity",
+      "dice_mean": 0.7209413851296321,
+      "iou_mean": 0.5975122349422501,
+      "n": 2113,
+      "prompt_metrics": {}
+    },
+    "location": {
+      "name": "location",
+      "dice_mean": 0.7870737450681146,
+      "iou_mean": 0.6824276874897993,
+      "n": 2113,
+      "prompt_metrics": {}
+    },
+    "full": {
+      "name": "full",
+      "dice_mean": 0.8413952040010122,
+      "iou_mean": 0.7563810108610779,
+      "n": 2113,
+      "prompt_metrics": {}
+    },
+    "mask_classic": {
+      "name": "mask_classic",
+      "dice_mean": 0.8292563444574271,
+      "iou_mean": 0.7370193775118152,
+      "n": 2113,
+      "prompt_metrics": {}
+    },
+    "mask_rich": {
+      "name": "mask_rich",
+      "dice_mean": 0.8132756083993661,
+      "iou_mean": 0.7175192135284266,
+      "n": 2113,
+      "prompt_metrics": {}
+    },
+    "ssl": {
+      "name": "ssl",
+      "dice_mean": 0.7137784063360992,
+      "iou_mean": 0.5959925727065767,
+      "n": 2113,
+      "prompt_metrics": {}
+    }
+  },
+  "paper_table3_proxy": {
+    "no_text": {
+      "name": "no_text",
+      "dice_mean": 0.6899168429598804,
+      "iou_mean": 0.5603071658068492,
+      "n": 2113,
+      "prompt_metrics": {}
+    },
+    "nature_quantity": {
+      "name": "nature_quantity",
+      "dice_mean": 0.7209413851296321,
+      "iou_mean": 0.5975122349422501,
+      "n": 2113,
+      "prompt_metrics": {}
+    },
+    "location": {
+      "name": "location",
+      "dice_mean": 0.7870737450681146,
+      "iou_mean": 0.6824276874897993,
+      "n": 2113,
+      "prompt_metrics": {}
+    },
+    "full": {
+      "name": "full",
+      "dice_mean": 0.8413952040010122,
+      "iou_mean": 0.7563810108610779,
+      "n": 2113,
+      "prompt_metrics": {}
+    }
+  },
+  "pair_improvements": {
+    "location_vs_no_text": {
+      "mean_delta_dice": 0.09715690210823419,
+      "improve_mean": 0.7870737450681146,
+      "baseline_mean": 0.6899168429598804,
+      "top": [
+        {
+          "image": "mask_sub-S09421_ses-E16230_run-1_bp-chest_vp-ap_cr.png",
+          "delta_dice": 0.8161888699823935,
+          "dice_improve": 0.8161888701724352,
+          "dice_baseline": 1.9004180916190766e-10,
+          "prompt_improve": "all right lung.",
+          "prompt_baseline": "",
+          "prompt_full": "Bilateral pulmonary infection, two infected areas, all right lung.",
+          "prompt_classic": "Unilateral pulmonary infection, one infected area, upper middle right lung.",
+          "prompt_rich": "Moderate unilateral pulmonary infection, one infected area, upper middle right lung."
+        },
+        {
+          "image": "mask_sub-S09615_ses-E24891_run-1_bp-chest_vp-pa_dx.png",
+          "delta_dice": 0.6857295938299577,
+          "dice_improve": 0.7059080963444402,
+          "dice_baseline": 0.020178502514482537,
+          "prompt_improve": "middle left lung and lower right lung.",
+          "prompt_baseline": "",
+          "prompt_full": "Bilateral pulmonary infection, two infected areas, middle left lung and lower right lung.",
+          "prompt_classic": "Bilateral pulmonary infection, two infected areas, upper left lung and middle right lung.",
+          "prompt_rich": "Moderate bilateral pulmonary infection, two infected areas, upper left lung and middle right lung."
+        },
+        {
+          "image": "mask_sub-S08047_ses-E17934_run-1_bp-chest_vp-ap_dx.png",
+          "delta_dice": 0.5925464689876161,
+          "dice_improve": 0.928620129022467,
+          "dice_baseline": 0.3360736600348509,
+          "prompt_improve": "all left lung and all right lung.",
+          "prompt_baseline": "",
+          "prompt_full": "Bilateral pulmonary infection, two infected areas, all left lung and all right lung.",
+          "prompt_classic": "Bilateral pulmonary infection, two infected areas, all left lung and upper middle right lung.",
+          "prompt_rich": "Extensive bilateral pulmonary infection, two infected areas, all left lung and upper middle right lung."
+        },
+        {
+          "image": "mask_sub-S09765_ses-E24590_run-1_bp-chest_vp-ap_dx.png",
+          "delta_dice": 0.5867692037808341,
+          "dice_improve": 0.8972860667512474,
+          "dice_baseline": 0.31051686297041337,
+          "prompt_improve": "all leff lung and all right lung.",
+          "prompt_baseline": "",
+          "prompt_full": "Bilateral pulmonary infection, two infected areas, all leff lung and all right lung.",
+          "prompt_classic": "Bilateral pulmonary infection, two infected areas, upper middle left lung and upper middle right lung.",
+          "prompt_rich": "Extensive bilateral pulmonary infection, two infected areas, upper middle left lung and upper middle right lung."
+        },
+        {
+          "image": "mask_sub-S09377_ses-E20007_run-1_bp-chest_vp-ap_cr.png",
+          "delta_dice": 0.5757981589070944,
+          "dice_improve": 0.7768693680386185,
+          "dice_baseline": 0.20107120913152415,
+          "prompt_improve": "all left lung.",
+          "prompt_baseline": "",
+          "prompt_full": "Unilateral pulmonary infection, one infected area, all left lung.",
+          "prompt_classic": "Bilateral pulmonary infection, one infected area, all left lung and upper middle right lung.",
+          "prompt_rich": "Extensive bilateral pulmonary infection, one infected area, all left lung and upper middle right lung."
+        },
+        {
+          "image": "mask_sub-S09379_ses-E16179_run-1_bp-chest_vp-ap_cr.png",
+          "delta_dice": 0.5752557517324064,
+          "dice_improve": 0.8547107757857075,
+          "dice_baseline": 0.2794550240533012,
+          "prompt_improve": "upper middle left lung and all right lung.",
+          "prompt_baseline": "",
+          "prompt_full": "Bilateral pulmonary infection, two infected areas, upper middle left lung and all right lung.",
+          "prompt_classic": "Bilateral pulmonary infection, two infected areas, all left lung and all right lung.",
+          "prompt_rich": "Extensive bilateral pulmonary infection, two infected areas, all left lung and all right lung."
+        },
+        {
+          "image": "mask_sub-S09842_ses-E16879_run-1_bp-chest_vp-ap_dx.png",
+          "delta_dice": 0.5366124397601111,
+          "dice_improve": 0.8602850062066074,
+          "dice_baseline": 0.3236725664464964,
+          "prompt_improve": "all left lung.",
+          "prompt_baseline": "",
+          "prompt_full": "Unilateral pulmonary infection, one infected area, all left lung.",
+          "prompt_classic": "Unilateral pulmonary infection, one infected area, upper middle left lung.",
+          "prompt_rich": "Extensive unilateral pulmonary infection, one infected area, upper middle left lung."
+        },
+        {
+          "image": "mask_sub-S09468_ses-E21004_acq-2_run-1_bp-chest_vp-ap_dx.png",
+          "delta_dice": 0.5264193249885045,
+          "dice_improve": 0.715045801123633,
+          "dice_baseline": 0.18862647613512845,
+          "prompt_improve": "all left lung and all right lung.",
+          "prompt_baseline": "",
+          "prompt_full": "Bilateral pulmonary infection, two infected areas, all left lung and all right lung.",
+          "prompt_classic": "Bilateral pulmonary infection, two infected areas, upper middle left lung and upper middle right lung.",
+          "prompt_rich": "Extensive bilateral pulmonary infection, two infected areas, upper middle left lung and upper middle right lung."
+        }
+      ]
+    },
+    "full_vs_nature_quantity": {
+      "mean_delta_dice": 0.12045381887138004,
+      "improve_mean": 0.8413952040010122,
+      "baseline_mean": 0.7209413851296321,
+      "top": [
+        {
+          "image": "mask_sub-S09858_ses-E16913_run-1_bp-chest_vp-pa_dx.png",
+          "delta_dice": 0.8946700504207571,
+          "dice_improve": 0.894670050828255,
+          "dice_baseline": 4.0749796234413287e-10,
+          "prompt_improve": "Unilateral pulmonary infection, one infected area, lower right lung.",
+          "prompt_baseline": "Unilateral pulmonary infection, one infected area.",
+          "prompt_full": "Unilateral pulmonary infection, one infected area, lower right lung.",
+          "prompt_classic": "Unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_rich": "Focal unilateral pulmonary infection, one infected area, middle right lung."
+        },
+        {
+          "image": "mask_sub-S09979_ses-E21817_run-1_bp-chest_vp-ap_cr.png",
+          "delta_dice": 0.8248780898542785,
+          "dice_improve": 0.9746285059021154,
+          "dice_baseline": 0.1497504160478369,
+          "prompt_improve": "Bilateral pulmonary infection, two infected areas, all left lung and all right lung.",
+          "prompt_baseline": "Bilateral pulmonary infection, two infected areas.",
+          "prompt_full": "Bilateral pulmonary infection, two infected areas, all left lung and all right lung.",
+          "prompt_classic": "Bilateral pulmonary infection, two infected areas, upper middle left lung and all right lung.",
+          "prompt_rich": "Extensive bilateral pulmonary infection, two infected areas, upper middle left lung and all right lung."
+        },
+        {
+          "image": "mask_sub-S09999_ses-E17197_run-1_bp-chest_vp-ap_dx.png",
+          "delta_dice": 0.819166374025611,
+          "dice_improve": 0.8384223919602911,
+          "dice_baseline": 0.01925601793468008,
+          "prompt_improve": "Unilateral pulmonary infection, one infected area, lower right lung.",
+          "prompt_baseline": "Unilateral pulmonary infection, one infected area.",
+          "prompt_full": "Unilateral pulmonary infection, one infected area, lower right lung.",
+          "prompt_classic": "Unilateral pulmonary infection, one infected area, middle lower right lung.",
+          "prompt_rich": "Focal unilateral pulmonary infection, one infected area, middle lower right lung."
+        },
+        {
+          "image": "mask_sub-S09787_ses-E16775_run-1_bp-chest_vp-ap_dx.png",
+          "delta_dice": 0.7874622955542353,
+          "dice_improve": 0.841342988912875,
+          "dice_baseline": 0.0538806933586397,
+          "prompt_improve": "Unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_baseline": "Unilateral pulmonary infection, one infected area.",
+          "prompt_full": "Unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_classic": "Unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_rich": "Focal unilateral pulmonary infection, one infected area, middle right lung."
+        },
+        {
+          "image": "mask_sub-S09377_ses-E20007_run-1_bp-chest_vp-ap_cr.png",
+          "delta_dice": 0.786446667364267,
+          "dice_improve": 0.9345077720241187,
+          "dice_baseline": 0.14806110465985167,
+          "prompt_improve": "Unilateral pulmonary infection, one infected area, all left lung.",
+          "prompt_baseline": "Unilateral pulmonary infection, one infected area.",
+          "prompt_full": "Unilateral pulmonary infection, one infected area, all left lung.",
+          "prompt_classic": "Bilateral pulmonary infection, one infected area, all left lung and upper middle right lung.",
+          "prompt_rich": "Extensive bilateral pulmonary infection, one infected area, all left lung and upper middle right lung."
+        },
+        {
+          "image": "mask_sub-S09421_ses-E16230_run-1_bp-chest_vp-ap_cr.png",
+          "delta_dice": 0.7825819476371488,
+          "dice_improve": 0.8033573141701158,
+          "dice_baseline": 0.020775366532966914,
+          "prompt_improve": "Bilateral pulmonary infection, two infected areas, all right lung.",
+          "prompt_baseline": "Bilateral pulmonary infection, two infected areas.",
+          "prompt_full": "Bilateral pulmonary infection, two infected areas, all right lung.",
+          "prompt_classic": "Unilateral pulmonary infection, one infected area, upper middle right lung.",
+          "prompt_rich": "Moderate unilateral pulmonary infection, one infected area, upper middle right lung."
+        },
+        {
+          "image": "mask_sub-S09816_ses-E16839_run-1_bp-chest_vp-pa_cr.png",
+          "delta_dice": 0.7784276692408365,
+          "dice_improve": 0.8903061224839585,
+          "dice_baseline": 0.1118784532431219,
+          "prompt_improve": "Unilateral pulmonary infection, one infected area, lower right lung.",
+          "prompt_baseline": "Unilateral pulmonary infection, one infected area.",
+          "prompt_full": "Unilateral pulmonary infection, one infected area, lower right lung.",
+          "prompt_classic": "Unilateral pulmonary infection, one infected area, middle lower right lung.",
+          "prompt_rich": "Focal unilateral pulmonary infection, one infected area, middle lower right lung."
+        },
+        {
+          "image": "mask_sub-S09640_ses-E21642_run-1_bp-chest_vp-pa_dx.png",
+          "delta_dice": 0.7700650755515529,
+          "dice_improve": 0.7700650760466025,
+          "dice_baseline": 4.95049504705421e-10,
+          "prompt_improve": "Unilateral pulmonary infection, one infected area, lower right lung.",
+          "prompt_baseline": "Unilateral pulmonary infection, one infected area.",
+          "prompt_full": "Unilateral pulmonary infection, one infected area, lower right lung.",
+          "prompt_classic": "Unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_rich": "Focal unilateral pulmonary infection, one infected area, middle right lung."
+        }
+      ]
+    },
+    "full_vs_location": {
+      "mean_delta_dice": 0.054321458932897554,
+      "improve_mean": 0.8413952040010122,
+      "baseline_mean": 0.7870737450681146,
+      "top": [
+        {
+          "image": "mask_sub-S09562_ses-E16411_run-2_bp-chest_vp-ap_cr.png",
+          "delta_dice": 0.6529148841366729,
+          "dice_improve": 0.8756397842197206,
+          "dice_baseline": 0.2227249000830477,
+          "prompt_improve": "Bilateral pulmonary infection, two infected areas, all left lung and lower right lung.",
+          "prompt_baseline": "all left lung and lower right lung.",
+          "prompt_full": "Bilateral pulmonary infection, two infected areas, all left lung and lower right lung.",
+          "prompt_classic": "Bilateral pulmonary infection, two infected areas, upper middle left lung and middle right lung.",
+          "prompt_rich": "Moderate bilateral pulmonary infection, two infected areas, upper middle left lung and middle right lung."
+        },
+        {
+          "image": "mask_sub-S09776_ses-E16762_run-1_bp-chest_vp-pa_cr.png",
+          "delta_dice": 0.5298133039740809,
+          "dice_improve": 0.7458100562209357,
+          "dice_baseline": 0.21599675224685475,
+          "prompt_improve": "Unilateral pulmonary infection, one infected area, lower right lung.",
+          "prompt_baseline": "lower right lung.",
+          "prompt_full": "Unilateral pulmonary infection, one infected area, lower right lung.",
+          "prompt_classic": "Unilateral pulmonary infection, one infected area, middle lower right lung.",
+          "prompt_rich": "Focal unilateral pulmonary infection, one infected area, middle lower right lung."
+        },
+        {
+          "image": "mask_sub-S09555_ses-E20249_run-1_bp-chest_vp-ap_dx.png",
+          "delta_dice": 0.5295559354050486,
+          "dice_improve": 0.7969592504378185,
+          "dice_baseline": 0.2674033150327698,
+          "prompt_improve": "Bilateral pulmonary infection, two infected areas, lower left lung and all right lung.",
+          "prompt_baseline": "lower left lung and all right lung.",
+          "prompt_full": "Bilateral pulmonary infection, two infected areas, lower left lung and all right lung.",
+          "prompt_classic": "Bilateral pulmonary infection, two infected areas, middle lower left lung and all right lung.",
+          "prompt_rich": "Extensive bilateral pulmonary infection, two infected areas, middle lower left lung and all right lung."
+        },
+        {
+          "image": "mask_sub-S09858_ses-E16913_run-1_bp-chest_vp-pa_dx.png",
+          "delta_dice": 0.524260539433383,
+          "dice_improve": 0.894670050828255,
+          "dice_baseline": 0.37040951139487205,
+          "prompt_improve": "Unilateral pulmonary infection, one infected area, lower right lung.",
+          "prompt_baseline": "lower right lung.",
+          "prompt_full": "Unilateral pulmonary infection, one infected area, lower right lung.",
+          "prompt_classic": "Unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_rich": "Focal unilateral pulmonary infection, one infected area, middle right lung."
+        },
+        {
+          "image": "mask_sub-S09340_ses-E17621_run-1_bp-chest_vp-ap_cr.png",
+          "delta_dice": 0.5150465272046859,
+          "dice_improve": 0.7647720175184545,
+          "dice_baseline": 0.24972549031376856,
+          "prompt_improve": "Bilateral pulmonary infection, two infected areas, upper left lung and upper middle right lung.",
+          "prompt_baseline": "upper left lung and upper middle right lung.",
+          "prompt_full": "Bilateral pulmonary infection, two infected areas, upper left lung and upper middle right lung.",
+          "prompt_classic": "Unilateral pulmonary infection, two infected areas, upper middle right lung.",
+          "prompt_rich": "Moderate unilateral pulmonary infection, two infected areas, upper middle right lung."
+        },
+        {
+          "image": "mask_sub-S09999_ses-E17197_run-1_bp-chest_vp-ap_dx.png",
+          "delta_dice": 0.5021778503145474,
+          "dice_improve": 0.8384223919602911,
+          "dice_baseline": 0.3362445416457437,
+          "prompt_improve": "Unilateral pulmonary infection, one infected area, lower right lung.",
+          "prompt_baseline": "lower right lung.",
+          "prompt_full": "Unilateral pulmonary infection, one infected area, lower right lung.",
+          "prompt_classic": "Unilateral pulmonary infection, one infected area, middle lower right lung.",
+          "prompt_rich": "Focal unilateral pulmonary infection, one infected area, middle lower right lung."
+        },
+        {
+          "image": "mask_sub-S09680_ses-E17869_run-1_bp-chest_vp-ap_cr.png",
+          "delta_dice": 0.5004509056656319,
+          "dice_improve": 0.914642092529338,
+          "dice_baseline": 0.4141911868637061,
+          "prompt_improve": "Bilateral pulmonary infection, two infected areas, all left lung and all right lung.",
+          "prompt_baseline": "all left lung and all right lung.",
+          "prompt_full": "Bilateral pulmonary infection, two infected areas, all left lung and all right lung.",
+          "prompt_classic": "Bilateral pulmonary infection, two infected areas, upper middle left lung and all right lung.",
+          "prompt_rich": "Extensive bilateral pulmonary infection, two infected areas, upper middle left lung and all right lung."
+        },
+        {
+          "image": "mask_sub-S09790_ses-E22140_run-1_bp-chest_vp-ap_dx.png",
+          "delta_dice": 0.49821281251587773,
+          "dice_improve": 0.7489574647631714,
+          "dice_baseline": 0.25074465224729364,
+          "prompt_improve": "Unilateral pulmonary infection, one infected area, lower right lung.",
+          "prompt_baseline": "lower right lung.",
+          "prompt_full": "Unilateral pulmonary infection, one infected area, lower right lung.",
+          "prompt_classic": "Unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_rich": "Focal unilateral pulmonary infection, one infected area, middle right lung."
+        }
+      ]
+    },
+    "mask_classic_vs_full": {
+      "mean_delta_dice": -0.012138859543585115,
+      "improve_mean": 0.8292563444574271,
+      "baseline_mean": 0.8413952040010122,
+      "top": [
+        {
+          "image": "mask_sub-S09397_ses-E23382_acq-1_run-1_bp-chest_vp-pa_dx.png",
+          "delta_dice": 0.8107049604817429,
+          "dice_improve": 0.8107049609590699,
+          "dice_baseline": 4.77326968745906e-10,
+          "prompt_improve": "Unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_baseline": "Unilateral pulmonary infection ,one infected area, middle left lung.",
+          "prompt_full": "Unilateral pulmonary infection ,one infected area, middle left lung.",
+          "prompt_classic": "Unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_rich": "Focal unilateral pulmonary infection, one infected area, middle right lung."
+        },
+        {
+          "image": "mask_sub-S09594_ses-E18157_run-1_bp-chest_vp-ap_dx.png",
+          "delta_dice": 0.729729729209414,
+          "dice_improve": 0.729729729881909,
+          "dice_baseline": 6.724949558355783e-10,
+          "prompt_improve": "Unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_baseline": "Unilateral pulmonary infection, one infected area, lower left lung.",
+          "prompt_full": "Unilateral pulmonary infection, one infected area, lower left lung.",
+          "prompt_classic": "Unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_rich": "Focal unilateral pulmonary infection, one infected area, middle right lung."
+        },
+        {
+          "image": "mask_sub-S09397_ses-E18638_acq-1_run-1_bp-chest_vp-pa_dx.png",
+          "delta_dice": 0.7068965509106957,
+          "dice_improve": 0.7068965521452636,
+          "dice_baseline": 1.23456789971041e-09,
+          "prompt_improve": "Unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_baseline": "Unilateral pulmonary infection ,one infected area, middle left lung.",
+          "prompt_full": "Unilateral pulmonary infection ,one infected area, middle left lung.",
+          "prompt_classic": "Unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_rich": "Focal unilateral pulmonary infection, one infected area, middle right lung."
+        },
+        {
+          "image": "mask_sub-S09357_ses-E17835_run-1_bp-chest_cr.png",
+          "delta_dice": 0.6612674274262903,
+          "dice_improve": 0.7075812274989208,
+          "dice_baseline": 0.04631380007263053,
+          "prompt_improve": "Unilateral pulmonary infection, one infected area, upper left lung.",
+          "prompt_baseline": "Unilateral pulmonary infection, one infected area, middle left lung.",
+          "prompt_full": "Unilateral pulmonary infection, one infected area, middle left lung.",
+          "prompt_classic": "Unilateral pulmonary infection, one infected area, upper left lung.",
+          "prompt_rich": "Moderate unilateral pulmonary infection, one infected area, upper left lung."
+        },
+        {
+          "image": "mask_sub-S09397_ses-E16200_acq-1_run-1_bp-chest_vp-ll_dx.png",
+          "delta_dice": 0.650602409064622,
+          "dice_improve": 0.6506024101062886,
+          "dice_baseline": 1.0416666655815972e-09,
+          "prompt_improve": "Unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_baseline": "Unilateral pulmonary infection ,one infected area, middle left lung.",
+          "prompt_full": "Unilateral pulmonary infection ,one infected area, middle left lung.",
+          "prompt_classic": "Unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_rich": "Focal unilateral pulmonary infection, one infected area, middle right lung."
+        },
+        {
+          "image": "mask_sub-S09398_ses-E23350_run-1_bp-chest_vp-ap_cr.png",
+          "delta_dice": 0.6440957049222646,
+          "dice_improve": 0.9126691267449759,
+          "dice_baseline": 0.2685734218227113,
+          "prompt_improve": "Unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_baseline": "Unilateral pulmonary infection, one infected area, upper lower left lung and all right lung.",
+          "prompt_full": "Unilateral pulmonary infection, one infected area, upper lower left lung and all right lung.",
+          "prompt_classic": "Unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_rich": "Focal unilateral pulmonary infection, one infected area, middle right lung."
+        },
+        {
+          "image": "mask_sub-S09357_ses-E18805_run-1_bp-chest_vp-pa_cr.png",
+          "delta_dice": 0.5656908704125859,
+          "dice_improve": 0.5866454691627006,
+          "dice_baseline": 0.02095459875011463,
+          "prompt_improve": "Unilateral pulmonary infection, one infected area, upper left lung.",
+          "prompt_baseline": "Unilateral pulmonary infection, one infected area, middle left lung.",
+          "prompt_full": "Unilateral pulmonary infection, one infected area, middle left lung.",
+          "prompt_classic": "Unilateral pulmonary infection, one infected area, upper left lung.",
+          "prompt_rich": "Focal unilateral pulmonary infection, one infected area, upper left lung."
+        },
+        {
+          "image": "mask_sub-S09397_ses-E22055_run-1_bp-chest_vp-ap_cr.png",
+          "delta_dice": 0.5276937048015164,
+          "dice_improve": 0.8847184987213306,
+          "dice_baseline": 0.3570247939198142,
+          "prompt_improve": "Unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_baseline": "Unilateral pulmonary infection ,one infected area, lower left lung.",
+          "prompt_full": "Unilateral pulmonary infection ,one infected area, lower left lung.",
+          "prompt_classic": "Unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_rich": "Focal unilateral pulmonary infection, one infected area, middle right lung."
+        }
+      ]
+    },
+    "mask_rich_vs_full": {
+      "mean_delta_dice": -0.028119595601646105,
+      "improve_mean": 0.8132756083993661,
+      "baseline_mean": 0.8413952040010122,
+      "top": [
+        {
+          "image": "mask_sub-S09594_ses-E18157_run-1_bp-chest_vp-ap_dx.png",
+          "delta_dice": 0.7359825797651847,
+          "dice_improve": 0.7359825804376796,
+          "dice_baseline": 6.724949558355783e-10,
+          "prompt_improve": "Focal unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_baseline": "Unilateral pulmonary infection, one infected area, lower left lung.",
+          "prompt_full": "Unilateral pulmonary infection, one infected area, lower left lung.",
+          "prompt_classic": "Unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_rich": "Focal unilateral pulmonary infection, one infected area, middle right lung."
+        },
+        {
+          "image": "mask_sub-S09357_ses-E17835_run-1_bp-chest_cr.png",
+          "delta_dice": 0.6454478691698384,
+          "dice_improve": 0.691761669242469,
+          "dice_baseline": 0.04631380007263053,
+          "prompt_improve": "Moderate unilateral pulmonary infection, one infected area, upper left lung.",
+          "prompt_baseline": "Unilateral pulmonary infection, one infected area, middle left lung.",
+          "prompt_full": "Unilateral pulmonary infection, one infected area, middle left lung.",
+          "prompt_classic": "Unilateral pulmonary infection, one infected area, upper left lung.",
+          "prompt_rich": "Moderate unilateral pulmonary infection, one infected area, upper left lung."
+        },
+        {
+          "image": "mask_sub-S09398_ses-E23350_run-1_bp-chest_vp-ap_cr.png",
+          "delta_dice": 0.6369955854983729,
+          "dice_improve": 0.9055690073210841,
+          "dice_baseline": 0.2685734218227113,
+          "prompt_improve": "Focal unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_baseline": "Unilateral pulmonary infection, one infected area, upper lower left lung and all right lung.",
+          "prompt_full": "Unilateral pulmonary infection, one infected area, upper lower left lung and all right lung.",
+          "prompt_classic": "Unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_rich": "Focal unilateral pulmonary infection, one infected area, middle right lung."
+        },
+        {
+          "image": "mask_sub-S09397_ses-E18638_acq-1_run-1_bp-chest_vp-pa_dx.png",
+          "delta_dice": 0.6308068451825386,
+          "dice_improve": 0.6308068464171065,
+          "dice_baseline": 1.23456789971041e-09,
+          "prompt_improve": "Focal unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_baseline": "Unilateral pulmonary infection ,one infected area, middle left lung.",
+          "prompt_full": "Unilateral pulmonary infection ,one infected area, middle left lung.",
+          "prompt_classic": "Unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_rich": "Focal unilateral pulmonary infection, one infected area, middle right lung."
+        },
+        {
+          "image": "mask_sub-S09397_ses-E23382_acq-1_run-1_bp-chest_vp-pa_dx.png",
+          "delta_dice": 0.5961182991547811,
+          "dice_improve": 0.596118299632108,
+          "dice_baseline": 4.77326968745906e-10,
+          "prompt_improve": "Focal unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_baseline": "Unilateral pulmonary infection ,one infected area, middle left lung.",
+          "prompt_full": "Unilateral pulmonary infection ,one infected area, middle left lung.",
+          "prompt_classic": "Unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_rich": "Focal unilateral pulmonary infection, one infected area, middle right lung."
+        },
+        {
+          "image": "mask_sub-S09397_ses-E16200_acq-1_run-1_bp-chest_vp-ll_dx.png",
+          "delta_dice": 0.5951557087678423,
+          "dice_improve": 0.5951557098095089,
+          "dice_baseline": 1.0416666655815972e-09,
+          "prompt_improve": "Focal unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_baseline": "Unilateral pulmonary infection ,one infected area, middle left lung.",
+          "prompt_full": "Unilateral pulmonary infection ,one infected area, middle left lung.",
+          "prompt_classic": "Unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_rich": "Focal unilateral pulmonary infection, one infected area, middle right lung."
+        },
+        {
+          "image": "mask_sub-S09436_ses-E16248_run-1_bp-chest_vp-ap_dx.png",
+          "delta_dice": 0.5863660296400104,
+          "dice_improve": 0.7171717172557422,
+          "dice_baseline": 0.1308056876157319,
+          "prompt_improve": "Moderate unilateral pulmonary infection, one infected area, middle left lung.",
+          "prompt_baseline": "Unilateral pulmonary infection, one infected area, middle left lung.",
+          "prompt_full": "Unilateral pulmonary infection, one infected area, middle left lung.",
+          "prompt_classic": "Unilateral pulmonary infection, one infected area, middle left lung.",
+          "prompt_rich": "Moderate unilateral pulmonary infection, one infected area, middle left lung."
+        },
+        {
+          "image": "mask_sub-S09397_ses-E22055_run-1_bp-chest_vp-ap_cr.png",
+          "delta_dice": 0.5141793946292936,
+          "dice_improve": 0.8712041885491077,
+          "dice_baseline": 0.3570247939198142,
+          "prompt_improve": "Focal unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_baseline": "Unilateral pulmonary infection ,one infected area, lower left lung.",
+          "prompt_full": "Unilateral pulmonary infection ,one infected area, lower left lung.",
+          "prompt_classic": "Unilateral pulmonary infection, one infected area, middle right lung.",
+          "prompt_rich": "Focal unilateral pulmonary infection, one infected area, middle right lung."
+        }
+      ]
+    }
+  }
+}

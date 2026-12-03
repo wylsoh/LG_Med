@@ -1,6 +1,6 @@
 # Run registry
 
-Updated: 2026-12-03T03:59:09
+Updated: 2026-12-03T15:31:59
 
 | run | phase | dice | ckpt | path |
 |-----|-------|------|------|------|
@@ -10,7 +10,8 @@ Updated: 2026-12-03T03:59:09
 | `1203_0107_base_pct100` | train |  | `epoch50_dice0.8809.ckpt` | `/root/LG_Med/outputs/runs/1203_0107_base_pct100` |
 | `1203_0108_rich_pct25` | train |  | `epoch27_dice0.8671.ckpt` | `/root/LG_Med/outputs/runs/1203_0108_rich_pct25` |
 | `1203_0108_rich_pct50` | train |  | `epoch22_dice0.8821.ckpt` | `/root/LG_Med/outputs/runs/1203_0108_rich_pct50` |
-| `1203_0154_rich_pct100` | train |  | `epoch45_dice0.8891.ckpt` | `/root/LG_Med/outputs/runs/1203_0154_rich_pct100` |
+| `1203_0154_rich_pct100` | train |  | `epoch93_dice0.8898.ckpt` | `/root/LG_Med/outputs/runs/1203_0154_rich_pct100` |
 | `1203_0210_ssl_pct25` | train |  | `epoch25_dice0.8164.ckpt` | `/root/LG_Med/outputs/runs/1203_0210_ssl_pct25` |
 | `1203_0255_ssl_pct50` | train |  | `epoch39_dice0.8236.ckpt` | `/root/LG_Med/outputs/runs/1203_0255_ssl_pct50` |
-| `1203_0359_ssl_pct100` | train |  | `` | `/root/LG_Med/outputs/runs/1203_0359_ssl_pct100` |
+| `1203_0359_ssl_pct100` | train |  | `epoch24_dice0.8326.ckpt` | `/root/LG_Med/outputs/runs/1203_0359_ssl_pct100` |
+| `1203_1531_gran_notext_bs32` | train |  | `` | `/root/LG_Med/outputs/runs/1203_1531_gran_notext_bs32` |

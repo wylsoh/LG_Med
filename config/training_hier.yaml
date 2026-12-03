@@ -1,0 +1,31 @@
+TRAIN:
+  train_batch_size: 16
+  lr: 0.0003
+  valid_batch_size: 8
+  image_size: [224,224]
+  min_epochs: 20
+  max_epochs: 100
+  patience: 20
+  device: 1
+  model_save_path: ./save_model
+  model_save_filename: hier
+  experiment_name: hier_slots
+  log_val_images: false
+  val_vis_num: 4
+  # hierarchical: nature→decoder16, quantity→decoder8, location→decoder4
+  model_variant: hier
+  text_slots: true
+  cosine_loss_weight: 0.0
+
+MODEL:
+  bert_type: ./lib/BiomedVLP-CXR-BERT-specialized
+  vision_type: ./lib/convnext-tiny-224
+  project_dim: 768
+
+DATA:
+  train_csv_path: ../autodl-tmp/data/QaTa-COV19-v2/prompt/train.csv
+  train_root_path: ../autodl-tmp/data/QaTa-COV19-v2/Train
+  test_csv_path: ../autodl-tmp/data/QaTa-COV19-v2/prompt/test.csv
+  test_root_path: ../autodl-tmp/data/QaTa-COV19-v2/Test
+  train_data_pct: 100
+  subset_seed: 42

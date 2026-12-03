@@ -1,4 +1,5 @@
 from utils.model import LanGuideMedSeg
+from utils.model_hier import LanGuideMedSegHier, LanGuideMedSegHierCosine
 from monai.losses import DiceCELoss
 from torchmetrics import Accuracy,Dice
 from torchmetrics.classification import BinaryJaccardIndex
@@ -58,7 +59,21 @@ class LanGuideMedSegWrapper(pl.LightningModule):
         
         super(LanGuideMedSegWrapper, self).__init__()
         
-        self.model = LanGuideMedSeg(args.bert_type, args.vision_type, args.project_dim)
+        variant = str(getattr(args, "model_variant", "base") or "base").lower()
+        self.model_variant = variant
+        self.cosine_loss_weight = float(getattr(args, "cosine_loss_weight", 0.1) or 0.0)
+        if variant in ("hier", "hierarchical"):
+            self.model = LanGuideMedSegHier(
+                args.bert_type, args.vision_type, args.project_dim
+            )
+        elif variant in ("hier_cosine", "hierarchical_cosine", "hier+cosine"):
+            self.model = LanGuideMedSegHierCosine(
+                args.bert_type, args.vision_type, args.project_dim
+            )
+        else:
+            self.model = LanGuideMedSeg(
+                args.bert_type, args.vision_type, args.project_dim
+            )
         self.lr = args.lr
         self.history = {}
         # Val panels in TensorBoard (default ON): upright input CXR + GT + Pred + overlay.
@@ -88,8 +103,15 @@ class LanGuideMedSegWrapper(pl.LightningModule):
 
     def shared_step(self,batch,batch_idx):
         x, y = batch
-        preds = self(x)
-        loss = self.loss_fn(preds,y)
+        out = self(x)
+        aux = None
+        if isinstance(out, (tuple, list)):
+            preds, aux = out[0], out[1]
+        else:
+            preds = out
+        loss = self.loss_fn(preds, y)
+        if aux is not None and self.cosine_loss_weight > 0:
+            loss = loss + self.cosine_loss_weight * aux
         return {'loss': loss, 'preds': preds.detach(), 'y': y.detach()}    
     
     def training_step(self, batch, batch_idx):

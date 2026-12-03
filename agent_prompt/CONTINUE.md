@@ -251,6 +251,18 @@ smoke: agent_prompt/runs/eval_langguide_smoke.json (n=64)
 - 磁盘：系统盘仅 ~30G；`outputs/runs` → `/root/autodl-tmp/LG_Med/runs`。并行过多会 `No space left`（ckpt≈1GB×双份）。`train.py` 对 `save_model/` / `best.ckpt` 改为 symlink。
 - 总表占位：`experiments/RESULTS_TABLE.md` §7。
 
+## 8.3 论文 Table-3 粒度重训（进行中）
+
+按粒度**分别重训**（非冻结换文）：`no_text / nature_quantity / location / full`，bs=32。  
+脚本：`bash scripts/run_granularity_retrain.sh`（`WAIT_GPU=1`）。  
+CSV：`data/qata_prompt_granularity/`；配置：`config/training_gran_*.yaml`。
+
+## 8.4 分层文本注入 + 余弦对齐（已接线，排队）
+
+- **A `hier`**：nature→decoder16，quantity→decoder8，location→decoder4（`utils/model_hier.py`，`config/training_hier.yaml`）。
+- **B `hiercos`**：A + 每层 cosine gate / InfoNCE（`cosine_loss_weight=0.1`，`config/training_hier_cosine.yaml`）。
+- 数据集：`QaTa(..., text_slots=True)`；脚本：`WAIT_FOR_PID=<gran> WAIT_GPU=1 bash scripts/run_hier_experiments.sh`。
+
 ## 9. 建议的下一刀实验（按优先级）
 
 1. ~~**AutoDL 跑通** `eval_agent_langguide.py`，填 §5。~~ **已完成**（全量 n=2113）。  
@@ -258,7 +270,8 @@ smoke: agent_prompt/runs/eval_langguide_smoke.json (n=64)
 3. ~~**论文协议 bs32 baseline 重训 + evaluate**。~~ **已完成**（L-Base32 Dice 0.9073）。  
 4. ~~改 refine（少改 quantity）+ 真实 `segment_fn` 闭环生成 SSL 文本。~~ **代码已完成**；全量 SSL CSV / 9 训矩阵见 §8.2。  
 5. 跑满矩阵并填 RESULTS_TABLE §7。  
-6. 可选：OpenAI backend 做措辞多样性（非主结果）。
+6. **跑完 gran_* 四格 + hier / hiercos**，填 Table-3 对照与分层融合结果。  
+7. 可选：OpenAI backend 做措辞多样性（非主结果）。
 
 ---
 

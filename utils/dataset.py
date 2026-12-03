@@ -20,6 +20,7 @@ class QaTa(Dataset):
         image_size=[224, 224],
         train_data_pct=100,
         subset_seed=42,
+        text_slots=False,
     ):
 
         super(QaTa, self).__init__()
@@ -27,11 +28,13 @@ class QaTa(Dataset):
         self.mode = mode
         self.train_data_pct = int(train_data_pct) if train_data_pct is not None else 100
         self.subset_seed = int(subset_seed) if subset_seed is not None else 42
+        self.text_slots = bool(text_slots)
 
         with open(csv_path, 'r') as f:
             self.data = pd.read_csv(f)
         self.image_list = list(self.data['Image'])
-        self.caption_list = list(self.data['Description'])
+        # empty Description (paper w/o-text) must stay "" — pandas would otherwise yield NaN
+        self.caption_list = list(self.data["Description"].fillna("").astype(str))
 
         if mode == 'train':
             self.image_list = self.image_list[:int(0.8*len(self.image_list))]
@@ -60,6 +63,17 @@ class QaTa(Dataset):
 
         return len(self.image_list)
 
+    def _encode_caption(self, caption: str):
+        token_output = self.tokenizer.encode_plus(
+            caption,
+            padding="max_length",
+            max_length=24,
+            truncation=True,
+            return_attention_mask=True,
+            return_tensors="pt",
+        )
+        return token_output["input_ids"], token_output["attention_mask"]
+
     def __getitem__(self, idx):
 
         trans = self.transform(self.image_size)
@@ -68,19 +82,27 @@ class QaTa(Dataset):
         gt = os.path.join(self.root_path,'GTs', self.image_list[idx])
         caption = self.caption_list[idx]
 
-        token_output = self.tokenizer.encode_plus(caption, padding='max_length',
-                                                        max_length=24, 
-                                                        truncation=True,
-                                                        return_attention_mask=True,
-                                                        return_tensors='pt')
-        token,mask = token_output['input_ids'],token_output['attention_mask']
+        token, mask = self._encode_caption(caption)
 
         data = {'image':image, 'gt':gt, 'token':token, 'mask':mask}
         data = trans(data)
 
         image,gt,token,mask = data['image'],data['gt'],data['token'],data['mask']
         gt = torch.where(gt==255,1,0)
-        text = {'input_ids':token.squeeze(dim=0), 'attention_mask':mask.squeeze(dim=0)} 
+        text = {'input_ids':token.squeeze(dim=0), 'attention_mask':mask.squeeze(dim=0)}
+
+        if self.text_slots:
+            from utils.text_slots import slot_prompts
+
+            slots = slot_prompts(caption)
+            slotted = {"full": text}
+            for key in ("nature", "quantity", "location"):
+                ids, am = self._encode_caption(slots[key])
+                slotted[key] = {
+                    "input_ids": ids.squeeze(0),
+                    "attention_mask": am.squeeze(0),
+                }
+            text = slotted
 
         return ([image, text], gt)
 

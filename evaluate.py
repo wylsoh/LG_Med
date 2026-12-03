@@ -52,6 +52,7 @@ if __name__ == "__main__":
         tokenizer=args.bert_type,
         image_size=args.image_size,
         mode="test",
+        text_slots=bool(getattr(args, "text_slots", False)),
     )
     dl_test = DataLoader(
         ds_test, batch_size=args.valid_batch_size, shuffle=False, num_workers=8

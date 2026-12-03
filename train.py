@@ -179,6 +179,7 @@ if __name__ == "__main__":
         f"subset_seed={getattr(args, 'subset_seed', 42)}"
     )
 
+    text_slots = bool(getattr(args, "text_slots", False))
     ds_train = QaTa(
         csv_path=args.train_csv_path,
         root_path=args.train_root_path,
@@ -187,6 +188,7 @@ if __name__ == "__main__":
         mode="train",
         train_data_pct=getattr(args, "train_data_pct", 100),
         subset_seed=getattr(args, "subset_seed", 42),
+        text_slots=text_slots,
     )
     ds_valid = QaTa(
         csv_path=args.train_csv_path,
@@ -196,6 +198,7 @@ if __name__ == "__main__":
         mode="valid",
         train_data_pct=100,
         subset_seed=getattr(args, "subset_seed", 42),
+        text_slots=text_slots,
     )
     write_run_info(
         run_dir,

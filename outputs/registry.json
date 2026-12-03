@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-03T03:59:09",
+  "updated_at": "2026-12-03T15:31:59",
   "runs": [
     {
       "run": "1201_0208_e_base_rt_bs32",
@@ -47,7 +47,7 @@
       "run": "1203_0154_rich_pct100",
       "phase": "train",
       "dice": "",
-      "ckpt": "epoch45_dice0.8891.ckpt",
+      "ckpt": "epoch93_dice0.8898.ckpt",
       "path": "/root/LG_Med/outputs/runs/1203_0154_rich_pct100"
     },
     {
@@ -68,8 +68,15 @@
       "run": "1203_0359_ssl_pct100",
       "phase": "train",
       "dice": "",
-      "ckpt": "",
+      "ckpt": "epoch24_dice0.8326.ckpt",
       "path": "/root/LG_Med/outputs/runs/1203_0359_ssl_pct100"
+    },
+    {
+      "run": "1203_1531_gran_notext_bs32",
+      "phase": "train",
+      "dice": "",
+      "ckpt": "",
+      "path": "/root/LG_Med/outputs/runs/1203_1531_gran_notext_bs32"
     }
   ]
 }
