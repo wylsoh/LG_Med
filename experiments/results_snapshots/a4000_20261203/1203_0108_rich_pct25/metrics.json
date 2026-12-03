@@ -1,0 +1,16 @@
+{
+  "finished_at": "2026-12-03T13:15:03",
+  "abbr": "rich_pct25",
+  "variant": "rich",
+  "train_data_pct": 25,
+  "ckpt": "/root/autodl-tmp/LG_Med/runs/1203_0108_rich_pct25/checkpoints/best.ckpt",
+  "config": "./config/training_rich.yaml",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_loss": 0.17348963022232056,
+    "test_acc": 0.9736254215240479,
+    "test_dice": 0.8940111994743347,
+    "test_MIoU": 0.8083365559577942
+  },
+  "rerun": true
+}
