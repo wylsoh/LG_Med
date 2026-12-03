@@ -3,8 +3,12 @@
 
 Variants (QaTa three-slot Description → truncated prompts):
   no_text          — empty string (w/o text)
+  nature           — stage1 only
+  quantity         — stage2 only
   nature_quantity  — stage1 + stage2
   location         — stage3 only
+  nature_location  — stage1 + stage3
+  quantity_location— stage2 + stage3
   full             — stage1 + stage2 + stage3 (original)
 """
 
@@ -44,6 +48,10 @@ def rewrite(text: str, variant: str) -> str:
         return f"{nature}."
     if variant == "quantity":
         return f"{quantity}."
+    if variant == "nature_location":
+        return f"{nature}, {loc}."
+    if variant == "quantity_location":
+        return f"{quantity}, {loc}."
     raise ValueError(variant)
 
 
@@ -59,7 +67,7 @@ def main() -> int:
     )
     ap.add_argument(
         "--variants",
-        default="no_text,nature_quantity,location,full",
+        default="no_text,nature,quantity,nature_quantity,location,nature_location,quantity_location,full",
     )
     args = ap.parse_args()
 

@@ -180,16 +180,41 @@ if __name__ == "__main__":
     )
 
     text_slots = bool(getattr(args, "text_slots", False))
-    ds_train = QaTa(
-        csv_path=args.train_csv_path,
-        root_path=args.train_root_path,
-        tokenizer=args.bert_type,
-        image_size=args.image_size,
-        mode="train",
-        train_data_pct=getattr(args, "train_data_pct", 100),
-        subset_seed=getattr(args, "subset_seed", 42),
-        text_slots=text_slots,
-    )
+    dataset_variant = str(getattr(args, "dataset_variant", "full") or "full").lower()
+    if dataset_variant in ("crop", "crop_swap", "instance_crop"):
+        from utils.dataset_crop import QaTaCrop
+
+        swap_prob = float(getattr(args, "crop_swap_prob", 0.0) or 0.0)
+        if dataset_variant == "crop_swap" and swap_prob <= 0:
+            swap_prob = 0.35
+        print(
+            f"[exp] dataset_variant=crop train_crops swap_prob={swap_prob} "
+            f"(val stays full-image QaTa)",
+            flush=True,
+        )
+        ds_train = QaTaCrop(
+            csv_path=args.train_csv_path,
+            root_path=args.train_root_path,
+            tokenizer=args.bert_type,
+            image_size=args.image_size,
+            mode="train",
+            train_data_pct=getattr(args, "train_data_pct", 100),
+            subset_seed=getattr(args, "subset_seed", 42),
+            swap_prob=swap_prob,
+            seed=getattr(args, "subset_seed", 42),
+        )
+    else:
+        ds_train = QaTa(
+            csv_path=args.train_csv_path,
+            root_path=args.train_root_path,
+            tokenizer=args.bert_type,
+            image_size=args.image_size,
+            mode="train",
+            train_data_pct=getattr(args, "train_data_pct", 100),
+            subset_seed=getattr(args, "subset_seed", 42),
+            text_slots=text_slots,
+        )
+    # Always validate on full images so early-stopping tracks whole-image Dice.
     ds_valid = QaTa(
         csv_path=args.train_csv_path,
         root_path=args.train_root_path,
@@ -208,20 +233,43 @@ if __name__ == "__main__":
         },
     )
     print(f"[exp] n_train={len(ds_train)} n_valid={len(ds_valid)}")
+    # Crop dataset rebuilds/loads an index per worker — keep workers modest.
+    nw_train = int(args.train_batch_size)
+    nw_valid = int(args.valid_batch_size)
+    if dataset_variant in ("crop", "crop_swap", "instance_crop"):
+        nw_train = min(8, nw_train)
+        nw_valid = min(4, nw_valid)
     dl_train = DataLoader(
         ds_train,
         batch_size=args.train_batch_size,
         shuffle=True,
-        num_workers=args.train_batch_size,
+        num_workers=nw_train,
     )
     dl_valid = DataLoader(
         ds_valid,
         batch_size=args.valid_batch_size,
         shuffle=False,
-        num_workers=args.valid_batch_size,
+        num_workers=nw_valid,
     )
 
     model = LanGuideMedSegWrapper(args)
+
+    init_ckpt = getattr(args, "init_ckpt", None) or getattr(args, "pretrained_ckpt", None)
+    if init_ckpt:
+        ckpt_path = Path(str(init_ckpt))
+        if not ckpt_path.is_file():
+            raise FileNotFoundError(f"init_ckpt not found: {ckpt_path}")
+        print(f"[exp] load init_ckpt={ckpt_path}", flush=True)
+        blob = torch.load(str(ckpt_path), map_location="cpu")
+        state = blob["state_dict"] if isinstance(blob, dict) and "state_dict" in blob else blob
+        missing, unexpected = model.load_state_dict(state, strict=False)
+        print(
+            f"[exp] init_ckpt loaded (missing={len(missing)} unexpected={len(unexpected)})",
+            flush=True,
+        )
+        # re-apply freeze after load
+        if bool(getattr(args, "freeze_backbone", False)):
+            model._freeze_backbone()
 
     # Include dice in filename for quick eyeballing (better than bare medseg.ckpt).
     model_ckpt = ModelCheckpoint(

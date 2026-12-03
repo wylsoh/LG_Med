@@ -118,9 +118,29 @@ class LanGuideMedSegWrapper(pl.LightningModule):
         
         self.save_hyperparameters()
 
+        # Optional: freeze vision (+ keep BERT frozen) so strong crop/swap only adapts decoders.
+        if bool(getattr(args, "freeze_backbone", False)):
+            self._freeze_backbone()
+
+    def _freeze_backbone(self) -> None:
+        enc = getattr(self.model, "encoder", None)
+        if enc is not None:
+            for p in enc.parameters():
+                p.requires_grad = False
+        txt = getattr(self.model, "text_encoder", None)
+        if txt is not None:
+            for p in txt.parameters():
+                p.requires_grad = False
+        n_train = sum(p.numel() for p in self.model.parameters() if p.requires_grad)
+        n_all = sum(p.numel() for p in self.model.parameters())
+        print(f"[freeze_backbone] trainable {n_train/1e6:.2f}M / {n_all/1e6:.2f}M", flush=True)
+
     def configure_optimizers(self):
 
-        optimizer = torch.optim.AdamW(self.model.parameters(),lr = self.lr) # 修改这里的参数
+        params = [p for p in self.model.parameters() if p.requires_grad]
+        if not params:
+            params = list(self.model.parameters())
+        optimizer = torch.optim.AdamW(params, lr=self.lr)
         lr_scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max =200, eta_min=1e-6)
 
         return {"optimizer":optimizer,"lr_scheduler":lr_scheduler}

@@ -10,7 +10,7 @@ location / laterality match geometry, and optionally adds:
 both constrained to CXR-BERT max_length=24.
 
 Size phrasing follows clinical report *intent* (cf. 直径约6mm) but stays in
-QaTa English; see ``lesion_size.py`` for QC gates (skip diffuse masks).
+QaTa English; see ``lesion_size.py`` — compact→cm, diffuse/irregular→extent.
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ class PromptBundle:
 
     classic: str  # geometry-accurate QaTa 3-slot (no extent adjective)
     rich: str  # + Focal/Moderate/Extensive (still short)
-    sized: str  # classic + size clause when QC passes / else classic
+    sized: str  # classic + cm or extent phrase when available / else classic
     zones: List[str]
     laterality: str
     n_areas: int
@@ -168,8 +168,8 @@ def prompts_from_mask(
     rich_nature = f"{extent_cap} {nature[0].lower()}{nature[1:]}"
     rich = compose_prompt(rich_nature, quantity, location)
 
-    # Sized: numeric cm only when lesion_size QC says the mask is compact.
-    # Do not stack Extensive + cm (token budget + double-counting extent).
+    # Sized: cm if compact; else focal/moderate/extensive involvement (plan A).
+    # Do not stack rich "Extensive …" nature + quantity extent (token budget).
     size_est = estimate_lesion_size(m)
     sized, used_size = fit_sized_prompt(
         nature, quantity, location, size_est.phrase if size_est.ok else None

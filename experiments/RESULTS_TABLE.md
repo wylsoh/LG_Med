@@ -148,7 +148,7 @@
 来源：`agent_prompt/runs/eval_prompt_variants_sized_test.json`（ckpt=`base_best.ckpt`）。  
 对照旧测（`medseg.ckpt`，2026-12-02）：gt 0.839 / classic 0.824 / rich 0.810。  
 smoke n=128：`eval_prompt_variants_sized_smoke.json`（同序趋势）。  
-**sized 配对重训进行中**：`outputs/runs/1203_2017_sized_bs32`（bs32；训完后补 §1 / 本表）。
+**sized 配对重训已完成**：`outputs/runs/1203_2017_sized_bs32` · test Acc **0.9777** / Dice **0.9081** / Jaccard **0.8317**（未超 rich_pct100 0.9122）。
 
 ---
 
@@ -178,7 +178,7 @@ smoke n=128：`eval_prompt_variants_sized_smoke.json`（同序趋势）。
 | Prompt variants（含 sized） | `agent_prompt/runs/eval_prompt_variants_sized_test.json` |
 | gran / hier 矩阵 | `outputs/runs/1203_*_{gran_*,hier,hiercos}*/eval/metrics.json` |
 | A4000 已完成 metrics 快照 | [`results_snapshots/a4000_20261203/`](results_snapshots/a4000_20261203/) |
-| sized 重训（进行中） | `outputs/runs/1203_2017_sized_bs32/` |
+| sized 重训 | `outputs/runs/1203_2017_sized_bs32/` · Dice **0.9081** |
 | 消融总表 | `experiments/docs/EXPERIMENT_SUMMARY.md` |
 | Run 注册表 | `experiments/REGISTRY.md` |
 

@@ -5,8 +5,9 @@ Writes CSV with columns:
   Image, Description (original),
   Description_mask_classic, Description_mask_rich, Description_mask_sized
 
-``Description_mask_sized`` adds a short cm clause (about D cm / H x W cm)
-when mask QC says the lesion is compact; otherwise equals classic.
+``Description_mask_sized`` adds either a cm clause (compact lesion) or an
+extent clause (``with focal|moderate|extensive involvement``) for diffuse /
+irregular masks; only empty/missing GT falls back to classic.
 
 Usage::
 

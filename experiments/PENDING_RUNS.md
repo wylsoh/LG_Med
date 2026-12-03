@@ -166,4 +166,27 @@ policy: already-finished cells on 4080 are reused; do not retrain hier/hiercos h
 
 - Enriched CSV sized_ok: train 2767/7145 · test 775/2113
 - Inference OOD (base_best, n=2113): sized Dice **0.802** (gt 0.841)
-- Retrain in progress: `outputs/runs/1203_2017_sized_bs32`
+- **Retrain done**：`1203_2017_sized_bs32` · test Dice **0.9081** / Acc 0.9777 / Jac 0.8317
+
+---
+
+## 7. Slot precision + 单槽重训（idle 队列，不抢训速）
+
+**原则**：GPU 上已有 `train.py` 时不加第三路；等两路训完且 mem&lt;3GB 再串行。
+
+```bash
+# 已挂：outputs/matrix_logs/idle_queue.pid
+bash scripts/run_idle_experiment_queue.sh
+```
+
+队列：① `slot_precision` → ② `gran_nature` → ③ `gran_quantity` → ④ **`sized_ext`** → ⑤ **`crop_ft`** → ⑥ **`crop_swap`**（已有 metrics 则 skip）。
+
+**sized_ext（方案 A）**：compact→`about … cm`；弥漫/不规则→`with focal|moderate|extensive involvement`。  
+CSV：`data/qata_prompt_enriched/{train,test}_sized_ext.csv` · `config/training_sized_ext.yaml`。
+
+**crop_ft / crop_swap**：连通域切块训练 + 块级三句；`crop_swap` 以 p=0.35 交换相似面积病灶；**冻 vision+BERT**，只训 decoder；`init_ckpt=base_pct100`；**test 仍整图** `evaluate.py`。  
+代码：`utils/dataset_crop.py` · `config/training_crop_{ft,swap}.yaml`。
+
+**PASS（slot）**：`S3 ≥ S1+S2 + 0.01` · `|S3−full|≤0.01` · `Δ(shuffle_S3) ≥ Δ(shuffle_S1/S2)`  
+
+产出：`outputs/samples/slot_precision/*/metrics.json` · `outputs/runs/*_{gran_nature,gran_quantity,sized_ext,crop_ft,crop_swap}*/eval/metrics.json`

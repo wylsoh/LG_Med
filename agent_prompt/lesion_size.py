@@ -6,18 +6,20 @@ Clinical reference (Chinese CXR reports → English intent only):
     ("左下肺野…直径约6mm" → about 0.6 cm in lower left lung).
 
 We do **not** copy Chinese report prose. Output stays in QaTa English
-three-slot style, optionally injecting a short size clause into the
+three-slot style, optionally injecting a short size/extent clause into the
 quantity slot, e.g.::
 
   Unilateral pulmonary infection, one infected area about 0.6 cm, lower left lung.
+  Bilateral pulmonary infection, two infected areas with extensive involvement, all left lung and all right lung.
 
 Accuracy controls (important — CXR here usually lacks DICOM spacing):
   1. Measure bbox / area from the **mask** (GT or predicted), not free text.
   2. Convert px→cm with an explicit assumed FOV (default chest width 35 cm).
-  3. Emit numeric size only when the lesion looks **compact** (QC gates);
-     diffuse / whole-lung infection keeps classic/rich without cm numbers.
-  4. Round to clinical granularity; near-square → diameter; else H x W cm.
-  5. Respect CXR-BERT ``max_length=24`` by falling back when the sentence
+  3. Emit **numeric cm** only when the lesion looks **compact** (QC gates).
+  4. Diffuse / irregular / multi-dominant masks get an **extent phrase**
+     (focal / moderate / extensive involvement) instead of inventing cm.
+  5. Round to clinical granularity; near-square → diameter; else H x W cm.
+  6. Respect CXR-BERT ``max_length=24`` by falling back when the sentence
      would overflow.
 """
 
@@ -131,6 +133,24 @@ def format_size_phrase(meas: LesionMeasure) -> str:
     return f"about {_fmt_num(h)} x {_fmt_num(w)} cm"
 
 
+def format_extent_phrase(area_ratio: float) -> str:
+    """Non-numeric involvement phrase (aligned with rich Focal/Moderate/Extensive).
+
+    Used when cm would be misleading (diffuse / irregular / multi-dominant).
+    """
+    level = extent_level_from_ratio(area_ratio)
+    return f"with {level} involvement"
+
+
+def extent_level_from_ratio(area_ratio: float) -> str:
+    """Return focal | moderate | extensive from mask area fraction."""
+    if area_ratio < 0.03:
+        return "focal"
+    if area_ratio < 0.08:
+        return "moderate"
+    return "extensive"
+
+
 def estimate_lesion_size(
     mask: np.ndarray,
     *,
@@ -140,10 +160,11 @@ def estimate_lesion_size(
     max_area_ratio_for_size: float = 0.10,
     min_dominance: float = 0.55,
 ) -> SizeEstimate:
-    """Estimate a single primary-lesion size phrase from a binary mask.
+    """Estimate a size/extent phrase from a binary mask.
 
-    Returns ``ok=False`` (no phrase) for empty / diffuse / low-confidence cases
-    so callers can fall back to classic/rich without inventing numbers.
+    - Compact dominant lesion → numeric ``about D cm`` / ``about H x W cm``.
+    - Diffuse / low-solidity / no-dominant → ``with {focal|moderate|extensive} involvement``.
+    - Empty / tiny components → ``ok=False`` (caller keeps classic).
     """
     binary = _binarize(mask)
     h, w = binary.shape
@@ -189,11 +210,13 @@ def estimate_lesion_size(
         )
 
     if not measures:
+        # Still give extent from overall area if any pixels survived binarize
+        phrase = format_extent_phrase(area_ratio)
         return SizeEstimate(
-            phrase=None,
-            ok=False,
-            confidence=0.2,
-            reason="components_too_small",
+            phrase=phrase,
+            ok=True,
+            confidence=0.45,
+            reason="extent_components_too_small",
             cm_per_px=cm_per_px,
             assumed_fov_width_cm=assumed_fov_width_cm,
         )
@@ -203,42 +226,27 @@ def estimate_lesion_size(
     total_area = sum(m.area_px for m in measures)
     dominance = primary.area_px / max(total_area, 1)
 
-    # Diffuse / large infection → numbers are misleading on COVID-scale masks
-    if area_ratio > max_area_ratio_for_size:
+    def _extent_result(reason: str, confidence: float) -> SizeEstimate:
         return SizeEstimate(
-            phrase=None,
-            ok=False,
-            confidence=0.3,
-            reason="diffuse_skip_numeric",
+            phrase=format_extent_phrase(area_ratio),
+            ok=True,
+            confidence=confidence,
+            reason=reason,
             measures=measures,
             primary=primary,
             cm_per_px=cm_per_px,
             assumed_fov_width_cm=assumed_fov_width_cm,
         )
+
+    # Diffuse / large infection → extent phrase, not fake cm
+    if area_ratio > max_area_ratio_for_size:
+        return _extent_result("diffuse_extent", 0.7)
 
     if primary.solidity < min_solidity:
-        return SizeEstimate(
-            phrase=None,
-            ok=False,
-            confidence=0.35,
-            reason="low_solidity",
-            measures=measures,
-            primary=primary,
-            cm_per_px=cm_per_px,
-            assumed_fov_width_cm=assumed_fov_width_cm,
-        )
+        return _extent_result("extent_low_solidity", 0.55)
 
     if dominance < min_dominance and len(measures) > 1:
-        return SizeEstimate(
-            phrase=None,
-            ok=False,
-            confidence=0.4,
-            reason="no_dominant_component",
-            measures=measures,
-            primary=primary,
-            cm_per_px=cm_per_px,
-            assumed_fov_width_cm=assumed_fov_width_cm,
-        )
+        return _extent_result("extent_no_dominant", 0.55)
 
     phrase = format_size_phrase(primary)
     # confidence: compact, dominant, modest size
@@ -253,7 +261,7 @@ def estimate_lesion_size(
         phrase=phrase,
         ok=True,
         confidence=conf,
-        reason="ok",
+        reason="ok_cm",
         measures=measures,
         primary=primary,
         cm_per_px=cm_per_px,

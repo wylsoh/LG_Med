@@ -14,6 +14,8 @@ python3 scripts/generate_granularity_csvs.py
 
 declare -A CFG=(
   [notext]=./config/training_gran_no_text.yaml
+  [nature]=./config/training_gran_nature.yaml
+  [quantity]=./config/training_gran_quantity.yaml
   [natqty]=./config/training_gran_natqty.yaml
   [loc]=./config/training_gran_loc.yaml
   [full]=./config/training_gran_full.yaml
@@ -42,7 +44,7 @@ wait_gpu() {
 for cell in "${CELLS[@]}"; do
   cfg="${CFG[$cell]:-}"
   if [[ -z "$cfg" ]]; then
-    echo "Unknown cell: $cell (want: notext|natqty|loc|full)" >&2
+    echo "Unknown cell: $cell (want: notext|nature|quantity|natqty|loc|full)" >&2
     exit 1
   fi
   abbr="gran_${cell}"
