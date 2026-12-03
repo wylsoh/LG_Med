@@ -1,0 +1,16 @@
+{
+  "finished_at": "2026-12-03T13:13:13",
+  "abbr": "base_pct25",
+  "variant": "base",
+  "train_data_pct": 25,
+  "ckpt": "/root/autodl-tmp/LG_Med/runs/1202_2310_base_pct25/checkpoints/best.ckpt",
+  "config": "./config/training.yaml",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_loss": 0.18353520333766937,
+    "test_acc": 0.97517991065979,
+    "test_dice": 0.8963092565536499,
+    "test_MIoU": 0.8121017813682556
+  },
+  "rerun": true
+}

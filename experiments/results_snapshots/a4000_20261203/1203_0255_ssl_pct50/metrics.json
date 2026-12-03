@@ -1,0 +1,16 @@
+{
+  "finished_at": "2026-12-03T13:17:24",
+  "abbr": "ssl_pct50",
+  "variant": "ssl",
+  "train_data_pct": 50,
+  "ckpt": "/root/autodl-tmp/LG_Med/runs/1203_0255_ssl_pct50/checkpoints/best.ckpt",
+  "config": "./config/training_ssl.yaml",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_loss": 0.2128603160381317,
+    "test_acc": 0.9673535823822021,
+    "test_dice": 0.8669878840446472,
+    "test_MIoU": 0.7652061581611633
+  },
+  "rerun": true
+}

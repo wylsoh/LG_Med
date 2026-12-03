@@ -1,0 +1,16 @@
+{
+  "finished_at": "2026-12-03T17:43:10",
+  "abbr": "gran_natqty",
+  "variant": "natqty",
+  "paper_table3": true,
+  "protocol": "retrain_per_granularity_bs32",
+  "ckpt": "/root/LG_Med/outputs/runs/1203_1649_gran_natqty_bs32/checkpoints/best.ckpt",
+  "config": "./config/training_gran_natqty.yaml",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_loss": 0.19588208198547363,
+    "test_acc": 0.9697463512420654,
+    "test_dice": 0.8790298104286194,
+    "test_MIoU": 0.7841688394546509
+  }
+}

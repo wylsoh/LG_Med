@@ -177,6 +177,7 @@ smoke n=128：`eval_prompt_variants_sized_smoke.json`（同序趋势）。
 | Agent LanGuide | `agent_prompt/runs/eval_langguide_test.json` |
 | Prompt variants（含 sized） | `agent_prompt/runs/eval_prompt_variants_sized_test.json` |
 | gran / hier 矩阵 | `outputs/runs/1203_*_{gran_*,hier,hiercos}*/eval/metrics.json` |
+| A4000 已完成 metrics 快照 | [`results_snapshots/a4000_20261203/`](results_snapshots/a4000_20261203/) |
 | sized 重训（进行中） | `outputs/runs/1203_2017_sized_bs32/` |
 | 消融总表 | `experiments/docs/EXPERIMENT_SUMMARY.md` |
 | Run 注册表 | `experiments/REGISTRY.md` |
@@ -205,9 +206,22 @@ smoke n=128：`eval_prompt_variants_sized_smoke.json`（同序趋势）。
 
 ---
 
-## 8. 论文粒度重训 + 分层融合（已完成，2026-12-03）
+## 8. 论文粒度重训 + 分层融合（2026-12-03）
 
-清单与命令见 [`PENDING_RUNS.md`](PENDING_RUNS.md)。协议：各条件**分别重训** + `evaluate.py`（全局 Acc/Dice/Jaccard，bs=32，lr=3e-4，100% train）。
+清单与命令见 [`PENDING_RUNS.md`](PENDING_RUNS.md)。协议：各条件**分别重训** + `evaluate.py`（全局 Acc/Dice/Jaccard，bs=32，lr=3e-4，100% train；hier 系列 bs16）。
+
+### 8.1 本机 AutoDL · RTX A4000（`autodl-container-76db429c66`）
+
+| ID | 设定 | Acc | Dice | Jaccard | 来源 |
+|----|------|----:|-----:|--------:|------|
+| gran_notext | w/o text · bs32 重训 | 0.9704 | 0.8753 | 0.7782 | `1203_1531_gran_notext_bs32` |
+| gran_natqty | nature+quantity · bs32 | 0.9697 | 0.8790 | 0.7842 | `1203_1649_gran_natqty_bs32` |
+| **gran_loc** | location only · bs32 | **0.9786** | **0.9106** | **0.8358** | `1203_1743_gran_loc_bs32` |
+| gran_full | full · bs32 | 0.9778 | 0.9071 | 0.8301 | `1203_1909_gran_full_bs32` |
+| hier | 三槽分层注入 decoder | 0.9775 | 0.9070 | 0.8298 | **reuse 4080** `1203_1813_hier` |
+| hiercos | hier + cosine/InfoNCE | 0.9761 | 0.9031 | 0.8234 | **reuse 4080** `1203_1837_hiercos` |
+
+### 8.2 新机 · RTX 4080 SUPER（`autodl-container-e0d941905a`，全矩阵已完）
 
 | ID | 设定 | Acc | Dice | Jaccard | 来源 |
 |----|------|----:|-----:|--------:|------|
@@ -219,9 +233,9 @@ smoke n=128：`eval_prompt_variants_sized_smoke.json`（同序趋势）。
 | hiercos | hier + cosine/InfoNCE（bs16） | 0.9761 | 0.9031 | 0.8234 | `1203_1837_hiercos` |
 
 解读（对齐论文 Table 3 趋势）：
-- **loc ≈ full ≫ natqty > notext**：方位主导；无文本/仅性质+数量明显更低。
-- 本机 loc/full Dice ~0.909，高于论文 stage3/full（0.898）；相对序一致。
-- hier / hiercos 接近 full，**未超过 gran_loc**；cosine 略低于 plain hier。
+- 两机一致：**loc ≈ full ≫ natqty > notext**（方位主导）。
+- A4000 loc Dice **0.9106**、4080 loc **0.9092**，均高于论文 stage3（0.898）；相对序一致。
+- 4080 上 hier / hiercos 接近 full，**未超过 gran_loc**；cosine 略低于 plain hier。
 - 对照同机 L-Base32 / base_pct100（§1/§7，Dice ~0.907–0.910）：gran_loc/full 同量级。
 
 ---
@@ -232,5 +246,5 @@ smoke n=128：`eval_prompt_variants_sized_smoke.json`（同序趋势）。
 - 2026-12-02：补全 `eval_prompt_variants` 全量 test（n=2113）；torch 升级为 1.12.1+cu113（适配 RTX 3090）。
 - 2026-12-02：接入 SSL 提示生成 + `train_data_pct`；矩阵见 §7。
 - 2026-12-03：并行跑剩余矩阵格（rich/ssl × pct + base_pct100）；已填 §7。
-- 2026-12-03：§8 粒度重训 + hier/hiercos **已填完**；§4.1 补 mask_sized 全量换文；sized 重训进行中。
+- 2026-12-03：§8 新机 4080 gran+hier **已填**；本机 A4000 **gran_* 四格已填**；hier/hiercos **复用 4080、本机停跑**。
 - 再生 CSV/JSON：`python scripts/export_results_table.py`。

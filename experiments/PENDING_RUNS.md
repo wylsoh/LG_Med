@@ -1,11 +1,9 @@
-# Pending experiments — **gran/hier DONE** (2026-12-03)
+# Pending / completed gran+hier runs (2026-12-03)
 
-> 目标：在**另一台**有 GPU / QaTa 数据的机器上跑完下列未完成实验。  
-> 代码已在 **`main`**（同步分支 `cursor/agent-prompt-loop-6758`）。  
-> 本机 AutoDL 上 `gran_notext` 可能仍在训；新机请按下方「从零」开跑，脚本遇已有 `eval/metrics.json` 会 skip。
-
+> 代码在 **`main`**（同步分支 `cursor/agent-prompt-loop-6758`）。  
+> **新机 4080**：gran+hier+hiercos 已全部完成（§5.1）→ **主结果以此为准，可复用，不必他机重跑**。  
+> **本机 A4000**：`gran_*` 四格已完成（§5.2）；`hier` / `hiercos` **停跑并复用 4080 数字**（勿重复训）。  
 > **Skip policy**：任一格若本机或他机已有完整 `outputs/runs/*_<abbr>/eval/metrics.json`（含 `test_dice`），**不要重跑**；把数字同步进 `RESULTS_TABLE.md` / 本文件 §5 即可。
-
 ---
 
 ## 0. 新机准备（一次）
@@ -126,7 +124,9 @@ tail -f outputs/matrix_logs/pending_all_nohup.log
 
 ---
 
-## 5. 结果占位（跑完填）
+## 5. 结果
+
+### 5.1 新机 · RTX 4080 SUPER（全完）
 
 | ID | Acc | Dice | Jaccard | run 目录 |
 |----|----:|-----:|--------:|----------|
@@ -137,14 +137,27 @@ tail -f outputs/matrix_logs/pending_all_nohup.log
 | hier | 0.9775 | 0.9070 | 0.8298 | `outputs/runs/1203_1813_hier` |
 | hiercos | 0.9761 | 0.9031 | 0.8234 | `outputs/runs/1203_1837_hiercos` |
 
-机器 / 日期 / ckpt 备注：
-
 ```text
 host: autodl-container-e0d941905a-5f8a00a8 (RTX 4080 SUPER)
+date: 2026-12-03 · finished ~19:59 CST
+mode: parallel MAX_PARALLEL=3
+```
+
+### 5.2 本机 · RTX A4000（gran 完；hier/hiercos 复用 4080）
+
+| ID | Acc | Dice | Jaccard | run 目录 |
+|----|----:|-----:|--------:|----------|
+| gran_notext | 0.9704 | 0.8753 | 0.7782 | `outputs/runs/1203_1531_gran_notext_bs32` |
+| gran_natqty | 0.9697 | 0.8790 | 0.7842 | `outputs/runs/1203_1649_gran_natqty_bs32` |
+| gran_loc | 0.9786 | 0.9106 | 0.8358 | `outputs/runs/1203_1743_gran_loc_bs32` |
+| gran_full | 0.9778 | 0.9071 | 0.8301 | `outputs/runs/1203_1909_gran_full_bs32` |
+| hier | 0.9775 | 0.9070 | 0.8298 | **reuse** §5.1 `1203_1813_hier`（本机 `1203_2000_hier` 已中止） |
+| hiercos | 0.9761 | 0.9031 | 0.8234 | **reuse** §5.1 `1203_1837_hiercos` |
+
+```text
+host: autodl-container-76db429c66-b229d6b7 (NVIDIA RTX A4000)
 date: 2026-12-03
-git: main @ a7c44d8
-mode: parallel MAX_PARALLEL=3; each cell train→evaluate.py→eval/metrics.json
-finished: ~19:59 CST
+policy: already-finished cells on 4080 are reused; do not retrain hier/hiercos here
 ```
 
 ---

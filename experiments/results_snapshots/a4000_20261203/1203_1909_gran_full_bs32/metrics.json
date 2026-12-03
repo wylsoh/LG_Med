@@ -1,0 +1,16 @@
+{
+  "finished_at": "2026-12-03T19:59:52",
+  "abbr": "gran_full",
+  "variant": "full",
+  "paper_table3": true,
+  "protocol": "retrain_per_granularity_bs32",
+  "ckpt": "/root/LG_Med/outputs/runs/1203_1909_gran_full_bs32/checkpoints/best.ckpt",
+  "config": "./config/training_gran_full.yaml",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_loss": 0.15939126908779144,
+    "test_acc": 0.9777656197547913,
+    "test_dice": 0.9071356654167175,
+    "test_MIoU": 0.8300533890724182
+  }
+}
