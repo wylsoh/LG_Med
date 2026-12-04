@@ -1,0 +1,13 @@
+{
+  "finished_at": "2026-12-03T23:59:34",
+  "abbr": "crop_swap",
+  "ckpt": "/root/LG_Med/outputs/runs/1203_2330_crop_swap_bs32/checkpoints/best.ckpt",
+  "config": "./config/training_crop_swap.yaml",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_loss": 0.36279162764549255,
+    "test_acc": 0.9119002819061279,
+    "test_dice": 0.7186790704727173,
+    "test_MIoU": 0.5608891844749451
+  }
+}

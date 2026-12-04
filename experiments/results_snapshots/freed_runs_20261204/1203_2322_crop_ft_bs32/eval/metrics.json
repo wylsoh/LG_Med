@@ -1,0 +1,14 @@
+{
+  "finished_at": "2026-12-04T00:22:48",
+  "abbr": "crop_ft",
+  "ckpt": "outputs/runs/1203_2322_crop_ft_bs32/checkpoints/best.ckpt",
+  "config": "./config/training_crop_ft.yaml",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_loss": 0.37946557998657227,
+    "test_acc": 0.903540849685669,
+    "test_dice": 0.7018348574638367,
+    "test_MIoU": 0.5406360626220703
+  },
+  "note": "instance crops + freeze backbone; full-image test"
+}

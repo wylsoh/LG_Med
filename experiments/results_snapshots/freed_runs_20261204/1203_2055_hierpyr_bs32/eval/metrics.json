@@ -1,0 +1,14 @@
+{
+  "finished_at": "2026-12-03T22:10:56",
+  "abbr": "hierpyr",
+  "ckpt": "/root/LG_Med/outputs/runs/1203_2055_hierpyr_bs32/checkpoints/best.ckpt",
+  "config": "./config/training_hier_pyramid.yaml",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_loss": 0.34941914677619934,
+    "test_acc": 0.977699339389801,
+    "test_dice": 0.9072211980819702,
+    "test_MIoU": 0.8301965594291687
+  },
+  "note": "3 GuideDecoders + deep sup pred16/8/4 + hier_full text"
+}

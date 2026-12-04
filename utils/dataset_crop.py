@@ -257,5 +257,6 @@ class QaTaCrop(Dataset):
 
         token, mask = self._encode(prompt)
         text = {"input_ids": token, "attention_mask": mask}
-        y = torch.from_numpy(gt[None, ...].astype(np.float32))  # 1HW
+        # Match QaTa: integer {0,1} mask — torchmetrics Accuracy rejects float targets.
+        y = torch.from_numpy((gt[None, ...] > 0.5).astype(np.int64))
         return ([torch.from_numpy(x), text], y)

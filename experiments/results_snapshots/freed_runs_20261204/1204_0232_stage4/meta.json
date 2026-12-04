@@ -1,0 +1,16 @@
+{
+  "run_name": "1204_0232_stage4",
+  "experiment_name": "stage4",
+  "created_at": "2026-12-04T02:32:58",
+  "batch_size": 16,
+  "lr": 0.0001,
+  "run_dir": "/root/LG_Med/outputs/runs/1204_0232_stage4",
+  "git_head": "bbe9b5154909b5ed45fd63c9275176e64e77cbb6",
+  "phase": "train",
+  "config_path": "./config/training_stage4.yaml",
+  "train_csv_path": "../autodl-tmp/data/QaTa-COV19-v2/prompt/train.csv",
+  "test_csv_path": "../autodl-tmp/data/QaTa-COV19-v2/prompt/test.csv",
+  "train_data_pct": 100,
+  "subset_seed": 42,
+  "cmdline": "train.py --config ./config/training_stage4.yaml --exp_name stage4 --no_log_val_images"
+}

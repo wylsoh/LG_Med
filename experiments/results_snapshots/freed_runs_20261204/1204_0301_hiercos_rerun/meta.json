@@ -1,0 +1,16 @@
+{
+  "run_name": "1204_0301_hiercos_rerun",
+  "experiment_name": "hiercos_rerun",
+  "created_at": "2026-12-04T03:01:52",
+  "batch_size": 16,
+  "lr": 0.0003,
+  "run_dir": "/root/LG_Med/outputs/runs/1204_0301_hiercos_rerun",
+  "git_head": "bbe9b5154909b5ed45fd63c9275176e64e77cbb6",
+  "phase": "train",
+  "config_path": "./config/training_hier_cosine.yaml",
+  "train_csv_path": "../autodl-tmp/data/QaTa-COV19-v2/prompt/train.csv",
+  "test_csv_path": "../autodl-tmp/data/QaTa-COV19-v2/prompt/test.csv",
+  "train_data_pct": 100,
+  "subset_seed": 42,
+  "cmdline": "train.py --config ./config/training_hier_cosine.yaml --exp_name hiercos_rerun --no_log_val_images"
+}

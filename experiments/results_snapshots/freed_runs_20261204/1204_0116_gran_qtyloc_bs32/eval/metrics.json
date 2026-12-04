@@ -1,0 +1,16 @@
+{
+  "finished_at": "2026-12-04T02:31:37",
+  "abbr": "gran_qtyloc",
+  "variant": "qtyloc",
+  "paper_table3": true,
+  "protocol": "retrain_per_granularity_bs32",
+  "ckpt": "/root/LG_Med/outputs/runs/1204_0116_gran_qtyloc_bs32/checkpoints/best.ckpt",
+  "config": "./config/training_gran_qtyloc.yaml",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_loss": 0.15937966108322144,
+    "test_acc": 0.9780220985412598,
+    "test_dice": 0.9080398082733154,
+    "test_MIoU": 0.8315685391426086
+  }
+}

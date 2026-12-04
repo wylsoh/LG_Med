@@ -83,7 +83,7 @@
 
 ## 3. 他服文本消融 / 辅助监督（E / C 系列）
 
-协议：与本仓库一致（bs=16, lr=3e-4, 224, DiceCE, AdamW）；test 集。完整逐条见 [`docs/EXPERIMENT_SUMMARY.md`](docs/EXPERIMENT_SUMMARY.md) / [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md)。
+协议：与本仓库一致（bs=16, lr=3e-4, 224, DiceCE, AdamW）；test 集。完整逐条见 [`archive/docs/EXPERIMENT_SUMMARY.md`](archive/docs/EXPERIMENT_SUMMARY.md) / [`archive/docs/EXPERIMENTS.md`](archive/docs/EXPERIMENTS.md)。
 
 | # | 实验 | 文本 / 监督 | Acc | Dice | Jaccard | 备注 |
 |---|------|-------------|----:|-----:|--------:|------|
@@ -178,8 +178,12 @@ smoke n=128：`eval_prompt_variants_sized_smoke.json`（同序趋势）。
 | Prompt variants（含 sized） | `agent_prompt/runs/eval_prompt_variants_sized_test.json` |
 | gran / hier 矩阵 | `outputs/runs/1203_*_{gran_*,hier,hiercos}*/eval/metrics.json` |
 | A4000 已完成 metrics 快照 | [`results_snapshots/a4000_20261203/`](results_snapshots/a4000_20261203/) |
-| sized 重训 | `outputs/runs/1203_2017_sized_bs32/` · Dice **0.9081** |
-| 消融总表 | `experiments/docs/EXPERIMENT_SUMMARY.md` |
+| sized / sized_ext | `1203_2017_sized_bs32` (0.9081) · `1203_2230_sized_ext_bs32` (0.9090) |
+| hierfull / hierpyr | `1203_2045_hierfull_bs32` (0.9093) · `1203_2055_hierpyr_bs32` (0.9072) |
+| slot_precision | `outputs/samples/slot_precision/gran_full_best/metrics.json`（verdict FAIL） |
+| crop_ft / crop_swap | `1203_2322_crop_ft_bs32` (0.7018) · `1203_2330_crop_swap_bs32` (0.7187) |
+| Follow-on 总览 | 本表 **§9** |
+| 消融总表 | `experiments/archive/docs/EXPERIMENT_SUMMARY.md` |
 | Run 注册表 | `experiments/REGISTRY.md` |
 
 ---
@@ -188,7 +192,7 @@ smoke n=128：`eval_prompt_variants_sized_smoke.json`（同序趋势）。
 
 对齐论文 Table 4 精神：子集只切 **train（80/20 后）**；val / test 固定；`subset_seed=42`。  
 文本三组：**original (base)** · **mask-rich** · **SSL 增强（draft→冻结分割反馈→refine）**。  
-一键并行：`bash scripts/run_pct_matrix_parallel.sh`（或串行 `run_pct_matrix.sh`；需先 `python scripts/generate_ssl_prompts.py`）。
+一键并行：`bash scripts/launch_matrix.sh --jobs "…"`（需先 `python scripts/generate_ssl_prompts.py`；旧 `run_pct_matrix*` 见 `misc/archive/scripts/`）。
 
 | ID | 文本 | pct | Acc | Dice | Jaccard | 来源 |
 |----|------|----:|----:|-----:|--------:|------|
@@ -240,11 +244,120 @@ smoke n=128：`eval_prompt_variants_sized_smoke.json`（同序趋势）。
 
 ---
 
-## 9. 更新说明
+## 9. Follow-on（4080 · 2026-12-03/04 已完成）
+
+协议：`evaluate.py` 全局 Acc/Dice/Jaccard · test n=2113 · bs=32（hierfull/hierpyr 同）· lr=3e-4 · 100% train。  
+**未完成（仍在跑/排队）**：`gran_natloc` · `gran_qtyloc` · `zone_fields` · `zone_bands` · `zone_grid`。
+
+### 9.1 槽位精度 — 冻结换文（逐图平均 Dice）
+
+ckpt=`gran_full_best` · `outputs/samples/slot_precision/gran_full_best/metrics.json`  
+**verdict：FAIL**（`S3_near_full` 未过：S3 0.750 vs full 0.844）
+
+| condition | Dice | IoU |
+|-----------|-----:|----:|
+| none | 0.7386 | 0.6149 |
+| S1 nature | 0.7617 | 0.6488 |
+| S2 quantity | 0.7654 | 0.6505 |
+| S1+S2 | 0.7347 | 0.6157 |
+| S3 location | 0.7498 | 0.6302 |
+| S1+S3 | 0.7679 | 0.6696 |
+| S2+S3 | 0.7775 | 0.6775 |
+| **full** | **0.8438** | **0.7534** |
+| shuffle_S1 | 0.8417 | — |
+| shuffle_S2 | 0.8424 | — |
+| shuffle_S3 | 0.6859 | — |
+
+要点：shuffle_S3 掉点远大于 S1/S2；但单槽 S3 远达不到 full → 冻结 ckpt 下「三槽空间精度阶梯」主张不成立。
+
+### 9.2 单槽 / 扩展粒度重训
+
+| ID | 设定 | Acc | Dice | Jaccard | 来源 |
+|----|------|----:|-----:|--------:|------|
+| gran_nature | nature-only 重训 | 0.9707 | 0.8808 | 0.7870 | `1203_2224_gran_nature_bs32` |
+| gran_quantity | quantity-only 重训 | 0.9707 | 0.8792 | 0.7844 | `1203_2318_gran_quantity_bs32` |
+| gran_natloc | nature+loc（G13） | — | — | — | **训练中** |
+| gran_qtyloc | qty+loc（G23） | — | — | — | **排队** |
+
+与 §8.2 对照：nature/quantity 重训 ≈ natqty（0.88），仍远低于 loc/full（0.91）。
+
+### 9.3 分层变体 + sized 提示重训
+
+| ID | 设定 | Acc | Dice | Jaccard | 来源 |
+|----|------|----:|-----:|--------:|------|
+| **hierfull** | hier 全层注入 | **0.9780** | **0.9093** | **0.8336** | `1203_2045_hierfull_bs32` |
+| hierpyr | hier 金字塔 | 0.9777 | 0.9072 | 0.8302 | `1203_2055_hierpyr_bs32` |
+| sized | mask-sized（cm）重训 | 0.9777 | 0.9081 | 0.8317 | `1203_2017_sized_bs32` |
+| **sized_ext** | sized + diffuse extent | **0.9784** | **0.9090** | **0.8332** | `1203_2230_sized_ext_bs32` |
+| **stage4** | 第4 GuideDecoder 56→112 | 0.9778 | **0.9079** | 0.8314 | `1204_0232_stage4` |
+
+解读：hierfull / sized_ext ≈ gran_loc / base（~0.909），**未超过** rich_pct100 **0.9122**；sized≈sized_ext（extent 几乎无增益）。
+
+### 9.4 实例 crop（旧协议 · **作废对照**）
+
+| ID | 设定 | Acc | Dice | Jaccard | 来源 |
+|----|------|----:|-----:|--------:|------|
+| crop_ft ‡ | 直接 crop + freeze（无 warmup） | 0.9035 | 0.7018 | 0.5406 | `1203_2322_crop_ft_bs32` |
+| crop_swap ‡ | 直接 crop+swap + freeze | 0.9119 | 0.7187 | 0.5609 | `1203_2330_crop_swap_bs32` |
+
+‡ **协议错误，不计入结论**：应从稳定全图训练再切 crop。正确协议见 `config/training_crop_{ft,swap}.yaml`（`crop_warmup_epochs=20` → 再 crop；默认不 freeze）。重跑排队，等当前 GPU 任务空出。
+
+### 9.5 已完成结果一览（按 Dice 降序，本机 4080）
+
+| ID | Dice | Acc | Jaccard | 族 |
+|----|-----:|----:|--------:|-----|
+| rich_pct100 | **0.9122** | 0.9787 | 0.8386 | pct 矩阵 |
+| base_pct100 | 0.9097 | 0.9781 | 0.8343 | pct 矩阵 |
+| hierfull | 0.9093 | 0.9780 | 0.8336 | hier |
+| gran_loc | 0.9092 | 0.9782 | 0.8335 | gran |
+| sized_ext | 0.9090 | 0.9784 | 0.8332 | sized |
+| gran_full | 0.9085 | 0.9779 | 0.8323 | gran |
+| sized | 0.9081 | 0.9777 | 0.8317 | sized |
+| hierpyr | 0.9072 | 0.9777 | 0.8302 | hier |
+| hier | 0.9070 | 0.9775 | 0.8298 | hier |
+| rich_pct50 | 0.9056 | 0.9772 | 0.8275 | pct |
+| base_pct50 | 0.9034 | 0.9769 | 0.8239 | pct |
+| hiercos | 0.9031 | 0.9761 | 0.8234 | hier |
+| base_pct25 | 0.8963 | 0.9752 | 0.8121 | pct |
+| rich_pct25 | 0.8940 | 0.9736 | 0.8083 | pct |
+| gran_natqty | 0.8820 | 0.9716 | 0.7888 | gran |
+| gran_nature | 0.8808 | 0.9707 | 0.7870 | slot 重训 |
+| gran_quantity | 0.8792 | 0.9707 | 0.7844 | slot 重训 |
+| gran_notext | 0.8756 | 0.9696 | 0.7787 | gran |
+| ssl_pct100 | 0.8715 | 0.9677 | 0.7723 | ssl v0 |
+| ssl_pct50 | 0.8670 | 0.9674 | 0.7652 | ssl v0 |
+| ssl_pct25 | 0.8628 | 0.9663 | 0.7587 | ssl v0 |
+| crop_swap ‡ | 0.7187 | 0.9119 | 0.5609 | crop（作废） |
+| crop_ft ‡ | 0.7018 | 0.9035 | 0.5406 | crop（作废） |
+
+---
+
+## 11. 少数据粒度（P0 · pct25，2026-12-04）
+
+协议：`train_data_pct=25` · `subset_seed=42` · bs=32 · 只切 train · test n=2113 · `bash scripts/run_gran_pct.sh`。  
+主报 **ΔDice vs `base_pct25` / `gran_notext_pct25`**；100% 同差（4080）：`gran_loc−notext ≈ 0.0336`。
+
+| ID | Acc | Dice | Jaccard | Δ vs base_pct25 | Δ vs notext_pct25 | 来源 |
+|----|----:|-----:|--------:|----------------:|------------------:|------|
+| base_pct25（锚） | 0.9752 | **0.8963** | 0.8121 | 0 | — | `1202_2310_base_pct25` |
+| rich_pct25（锚） | 0.9736 | 0.8940 | 0.8083 | −0.0023 | — | `1203_0108_rich_pct25` |
+| gran_notext_pct25 | 0.9662 | **0.8631** | 0.7592 | −0.0332 | 0 | `1204_1436_gran_notext_pct25_bs32` |
+| **gran_loc_pct25** | **0.9760** | **0.9002** | **0.8185** | **+0.0039** | **+0.0371** | `1204_1506_gran_loc_pct25_bs32` |
+| gran_full_pct25 | — | — | — | — | — | eval 中 / backlog |
+| stage4_pct25 等 | — | — | — | — | — | `launch_matrix.sh --preset backlog25` |
+
+解读（初步）：loc−notext gap25≈**0.037**（100%≈0.034）略放大；loc vs base 仅 +0.004（未过 0.005 硬门槛，但仍继续跑满 backlog）。  
+并行入口：`bash scripts/launch_matrix.sh --preset backlog25`（按显存+磁盘调度）。
+
+---
+
+## 10. 更新说明
 
 - 2026-12-01：写入本总表；补跑 L-Base test；收录 L-Rich（best epoch 34 / stop 54）与 agent / 消融全量。
 - 2026-12-02：补全 `eval_prompt_variants` 全量 test（n=2113）；torch 升级为 1.12.1+cu113（适配 RTX 3090）。
 - 2026-12-02：接入 SSL 提示生成 + `train_data_pct`；矩阵见 §7。
 - 2026-12-03：并行跑剩余矩阵格（rich/ssl × pct + base_pct100）；已填 §7。
 - 2026-12-03：§8 新机 4080 gran+hier **已填**；本机 A4000 **gran_* 四格已填**；hier/hiercos **复用 4080、本机停跑**。
+- 2026-12-04：§9 收录 slot_precision / 单槽重训 / hierfull·hierpyr / sized·sized_ext / crop_ft·crop_swap；附 Dice 总览。
+- 2026-12-04：**P0 切少数据**；新增 §11；脚本收敛为 `launch_matrix.sh` + `eval_cxas_lung_gate.py`。
 - 再生 CSV/JSON：`python scripts/export_results_table.py`。

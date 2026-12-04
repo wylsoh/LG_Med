@@ -76,8 +76,9 @@ QaTa test（n=2113，`medseg.ckpt`）：
 | mask_rich | 0.813 | 0.717 |
 | mask_sized | 0.802 | 0.707 |
 
-旧权重偏好原标注；sized 掉点最大（OOD）。sized 配对重训进行中（`1203_2017_sized_bs32`）。  
-产物：`eval_prompt_variants_sized_test.json` / `*_smoke.json`。
+旧权重偏好原标注；sized 掉点最大（OOD）。  
+**配对重训已完成**：sized Dice **0.9081**（`1203_2017_sized_bs32`）· sized_ext **0.9090**（`1203_2230_sized_ext_bs32`）；均未超 rich_pct100 0.9122。  
+产物：`eval_prompt_variants_sized_test.json` / `*_smoke.json` · 总表见 `experiments/RESULTS_TABLE.md` §9。
 
 ## 文件
 

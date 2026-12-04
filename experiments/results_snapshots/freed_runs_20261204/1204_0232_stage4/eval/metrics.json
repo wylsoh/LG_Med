@@ -1,0 +1,14 @@
+{
+  "finished_at": "2026-12-04T03:21:13",
+  "abbr": "stage4",
+  "protocol": "stage4_guide_decoder_112_bs16_init_gran_full",
+  "ckpt": "/root/LG_Med/outputs/runs/1204_0232_stage4/checkpoints/best.ckpt",
+  "config": "./config/training_stage4.yaml",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_loss": 0.15973368287086487,
+    "test_acc": 0.9778355360031128,
+    "test_dice": 0.9079479575157166,
+    "test_MIoU": 0.831414520740509
+  }
+}

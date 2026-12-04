@@ -1,0 +1,36 @@
+TRAIN:
+  # bs16: fine stage attends at 56×56 (cross-attn); safer than bs32 on 24GB-class GPUs
+  train_batch_size: 16
+  lr: 0.0001
+  valid_batch_size: 8
+  image_size: [224,224]
+  min_epochs: 20
+  max_epochs: 100
+  patience: 20
+  device: 1
+  model_save_path: ./save_model
+  model_save_filename: stage4
+  experiment_name: stage4
+  log_val_images: false
+  val_vis_num: 4
+  # 4th GuideDecoder at 56→112 (text-guided) then ×2 to 224
+  model_variant: stage4
+  # Preventives (see utils/model.py LanGuideMedSegStage4 docstring)
+  stage4_fine_self_attn: false          # avoid O(N^2) at 56²
+  stage4_fine_guide_scale_init: 0.1     # soft text gate; was 1.42 in paper stages
+  # Warm-start shared 3-stage weights; new decoder2 / skip112_proj stay random/zero
+  init_ckpt: ./save_model/gran_full_best.ckpt
+
+MODEL:
+  bert_type: ./lib/BiomedVLP-CXR-BERT-specialized
+  vision_type: ./lib/convnext-tiny-224
+  project_dim: 768
+
+DATA:
+  # Same prompts as base / gran_full for fair compare
+  train_csv_path: ../autodl-tmp/data/QaTa-COV19-v2/prompt/train.csv
+  train_root_path: ../autodl-tmp/data/QaTa-COV19-v2/Train
+  test_csv_path: ../autodl-tmp/data/QaTa-COV19-v2/prompt/test.csv
+  test_root_path: ../autodl-tmp/data/QaTa-COV19-v2/Test
+  train_data_pct: 100
+  subset_seed: 42

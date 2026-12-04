@@ -1,0 +1,167 @@
+"""CLI parsing and dataset/loader helpers for train.py."""
+
+from __future__ import annotations
+
+import argparse
+from typing import Any, Tuple
+
+from torch.utils.data import DataLoader
+
+import utils.config as config
+from utils.dataset import QaTa
+
+
+def get_parser():
+    parser = argparse.ArgumentParser(
+        description="Language-guide Medical Image Segmentation"
+    )
+    parser.add_argument(
+        "--config", default="./config/training.yaml", type=str, help="config file"
+    )
+    parser.add_argument(
+        "--exp_name",
+        default=None,
+        type=str,
+        help="short experiment name (folder stem); default: config file stem",
+    )
+    parser.add_argument(
+        "--log_val_images",
+        dest="log_val_images",
+        action="store_true",
+        help="log upright val Input|GT|Pred|overlay to TensorBoard (default: on)",
+    )
+    parser.add_argument(
+        "--no_log_val_images",
+        dest="log_val_images",
+        action="store_false",
+        help="disable TensorBoard val segmentation panels",
+    )
+    parser.set_defaults(log_val_images=None)  # None → keep yaml / default True
+    parser.add_argument(
+        "--val_vis_num",
+        default=None,
+        type=int,
+        help="how many val samples in each TB panel (default: yaml or 4)",
+    )
+    parser.add_argument(
+        "--train_data_pct",
+        default=None,
+        type=int,
+        help="percent of post-split train rows to use (25/50/100); default: yaml or 100",
+    )
+    parser.add_argument(
+        "--subset_seed",
+        default=None,
+        type=int,
+        help="RNG seed for train subset (default: yaml or 42)",
+    )
+    parser.add_argument(
+        "--train_csv",
+        default=None,
+        type=str,
+        help="override DATA.train_csv_path",
+    )
+    parser.add_argument(
+        "--test_csv",
+        default=None,
+        type=str,
+        help="override DATA.test_csv_path",
+    )
+    args = parser.parse_args()
+    assert args.config is not None
+    cfg = config.load_cfg_from_cfg_file(args.config)
+    cfg._config_path = args.config
+    if args.exp_name:
+        cfg.experiment_name = args.exp_name
+    if args.log_val_images is not None:
+        cfg.log_val_images = bool(args.log_val_images)
+    elif not hasattr(cfg, "log_val_images") or cfg.log_val_images is None:
+        cfg.log_val_images = True
+    if args.val_vis_num is not None:
+        cfg.val_vis_num = args.val_vis_num
+    elif not hasattr(cfg, "val_vis_num"):
+        cfg.val_vis_num = 4
+    if args.train_csv:
+        cfg.train_csv_path = args.train_csv
+    if args.test_csv:
+        cfg.test_csv_path = args.test_csv
+    if args.train_data_pct is not None:
+        cfg.train_data_pct = int(args.train_data_pct)
+    elif not hasattr(cfg, "train_data_pct") or cfg.train_data_pct is None:
+        cfg.train_data_pct = 100
+    if args.subset_seed is not None:
+        cfg.subset_seed = int(args.subset_seed)
+    elif not hasattr(cfg, "subset_seed") or cfg.subset_seed is None:
+        cfg.subset_seed = 42
+    return cfg
+
+
+def full_train_ds(args: Any):
+    return QaTa(
+        csv_path=args.train_csv_path,
+        root_path=args.train_root_path,
+        tokenizer=args.bert_type,
+        image_size=args.image_size,
+        mode="train",
+        train_data_pct=getattr(args, "train_data_pct", 100),
+        subset_seed=getattr(args, "subset_seed", 42),
+        text_slots=bool(getattr(args, "text_slots", False)),
+    )
+
+
+def crop_train_ds(args: Any, swap_prob: float):
+    from utils.dataset_crop import QaTaCrop
+
+    print(
+        f"[exp] dataset_variant=crop train_crops swap_prob={swap_prob} "
+        f"(val stays full-image QaTa)",
+        flush=True,
+    )
+    return QaTaCrop(
+        csv_path=args.train_csv_path,
+        root_path=args.train_root_path,
+        tokenizer=args.bert_type,
+        image_size=args.image_size,
+        mode="train",
+        train_data_pct=getattr(args, "train_data_pct", 100),
+        subset_seed=getattr(args, "subset_seed", 42),
+        swap_prob=swap_prob,
+        seed=getattr(args, "subset_seed", 42),
+    )
+
+
+def valid_ds(args: Any):
+    return QaTa(
+        csv_path=args.train_csv_path,
+        root_path=args.train_root_path,
+        tokenizer=args.bert_type,
+        image_size=args.image_size,
+        mode="valid",
+        train_data_pct=100,
+        subset_seed=getattr(args, "subset_seed", 42),
+        text_slots=bool(getattr(args, "text_slots", False)),
+    )
+
+
+def make_loaders(
+    args: Any, ds_train, ds_valid, *, crop_workers: bool = False
+) -> Tuple[DataLoader, DataLoader]:
+    nw_train = int(args.train_batch_size)
+    nw_valid = int(args.valid_batch_size)
+    if crop_workers:
+        nw_train = min(8, nw_train)
+        nw_valid = min(4, nw_valid)
+    return (
+        DataLoader(
+            ds_train,
+            batch_size=args.train_batch_size,
+            shuffle=True,
+            num_workers=nw_train,
+        ),
+        DataLoader(
+            ds_valid,
+            batch_size=args.valid_batch_size,
+            shuffle=False,
+            num_workers=nw_valid,
+        ),
+    )

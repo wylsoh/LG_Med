@@ -1,0 +1,16 @@
+{
+  "finished_at": "2026-12-04T00:10:51",
+  "abbr": "gran_quantity",
+  "variant": "quantity",
+  "paper_table3": true,
+  "protocol": "retrain_per_granularity_bs32",
+  "ckpt": "/root/LG_Med/outputs/runs/1203_2318_gran_quantity_bs32/checkpoints/best.ckpt",
+  "config": "./config/training_gran_quantity.yaml",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_loss": 0.19832287728786469,
+    "test_acc": 0.9707219004631042,
+    "test_dice": 0.8791727423667908,
+    "test_MIoU": 0.784396231174469
+  }
+}

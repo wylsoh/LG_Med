@@ -1,0 +1,16 @@
+{
+  "run_name": "1204_0116_gran_qtyloc_bs32",
+  "experiment_name": "gran_qtyloc",
+  "created_at": "2026-12-04T01:16:22",
+  "batch_size": 32,
+  "lr": 0.0003,
+  "run_dir": "/root/LG_Med/outputs/runs/1204_0116_gran_qtyloc_bs32",
+  "git_head": "bbe9b5154909b5ed45fd63c9275176e64e77cbb6",
+  "phase": "train",
+  "config_path": "./config/training_gran_qtyloc.yaml",
+  "train_csv_path": "./data/qata_prompt_granularity/train_quantity_location.csv",
+  "test_csv_path": "./data/qata_prompt_granularity/test_quantity_location.csv",
+  "train_data_pct": 100,
+  "subset_seed": 42,
+  "cmdline": "train.py --config ./config/training_gran_qtyloc.yaml --exp_name gran_qtyloc --no_log_val_images"
+}

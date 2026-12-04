@@ -31,16 +31,30 @@ class PositionalEncoding(nn.Module):
 
 class GuideDecoderLayer(nn.Module):
 
-    def __init__(self, in_channels:int, output_text_len:int, input_text_len:int=24, embed_dim:int=768):
+    def __init__(
+        self,
+        in_channels: int,
+        output_text_len: int,
+        input_text_len: int = 24,
+        embed_dim: int = 768,
+        *,
+        use_self_attn: bool = True,
+        guide_scale_init: float = 1.421,
+    ):
 
         super(GuideDecoderLayer, self).__init__()
 
         self.in_channels = in_channels
+        self.use_self_attn = bool(use_self_attn)
 
         self.self_attn_norm = nn.LayerNorm(in_channels)
         self.cross_attn_norm = nn.LayerNorm(in_channels)
 
-        self.self_attn = nn.MultiheadAttention(embed_dim=in_channels,num_heads=1,batch_first=True)
+        self.self_attn = (
+            nn.MultiheadAttention(embed_dim=in_channels, num_heads=1, batch_first=True)
+            if self.use_self_attn
+            else None
+        )
         self.cross_attn = nn.MultiheadAttention(embed_dim=in_channels,num_heads=4,batch_first=True)
 
         self.text_project = nn.Sequential(
@@ -56,7 +70,8 @@ class GuideDecoderLayer(nn.Module):
         self.norm1 = nn.LayerNorm(in_channels)
         self.norm2 = nn.LayerNorm(in_channels)
 
-        self.scale = nn.Parameter(torch.tensor(1.421),requires_grad=True)
+        # Fine stages should start near 0 so text does not swamp visual detail.
+        self.scale = nn.Parameter(torch.tensor(float(guide_scale_init)), requires_grad=True)
 
 
     def forward(self,x,txt):
@@ -67,14 +82,16 @@ class GuideDecoderLayer(nn.Module):
         '''
         txt = self.text_project(txt)
 
-        # Self-Attention
-        vis2 = self.norm1(x)
-        q = k = self.vis_pos(vis2)
-        vis2 = self.self_attn(q, k, value=vis2)[0]
-        vis2 = self.self_attn_norm(vis2)
-        vis = x + vis2
+        vis = x
+        # Self-Attention (optional — O(N^2); disable on large spatial grids)
+        if self.self_attn is not None:
+            vis2 = self.norm1(x)
+            q = k = self.vis_pos(vis2)
+            vis2 = self.self_attn(q, k, value=vis2)[0]
+            vis2 = self.self_attn_norm(vis2)
+            vis = x + vis2
 
-        # Cross-Attention
+        # Cross-Attention (Q=N, K=L_text ≪ N → cheap even at 56×56)
         vis2 = self.norm2(vis)
         vis2,_ = self.cross_attn(query=self.vis_pos(vis2),
                                    key=self.txt_pos(txt),
@@ -86,11 +103,25 @@ class GuideDecoderLayer(nn.Module):
 
 class GuideDecoder(nn.Module):
 
-    def __init__(self,in_channels, out_channels, spatial_size, text_len) -> None:
+    def __init__(
+        self,
+        in_channels,
+        out_channels,
+        spatial_size,
+        text_len,
+        *,
+        use_self_attn: bool = True,
+        guide_scale_init: float = 1.421,
+    ) -> None:
 
         super().__init__()
 
-        self.guide_layer = GuideDecoderLayer(in_channels,text_len)   # for skip
+        self.guide_layer = GuideDecoderLayer(
+            in_channels,
+            text_len,
+            use_self_attn=use_self_attn,
+            guide_scale_init=guide_scale_init,
+        )
         self.spatial_size = spatial_size
         self.decoder = UnetrUpBlock(2,in_channels,out_channels,3,2,norm_name='BATCH')
 

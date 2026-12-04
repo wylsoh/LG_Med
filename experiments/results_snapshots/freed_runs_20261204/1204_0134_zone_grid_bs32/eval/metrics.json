@@ -1,0 +1,15 @@
+{
+  "finished_at": "2026-12-04T02:20:09",
+  "abbr": "zone_grid",
+  "variant": "grid",
+  "protocol": "zone_partition_ablation_bs32",
+  "ckpt": "/root/LG_Med/outputs/runs/1204_0134_zone_grid_bs32/checkpoints/best.ckpt",
+  "config": "./config/training_zone_grid.yaml",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_loss": 0.15648679435253143,
+    "test_acc": 0.9771358966827393,
+    "test_dice": 0.9056183695793152,
+    "test_MIoU": 0.8275160789489746
+  }
+}

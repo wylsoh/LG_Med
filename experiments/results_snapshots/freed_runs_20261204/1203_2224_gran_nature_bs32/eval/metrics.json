@@ -1,0 +1,16 @@
+{
+  "finished_at": "2026-12-03T23:15:26",
+  "abbr": "gran_nature",
+  "variant": "nature",
+  "paper_table3": true,
+  "protocol": "retrain_per_granularity_bs32",
+  "ckpt": "/root/LG_Med/outputs/runs/1203_2224_gran_nature_bs32/checkpoints/best.ckpt",
+  "config": "./config/training_gran_nature.yaml",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_loss": 0.19466398656368256,
+    "test_acc": 0.9706611633300781,
+    "test_dice": 0.880810558795929,
+    "test_MIoU": 0.7870075106620789
+  }
+}

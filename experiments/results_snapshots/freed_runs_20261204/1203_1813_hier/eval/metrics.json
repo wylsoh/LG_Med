@@ -1,0 +1,13 @@
+{
+  "finished_at": "2026-12-03T19:58:38",
+  "abbr": "hier",
+  "ckpt": "/root/LG_Med/outputs/runs/1203_1813_hier/checkpoints/best.ckpt",
+  "config": "./config/training_hier.yaml",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_loss": 0.16373924911022186,
+    "test_acc": 0.9775405526161194,
+    "test_dice": 0.9070093035697937,
+    "test_MIoU": 0.8298418521881104
+  }
+}

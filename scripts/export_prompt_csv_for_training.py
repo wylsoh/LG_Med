@@ -30,6 +30,8 @@ def main() -> int:
             "Description_mask_classic",
             "Description_mask_rich",
             "Description_mask_sized",
+            "Description_mask_bands",
+            "Description_mask_grid",
         ],
     )
     ap.add_argument("--out", required=True)

@@ -22,7 +22,19 @@ import numpy as np
 
 from .features import mask_zone_occupation
 from .lesion_size import estimate_lesion_size, fit_sized_prompt
+from .lung_zones import (
+    band_zones_from_mask,
+    field_zones_from_mask,
+    fit_location_prompt,
+    format_location_bands,
+    format_location_fields,
+    format_location_grid,
+    grid_zones_from_mask,
+)
 from .prompt_agent import NUM_WORDS, compose_prompt
+
+# Backward-compatible alias (上中下野 / SGSeg style)
+format_location = format_location_fields
 
 
 @dataclass
@@ -32,42 +44,20 @@ class PromptBundle:
     classic: str  # geometry-accurate QaTa 3-slot (no extent adjective)
     rich: str  # + Focal/Moderate/Extensive (still short)
     sized: str  # classic + cm or extent phrase when available / else classic
+    bands: str  # classic slots but location = 内中外带 only
+    grid: str  # classic slots but location = 上中下野 × 内中外带
     zones: List[str]
-    laterality: str
-    n_areas: int
-    extent: str  # focal | moderate | extensive
-    area_ratio: float
+    band_zones: List[str] = field(default_factory=list)
+    grid_zones: List[str] = field(default_factory=list)
+    laterality: str = "uncertain"
+    n_areas: int = 1
+    extent: str = "focal"  # focal | moderate | extensive
+    area_ratio: float = 0.0
     size_phrase: Optional[str] = None
     size_ok: bool = False
     size_confidence: float = 0.0
     size_reason: str = ""
     size_meta: Dict[str, Any] = field(default_factory=dict)
-
-def _format_side(levels: Sequence[str], side: str) -> Optional[str]:
-    """Compress upper/middle/lower on one side into QaTa-style phrasing."""
-    order = ["upper", "middle", "lower"]
-    lev = [x for x in order if x in levels]
-    if not lev:
-        return None
-    if lev == order:
-        return f"all {side} lung"
-    return f"{' '.join(lev)} {side} lung"
-
-
-def format_location(zones: Sequence[str]) -> str:
-    """Match dataset style: 'all left lung and middle lower right lung'."""
-    left, right = [], []
-    for z in zones:
-        if "left" in z:
-            left.append(z.split()[0])  # upper|middle|lower
-        elif "right" in z:
-            right.append(z.split()[0])
-    parts = []
-    for side, levels in (("left", left), ("right", right)):
-        phrase = _format_side(levels, side)
-        if phrase:
-            parts.append(phrase)
-    return " and ".join(parts) if parts else "unspecified lung"
 
 
 def _extent_from_ratio(area_ratio: float) -> str:
@@ -98,25 +88,8 @@ def _choose_area_count(zones: Sequence[str], n_components: int, laterality: str)
 
 
 def _zones_from_mask(bin_m: np.ndarray, *, min_frac: float = 0.04, min_mean: float = 0.008):
-    """Occupy a zone if it holds enough of the mask mass or local density."""
-    h, w = bin_m.shape
-    rows = np.array_split(np.arange(h), 3)
-    cols = np.array_split(np.arange(w), 2)
-    order = [
-        (0, 0, "upper left lung"),
-        (1, 0, "middle left lung"),
-        (2, 0, "lower left lung"),
-        (0, 1, "upper right lung"),
-        (1, 1, "middle right lung"),
-        (2, 1, "lower right lung"),
-    ]
-    total = float(bin_m.sum()) + 1e-6
-    occupied = []
-    for ri, ci, name in order:
-        patch = bin_m[np.ix_(rows[ri], cols[ci])]
-        if patch.sum() / total >= min_frac or float(patch.mean()) >= min_mean:
-            occupied.append(name)
-    return occupied
+    """Occupy a field zone if it holds enough of the mask mass or local density."""
+    return field_zones_from_mask(bin_m, min_frac=min_frac, min_mean=min_mean)
 
 
 def prompts_from_mask(
@@ -124,7 +97,7 @@ def prompts_from_mask(
     *,
     zone_thresh: float = 0.02,
 ) -> PromptBundle:
-    """Build classic + rich prompts from a binary / soft GT mask."""
+    """Build classic / rich / sized / bands / grid prompts from a GT mask."""
     m = np.asarray(mask, dtype=np.float32)
     if m.ndim == 3:
         m = m.squeeze()
@@ -140,8 +113,12 @@ def prompts_from_mask(
         zones = _zones_legacy or ["unspecified lung"]
         n_comp = max(n_comp, 1)
 
-    left = any("left" in z for z in zones)
-    right = any("right" in z for z in zones)
+    band_zones = band_zones_from_mask(m) or list(zones)
+    grid_cells = grid_zones_from_mask(m)
+    grid_zone_names = [f"{lv} {bd} {side} lung" for lv, bd, side, _ in grid_cells]
+
+    left = any("left" in z for z in zones) or any("left" in z for z in band_zones)
+    right = any("right" in z for z in zones) or any("right" in z for z in band_zones)
     if left and right:
         lat = "bilateral"
     elif left or right:
@@ -152,7 +129,11 @@ def prompts_from_mask(
     area_ratio = float(m.mean())
     extent = _extent_from_ratio(area_ratio)
     n_areas = _choose_area_count(zones, n_comp, lat)
-    location = format_location(zones) if zones != ["unspecified lung"] else "unspecified lung"
+    location = (
+        format_location_fields(zones) if zones != ["unspecified lung"] else "unspecified lung"
+    )
+    loc_bands = format_location_bands(band_zones)
+    loc_grid = format_location_grid(grid_cells)
 
     nature = (
         "Bilateral pulmonary infection"
@@ -177,11 +158,19 @@ def prompts_from_mask(
     if not used_size:
         sized = classic
 
+    # Ablation locations: 内中外带 only, and 上中下 × 内中外 (fallback → fields).
+    bands = fit_location_prompt(nature, quantity, loc_bands, fallback_location=location)
+    grid = fit_location_prompt(nature, quantity, loc_grid, fallback_location=location)
+
     return PromptBundle(
         classic=classic,
         rich=rich,
         sized=sized,
+        bands=bands,
+        grid=grid,
         zones=list(zones),
+        band_zones=list(band_zones),
+        grid_zones=list(grid_zone_names),
         laterality=lat,
         n_areas=n_areas,
         extent=extent,
@@ -194,5 +183,8 @@ def prompts_from_mask(
             "assumed_fov_width_cm": size_est.assumed_fov_width_cm,
             "cm_per_px": round(size_est.cm_per_px, 5),
             "n_components_kept": len(size_est.measures),
+            "location_fields": location,
+            "location_bands": loc_bands,
+            "location_grid": loc_grid,
         },
     )

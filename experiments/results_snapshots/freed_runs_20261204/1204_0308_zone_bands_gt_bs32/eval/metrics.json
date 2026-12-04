@@ -1,0 +1,14 @@
+{
+  "finished_at": "2026-12-04T04:50:36",
+  "abbr": "zone_bands_gt",
+  "protocol": "fields_to_bands_largest_lung_cc",
+  "ckpt": "/root/LG_Med/outputs/runs/1204_0308_zone_bands_gt_bs32/checkpoints/best.ckpt",
+  "config": "./config/training_zone_bands_from_gt.yaml",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_loss": 0.16576315462589264,
+    "test_acc": 0.9750728607177734,
+    "test_dice": 0.8978347778320312,
+    "test_MIoU": 0.8146100640296936
+  }
+}

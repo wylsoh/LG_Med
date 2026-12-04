@@ -1,0 +1,16 @@
+{
+  "run_name": "1204_0035_zone_bands_bs32",
+  "experiment_name": "zone_bands",
+  "created_at": "2026-12-04T00:35:02",
+  "batch_size": 32,
+  "lr": 0.0003,
+  "run_dir": "/root/LG_Med/outputs/runs/1204_0035_zone_bands_bs32",
+  "git_head": "bbe9b5154909b5ed45fd63c9275176e64e77cbb6",
+  "phase": "train",
+  "config_path": "./config/training_zone_bands.yaml",
+  "train_csv_path": "./data/qata_prompt_enriched/train_zone_bands.csv",
+  "test_csv_path": "./data/qata_prompt_enriched/test_zone_bands.csv",
+  "train_data_pct": 100,
+  "subset_seed": 42,
+  "cmdline": "train.py --config ./config/training_zone_bands.yaml --exp_name zone_bands --no_log_val_images"
+}

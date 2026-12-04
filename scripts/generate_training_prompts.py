@@ -3,11 +3,15 @@
 
 Writes CSV with columns:
   Image, Description (original),
-  Description_mask_classic, Description_mask_rich, Description_mask_sized
+  Description_mask_classic, Description_mask_rich, Description_mask_sized,
+  Description_mask_bands, Description_mask_grid
 
 ``Description_mask_sized`` adds either a cm clause (compact lesion) or an
 extent clause (``with focal|moderate|extensive involvement``) for diffuse /
 irregular masks; only empty/missing GT falls back to classic.
+
+``Description_mask_bands`` / ``_grid`` ablate location: 内中外带 only vs
+上中下野×内中外带 (see ``agent_prompt/lung_zones.py``).
 
 Usage::
 
@@ -63,7 +67,8 @@ def main() -> int:
         n = len(df) if not args.limit else min(args.limit, len(df))
         print(f"[{split}] generating prompts for n={n}/{len(df)} from {csv_path}")
 
-        classic_list, rich_list, sized_list, meta = [], [], [], []
+        classic_list, rich_list, sized_list = [], [], []
+        bands_list, grid_list, meta = [], [], []
         n_sized_ok = 0
         for i in range(n):
             name = str(df.iloc[i]["Image"])
@@ -74,6 +79,8 @@ def main() -> int:
                 classic_list.append(orig)
                 rich_list.append(orig)
                 sized_list.append(orig)
+                bands_list.append(orig)
+                grid_list.append(orig)
                 meta.append({"ok": False, "reason": "missing_gt"})
                 continue
             mask = np.asarray(Image.open(gt_path).convert("L"))
@@ -85,6 +92,8 @@ def main() -> int:
             classic_list.append(bundle.classic)
             rich_list.append(bundle.rich)
             sized_list.append(bundle.sized)
+            bands_list.append(bundle.bands)
+            grid_list.append(bundle.grid)
             if bundle.size_ok:
                 n_sized_ok += 1
             meta.append(
@@ -94,6 +103,8 @@ def main() -> int:
                     "laterality": bundle.laterality,
                     "n_areas": bundle.n_areas,
                     "zones": bundle.zones,
+                    "band_zones": bundle.band_zones,
+                    "grid_zones": bundle.grid_zones,
                     "area_ratio": round(bundle.area_ratio, 5),
                     "size_ok": bundle.size_ok,
                     "size_phrase": bundle.size_phrase,
@@ -108,6 +119,8 @@ def main() -> int:
         out["Description_mask_classic"] = classic_list
         out["Description_mask_rich"] = rich_list
         out["Description_mask_sized"] = sized_list
+        out["Description_mask_bands"] = bands_list
+        out["Description_mask_grid"] = grid_list
         # drop unnamed empty columns from source csv
         out = out.loc[:, [c for c in out.columns if not str(c).startswith("Unnamed")]]
 
@@ -130,6 +143,8 @@ def main() -> int:
                     "mask_classic": classic_list[j],
                     "mask_rich": rich_list[j],
                     "mask_sized": sized_list[j],
+                    "mask_bands": bands_list[j],
+                    "mask_grid": grid_list[j],
                     **meta[j],
                 }
                 for j in range(min(8, n))
@@ -141,8 +156,8 @@ def main() -> int:
         print(f"[{split}] wrote {out_csv} sized_ok={n_sized_ok}/{n}")
 
     print(
-        "Done. Use Description_mask_classic / Description_mask_rich / "
-        "Description_mask_sized for training."
+        "Done. Use Description_mask_classic / rich / sized / bands / grid "
+        "for training."
     )
     return 0
 

@@ -1,0 +1,13 @@
+{
+  "finished_at": "2026-12-03T21:04:58",
+  "abbr": "sized",
+  "ckpt": "/root/LG_Med/outputs/runs/1203_2017_sized_bs32/checkpoints/best.ckpt",
+  "config": "./config/training_sized.yaml",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_loss": 0.15487582981586456,
+    "test_acc": 0.9776877164840698,
+    "test_dice": 0.9081466794013977,
+    "test_MIoU": 0.8317478895187378
+  }
+}

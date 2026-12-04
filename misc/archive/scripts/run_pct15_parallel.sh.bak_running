@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+# Paper-comparable 15% train matrix (LanGuide Table4 / MMI-UNet 15%).
+# Usage: bash scripts/run_pct15_parallel.sh
+set -euo pipefail
+cd "$(dirname "$0")/.."
+LOG_DIR=outputs/matrix_logs
+mkdir -p "$LOG_DIR" save_model
+MEM_PER_JOB_MIB="${MEM_PER_JOB_MIB:-10000}"
+MAX_PARALLEL="${MAX_PARALLEL:-4}"
+DISK_MIN_GIB="${DISK_MIN_GIB:-2}"
+SUBSET_SEED="${SUBSET_SEED:-42}"
+PCT=15
+
+JOBS=(
+  "base_pct15|./config/training.yaml"
+  "gran_notext_pct15|./config/training_gran_no_text.yaml"
+  "gran_loc_pct15|./config/training_gran_loc.yaml"
+  "gran_full_pct15|./config/training_gran_full.yaml"
+  "rich_pct15|./config/training_rich.yaml"
+  "stage4_pct15|./config/training_stage4.yaml"
+)
+
+gpu_free() { nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits | head -1 | tr -d ' '; }
+disk_free_gib() { df -BG /root/autodl-tmp | awk 'NR==2{gsub(/G/,"",$4); print $4}'; }
+
+has_metrics() {
+  local abbr="$1" f
+  f=$(ls -1dt outputs/runs/*_"${abbr}"/eval/metrics.json outputs/runs/*_"${abbr}"_*/eval/metrics.json 2>/dev/null | head -1 || true)
+  [[ -n "$f" ]] || return 1
+  python3 - "$f" <<'PY'
+import json,sys
+d=json.load(open(sys.argv[1]))
+sys.exit(0 if (d.get("test_metrics") or {}).get("test_dice") is not None else 1)
+PY
+}
+
+prune_epochs() {
+  local abbr="$1" run
+  run=$(ls -1dt outputs/runs/*_"${abbr}" outputs/runs/*_"${abbr}"_* 2>/dev/null | head -1 || true)
+  [[ -n "$run" && -d "$run/checkpoints" ]] || return 0
+  python3 - "$run" <<'PY'
+from pathlib import Path
+import sys
+ckpt=Path(sys.argv[1])/"checkpoints"
+best=ckpt/"best.ckpt"
+best_real=best.resolve() if best.exists() else None
+for e in ckpt.glob("epoch*.ckpt"):
+    if best_real and e.resolve()==best_real: continue
+    e.unlink(missing_ok=True)
+PY
+}
+
+active_locks() {
+  local n=0 lock pid
+  for lock in "$LOG_DIR"/*_pct15.lock; do
+    [[ -f "$lock" ]] || continue
+    pid=$(awk -F= '/^pid=/{print $2}' "$lock" 2>/dev/null | head -1 || true)
+    if [[ -n "${pid:-}" ]] && kill -0 "$pid" 2>/dev/null; then n=$((n+1))
+    elif [[ -z "${pid:-}" ]]; then n=$((n+1))
+    else rm -f "$lock"; fi
+  done
+  echo "$n"
+}
+
+run_one() {
+  local abbr="$1" cfg="$2"
+  local lock="$LOG_DIR/${abbr}.lock" log="$LOG_DIR/${abbr}.log"
+  echo "pid=${BASHPID:-$$}" > "$lock"
+  echo "abbr=$abbr" >> "$lock"
+  trap 'rm -f "'"$lock"'"' EXIT
+  echo "======== TRAIN $abbr pct=$PCT $(date -Iseconds) ========" | tee "$log"
+  python -u train.py --config "$cfg" --exp_name "$abbr" \
+    --train_data_pct "$PCT" --subset_seed "$SUBSET_SEED" --no_log_val_images \
+    2>&1 | tee -a "$log"
+  local run_dir best
+  run_dir=$(ls -1dt outputs/runs/*_"${abbr}" outputs/runs/*_"${abbr}"_* 2>/dev/null | head -1 || true)
+  if [[ -z "$run_dir" ]]; then
+    best_line=$(grep -oP '\[exp\] best = \K.*' "$log" | tail -1 || true)
+    [[ -n "$best_line" ]] && run_dir=$(dirname "$(dirname "$best_line")")
+  fi
+  best="$run_dir/checkpoints/best.ckpt"
+  [[ -f "$best" ]] || best=$(ls -1t "$run_dir"/checkpoints/epoch*.ckpt 2>/dev/null | head -1 || true)
+  ln -sfn "$(realpath "$best")" "save_model/${abbr}_best.ckpt"
+  mkdir -p "$run_dir/eval"
+  python -u evaluate.py --config "$cfg" --ckpt "$best" 2>&1 | tee "$run_dir/eval/evaluate.log" | tee -a "$log"
+  python3 - "$run_dir" "$abbr" "$best" "$cfg" <<'PY'
+import json, re, sys
+from datetime import datetime
+from pathlib import Path
+run_dir, abbr, best, cfg = sys.argv[1:5]
+text = (Path(run_dir)/"eval"/"evaluate.log").read_text(errors="replace")
+m = re.search(r"\{[^{}]*'test_loss'[^{}]*'test_acc'[^{}]*'test_dice'[^{}]*'test_MIoU'[^{}]*\}", text)
+metrics = {k: float(v) for k, v in eval(m.group(0), {"__builtins__": {}}).items()} if m else {}
+out = {
+  "finished_at": datetime.now().isoformat(timespec="seconds"),
+  "abbr": abbr,
+  "train_data_pct": 15,
+  "subset_seed": 42,
+  "ckpt": best,
+  "config": cfg,
+  "n_test": 2113,
+  "test_metrics": metrics,
+  "protocol": "pct15_paper_compare",
+}
+(Path(run_dir)/"eval"/"metrics.json").write_text(json.dumps(out, indent=2))
+print("Wrote", Path(run_dir)/"eval"/"metrics.json", metrics)
+PY
+  prune_epochs "$abbr"
+  echo "[done] $abbr $(date -Iseconds)" | tee -a "$log"
+}
+
+echo "[pct15] start $(date -Iseconds)"
+declare -a PIDS=() ABBRS=()
+for spec in "${JOBS[@]}"; do
+  IFS='|' read -r abbr cfg <<<"$spec"
+  if has_metrics "$abbr"; then echo "[skip] $abbr"; continue; fi
+  if [[ -f "$LOG_DIR/${abbr}.lock" ]]; then echo "[skip] locked $abbr"; continue; fi
+  while true; do
+    free=$(gpu_free); disk=$(disk_free_gib); n=$(active_locks)
+    live=$(nvidia-smi --query-compute-apps=pid --format=csv,noheader 2>/dev/null | wc -l | tr -d ' ')
+    if [[ "$n" -lt "$MAX_PARALLEL" && "$live" -lt "$MAX_PARALLEL" && "$free" -ge "$MEM_PER_JOB_MIB" && "$disk" -ge "$DISK_MIN_GIB" ]]; then
+      break
+    fi
+    echo "[wait] free=${free}MiB disk=${disk}G locks=$n apps=$live"
+    sleep 40
+  done
+  echo "[launch] $abbr free=$(gpu_free)MiB"
+  ( run_one "$abbr" "$cfg" ) > "$LOG_DIR/${abbr}_pct15.nohup" 2>&1 &
+  PIDS+=("$!"); ABBRS+=("$abbr")
+  sleep 25
+done
+echo "[pct15] waiting ${#PIDS[@]}: ${ABBRS[*]:-none}"
+fail=0
+for i in "${!PIDS[@]}"; do
+  wait "${PIDS[$i]}" && echo "[ok] ${ABBRS[$i]}" || { echo "[fail] ${ABBRS[$i]}"; fail=1; }
+done
+echo "======== PCT15 SUMMARY ========"
+python3 - <<'PY'
+import json
+from pathlib import Path
+print(f"{'abbr':22s} {'Acc':>8} {'Dice':>8} {'Jac':>8}")
+for p in sorted(Path('outputs/runs').glob('*_pct15*/eval/metrics.json')):
+    d=json.loads(p.read_text()); m=d.get('test_metrics') or {}
+    a=d.get('abbr') or p.parent.parent.name
+    if m.get('test_dice') is None: continue
+    print(f"{a:22s} {m['test_acc']:8.4f} {m['test_dice']:8.4f} {m['test_MIoU']:8.4f}")
+PY
+echo "[pct15] DONE fail=$fail $(date -Iseconds)"
+exit "$fail"

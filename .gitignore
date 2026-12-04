@@ -48,9 +48,10 @@ eval_vis/
 
 # -------- 本机实验运行产物（不入库）--------
 # 训练 / 矩阵 / 排队日志与 PID
-outputs/matrix_logs/
+outputs/
 *.pid
 *.nohup
+*.lock
 
 # 定性样例图、逐图 Dice、本机 registry（可本机再生成）
 outputs/samples/

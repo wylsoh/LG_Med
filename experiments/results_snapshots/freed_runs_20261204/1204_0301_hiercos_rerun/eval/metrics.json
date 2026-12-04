@@ -1,0 +1,15 @@
+{
+  "finished_at": "2026-12-04T05:00:08",
+  "abbr": "hiercos_rerun",
+  "protocol": "hier_cosine_monitor_val_dice_cosine_train_only",
+  "note": "Rerun: old hiercos early-stopped on val_loss that included cosine aux",
+  "ckpt": "/root/LG_Med/outputs/runs/1204_0301_hiercos_rerun/checkpoints/best.ckpt",
+  "config": "./config/training_hier_cosine.yaml",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_loss": 0.16738463938236237,
+    "test_acc": 0.9779690504074097,
+    "test_dice": 0.9074890613555908,
+    "test_MIoU": 0.8306452035903931
+  }
+}

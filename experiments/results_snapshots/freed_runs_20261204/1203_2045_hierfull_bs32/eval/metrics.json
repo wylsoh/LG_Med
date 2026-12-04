@@ -1,0 +1,14 @@
+{
+  "finished_at": "2026-12-03T22:09:16",
+  "abbr": "hierfull",
+  "ckpt": "/root/LG_Med/outputs/runs/1203_2045_hierfull_bs32/checkpoints/best.ckpt",
+  "config": "./config/training_hier_full.yaml",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_loss": 0.15808258950710297,
+    "test_acc": 0.9779895544052124,
+    "test_dice": 0.9092702865600586,
+    "test_MIoU": 0.8336348533630371
+  },
+  "note": "full prompt at each GuideDecoder"
+}

@@ -1,0 +1,16 @@
+{
+  "run_name": "1203_1657_gran_natqty_bs32",
+  "experiment_name": "gran_natqty",
+  "created_at": "2026-12-03T16:57:11",
+  "batch_size": 32,
+  "lr": 0.0003,
+  "run_dir": "/root/LG_Med/outputs/runs/1203_1657_gran_natqty_bs32",
+  "git_head": "a7c44d8df8d8b27052b66742db0db7a4e09e3b78",
+  "phase": "train",
+  "config_path": "./config/training_gran_natqty.yaml",
+  "train_csv_path": "./data/qata_prompt_granularity/train_nature_quantity.csv",
+  "test_csv_path": "./data/qata_prompt_granularity/test_nature_quantity.csv",
+  "train_data_pct": 100,
+  "subset_seed": 42,
+  "cmdline": "train.py --config ./config/training_gran_natqty.yaml --exp_name gran_natqty --no_log_val_images"
+}

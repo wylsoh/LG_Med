@@ -1,0 +1,15 @@
+{
+  "finished_at": "2026-12-04T01:33:57",
+  "abbr": "zone_fields",
+  "variant": "fields",
+  "protocol": "zone_partition_ablation_bs32",
+  "ckpt": "/root/LG_Med/outputs/runs/1204_0009_zone_fields_bs32/checkpoints/best.ckpt",
+  "config": "./config/training_zone_fields.yaml",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_loss": 0.15635158121585846,
+    "test_acc": 0.9767466187477112,
+    "test_dice": 0.9052350521087646,
+    "test_MIoU": 0.826876163482666
+  }
+}

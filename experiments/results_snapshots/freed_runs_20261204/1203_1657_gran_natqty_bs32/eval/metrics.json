@@ -1,0 +1,13 @@
+{
+  "finished_at": "2026-12-03T18:37:47",
+  "abbr": "gran_natqty",
+  "ckpt": "/root/LG_Med/outputs/runs/1203_1657_gran_natqty_bs32/checkpoints/best.ckpt",
+  "config": "./config/training_gran_natqty.yaml",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_loss": 0.1938789337873459,
+    "test_acc": 0.9716091752052307,
+    "test_dice": 0.8819531202316284,
+    "test_MIoU": 0.788833737373352
+  }
+}

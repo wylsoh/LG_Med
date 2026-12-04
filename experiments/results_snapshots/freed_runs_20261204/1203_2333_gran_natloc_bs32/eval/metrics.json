@@ -1,0 +1,16 @@
+{
+  "finished_at": "2026-12-04T01:16:17",
+  "abbr": "gran_natloc",
+  "variant": "natloc",
+  "paper_table3": true,
+  "protocol": "retrain_per_granularity_bs32",
+  "ckpt": "/root/LG_Med/outputs/runs/1203_2333_gran_natloc_bs32/checkpoints/best.ckpt",
+  "config": "./config/training_gran_natloc.yaml",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_loss": 0.15698152780532837,
+    "test_acc": 0.9781713485717773,
+    "test_dice": 0.9090383648872375,
+    "test_MIoU": 0.8332450985908508
+  }
+}

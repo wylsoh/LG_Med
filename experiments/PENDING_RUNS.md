@@ -1,9 +1,11 @@
 # Pending / completed gran+hier runs (2026-12-03)
 
 > 代码在 **`main`**（同步分支 `cursor/agent-prompt-loop-6758`）。  
-> **新机 4080**：gran+hier+hiercos 已全部完成（§5.1）→ **主结果以此为准，可复用，不必他机重跑**。  
-> **本机 A4000**：`gran_*` 四格已完成（§5.2）；`hier` / `hiercos` **停跑并复用 4080 数字**（勿重复训）。  
-> **Skip policy**：任一格若本机或他机已有完整 `outputs/runs/*_<abbr>/eval/metrics.json`（含 `test_dice`），**不要重跑**；把数字同步进 `RESULTS_TABLE.md` / 本文件 §5 即可。
+> **P0（2026-12-04）**：**少数据** — `bash scripts/launch_matrix.sh --pct 25 --cells notext,loc,full`（或 `--preset paper15`）。  
+> **并行原则**：`MEM_PER_JOB_MIB=10000 MAX_PARALLEL=4`；锁 `outputs/matrix_logs/<abbr>.lock`。  
+> **P1**：CXAS 后处理门控（`scripts/eval_cxas_lung_gate.py`）。  
+> **Skip policy**：已有 `outputs/runs/*_<abbr>/eval/metrics.json`（含 `test_dice`）则勿重跑。  
+> 旧队列脚本在 `misc/archive/scripts/`。
 ---
 
 ## 0. 新机准备（一次）
@@ -43,12 +45,9 @@ pip install -r requirements.txt   # 按本机 CUDA 对齐 torch
 # 生成 CSV → data/qata_prompt_granularity/（gitignore，仅本机）
 python3 scripts/generate_granularity_csvs.py
 
-# 串行四格（训完自动 evaluate，写 outputs/runs/*/eval/metrics.json）
-bash scripts/run_granularity_retrain.sh
-
-# 或单格：
-# bash scripts/run_granularity_retrain.sh notext
-# bash scripts/run_granularity_retrain.sh natqty loc full
+# 统一 launcher（串行 / 并行）
+bash scripts/launch_matrix.sh --pct 100 --cells notext,natqty,loc,full --serial
+# bash scripts/launch_matrix.sh --pct 100 --cells notext,natqty,loc,full
 ```
 
 填表：`experiments/RESULTS_TABLE.md` §8 与本文件 §5。
@@ -176,7 +175,8 @@ policy: already-finished cells on 4080 are reused; do not retrain hier/hiercos h
 
 ```bash
 # 已挂：outputs/matrix_logs/idle_queue.pid
-bash scripts/run_idle_experiment_queue.sh
+# archived: misc/archive/scripts/run_idle_experiment_queue.sh
+bash scripts/launch_matrix.sh --preset backlog25
 ```
 
 队列：① `slot_precision` → ② `gran_nature` → ③ `gran_quantity` → ④ **`sized_ext`** → ⑤ **`crop_ft`** → ⑥ **`crop_swap`**（已有 metrics 则 skip）。
@@ -184,9 +184,117 @@ bash scripts/run_idle_experiment_queue.sh
 **sized_ext（方案 A）**：compact→`about … cm`；弥漫/不规则→`with focal|moderate|extensive involvement`。  
 CSV：`data/qata_prompt_enriched/{train,test}_sized_ext.csv` · `config/training_sized_ext.yaml`。
 
-**crop_ft / crop_swap**：连通域切块训练 + 块级三句；`crop_swap` 以 p=0.35 交换相似面积病灶；**冻 vision+BERT**，只训 decoder；`init_ckpt=base_pct100`；**test 仍整图** `evaluate.py`。  
-代码：`utils/dataset_crop.py` · `config/training_crop_{ft,swap}.yaml`。
+**crop_ft / crop_swap（两阶段，勿直接 crop）**：  
+1. **Phase1** 全图正常训 `crop_warmup_epochs=20`（可 `init_ckpt=base_pct100`，**不 freeze**），等 val 稳定；  
+2. **Phase2** 再切连通域 crop（`crop_swap` 另加 p=0.35 交换）；**test 仍整图**。  
+旧跑 `1203_2322/2330`（epoch0 直接 crop+freeze）**作废**。代码：`train.py` 两阶段 · `utils/dataset_crop.py` · `config/training_crop_{ft,swap}.yaml`。
 
 **PASS（slot）**：`S3 ≥ S1+S2 + 0.01` · `|S3−full|≤0.01` · `Δ(shuffle_S3) ≥ Δ(shuffle_S1/S2)`  
 
 产出：`outputs/samples/slot_precision/*/metrics.json` · `outputs/runs/*_{gran_nature,gran_quantity,sized_ext,crop_ft,crop_swap}*/eval/metrics.json`
+
+### 7.1 状态（2026-12-04 00:02）
+
+| 项 | 状态 | 备注 |
+|----|------|------|
+| slot_precision | 完成 | frozen verdict 未过 |
+| gran_nature | 完成 | Dice **0.8808** |
+| sized / sized_ext | 完成 | sized **0.9081** · sized_ext **0.9090** |
+| hierfull / hierpyr | 完成 | **0.9093** / **0.9072** |
+| crop_swap | **作废→待重跑** | 旧直接 crop+freeze；改两阶段 warmup→crop |
+| crop_ft | **作废→待重跑** | 同上；等 natloc/zone 空出后再挂 |
+| **stage4** | 完成 | Dice **0.9079**（≈gran_full，未超 rich 0.912）· `1204_0232_stage4` |
+| zone_grid | 完成 | Dice **0.9056** |
+
+> **后续总规划**：见 [`FOLLOWON_RESEARCH_PLAN.md`](FOLLOWON_RESEARCH_PLAN.md)。  
+> **优先方向（已确认）**：**P0 少数据 pct25/50**（`run_gran_pct.sh` / Wave2 gate）；**P1 CXAS 后处理** → [`ANATOMY_GUIDED.md`](ANATOMY_GUIDED.md)；难涨点勿只在 100% 上判死刑（FOLLOWON §2.5）。
+| gran_quantity | **训练中** | `1203_2318_…`（脚本会自动 eval） |
+| gran_natloc (G13) | **训练中** | `1203_2333_…` → 随后自动 **gran_qtyloc (G23)** |
+| gran_qtyloc (G23) | 排队 | leave-one-out 队列 `pid` 在 natloc 后跑 |
+| zone_fields | **训练中** | `1204_0009_…` · zone_ablation |
+| zone_bands | **训练中** | `1204_0035_…` 第三路填空（free≈16GB） |
+| zone_grid | 排队 | zone_ablation 在 fields 后（bands 有 placeholder skip） |
+| 注意力 Fig.5 | 延后 | 用户说晚点再说 |
+
+**残差队列**（空闲后补 eval + 缺口）：
+
+```bash
+# 已挂：outputs/matrix_logs/residual_queue.pid
+# archived: misc/archive/scripts/run_residual_queue.sh
+bash scripts/launch_matrix.sh --jobs "…"
+```
+
+顺序：`crop_ft` eval → 补 `gran_quantity`/`gran_natloc` metrics（若缺）→ `gran_qtyloc`（若仍缺）。
+
+---
+
+## 8. 肺野划分消融：上中下野 × 内中外带
+
+对照教科书肺野图（上/中/下野 + 内/中/外带）。实现：`agent_prompt/lung_zones.py`（SGSeg/QaTa 左半分栏约定 + 每侧宽向三等分皮带）。
+
+| abbr | 位置槽 | CSV / config |
+|------|--------|----------------|
+| **zone_fields** | 仅上中下野（control） | `*_zone_fields.csv` · `training_zone_fields.yaml` |
+| **zone_bands** | 仅内中外带 | `*_zone_bands.csv` · `training_zone_bands.yaml` |
+| **zone_grid** | 上中下 × 内中外 | `*_zone_grid.csv` · `training_zone_grid.yaml` |
+
+```bash
+# 生成 enriched 列 + 导出三格 CSV + 串行重训（等 GPU free≥9.5GB）
+bash scripts/run_zone_ablation.sh
+# 只生成：
+bash scripts/run_zone_ablation.sh --gen-only
+```
+
+enriched 列：`Description_mask_bands` / `Description_mask_grid`（与 classic/rich/sized 并列）。
+
+### 8.1 原文上中下 → 内中外（Fig.4 对齐）— **简单半幅几何（已挂训）**
+
+保留 QaTa 原文 nature/quantity；半幅（外侧 inset ~28%）三等分 → 感染占用 → 紧框（同 fields 风格）。
+
+```bash
+python scripts/convert_qata_fields_to_bands.py --split both
+# 训练+eval：config/training_zone_bands_from_gt.yaml · abbr zone_bands_gt
+# 日志：outputs/matrix_logs/zone_bands_gt.log · run 1204_0308_…
+```
+
+产物：`data/qata_prompt_enriched/{train,test}_from_fields_bands.csv` · `outputs/samples/conceptual_zones/`
+
+| 项 | 状态 | 备注 |
+|----|------|------|
+| convert（simple inset half） | **完成** | train changed 5922/7145 · test 1817/2113 |
+| **zone_bands_gt** | **训练中** | `1204_0308_…` · 简单半幅 I/C/O |
+| conceptual viz | 已出 | 窄框；有 CXAS 缓存后自动改用肺轮廓 |
+
+### 8.2 CXAS 解剖辅助框选（部署中）
+
+工具：https://github.com/ConstantinSeibold/ChestXRayAnatomySegmentation · 需 **Python≥3.10** → conda env `cxas`。
+
+```bash
+bash scripts/setup_cxas.sh
+# 等 GPU 空闲（≥9GB）后自动 smoke→全 test：
+nohup bash scripts/run_cxas_export_queue.sh > outputs/matrix_logs/cxas_export.nohup 2>&1 &
+# 手动：
+conda activate cxas
+python scripts/export_cxas_qata.py --split test --limit 8 --device 0   # smoke
+python scripts/export_cxas_qata.py --split test --device 0            # full
+```
+
+| 项 | 状态 | 备注 |
+|----|------|------|
+| conda env `cxas` + clone | **完成** | py310 · `/root/autodl-tmp/ChestXRayAnatomySegmentation` · `HF_ENDPOINT=hf-mirror` |
+| `scripts/export_cxas_qata.py` | **已写** | → `outputs/anatomy/qata_{split}/{stem}_{lung,zones}.npz` |
+| `agent_prompt/cxas_io.py` | **已写** | 用 `image_*` 键（本仓左右=图半幅≠解剖） |
+| QaTa **test** 全量导出 | **进行中** | ~1.7 img/s · followon pid → viz + **train** 导出 |
+| QaTa **train** 全量导出 | **排队** | followon 在 test 后自动跑 · ~70 min |
+| CXAS 几何重转+训 | **排队** | `scripts/run_zone_bands_cxas.sh`（test≥2000 后） |
+
+**服务器续费建议（2026-12-04 ~03:40）**
+
+| 目标 | 建议再开 | 覆盖 |
+|------|----------|------|
+| 最低 | **+1.5 h** | CXAS test 完 + `zone_bands_gt` eval |
+| 推荐 | **+3 h** | + CXAS train 导出 + 开始 `zone_bands_cxas` |
+| 稳妥 | **+5 h** | + `zone_bands_cxas` 训完/eval + hiercos 收尾 |
+
+详见 [`ANATOMY_GUIDED.md`](ANATOMY_GUIDED.md)。
+

@@ -1,0 +1,16 @@
+{
+  "run_name": "1203_2055_hierpyr_bs32",
+  "experiment_name": "hierpyr",
+  "created_at": "2026-12-03T20:55:03",
+  "batch_size": 32,
+  "lr": 0.0003,
+  "run_dir": "/root/LG_Med/outputs/runs/1203_2055_hierpyr_bs32",
+  "git_head": "18d0b4061d17272714b4b681c3d1178eb188330b",
+  "phase": "train",
+  "config_path": "./config/training_hier_pyramid.yaml",
+  "train_csv_path": "../autodl-tmp/data/QaTa-COV19-v2/prompt/train.csv",
+  "test_csv_path": "../autodl-tmp/data/QaTa-COV19-v2/prompt/test.csv",
+  "train_data_pct": 100,
+  "subset_seed": 42,
+  "cmdline": "train.py --config ./config/training_hier_pyramid.yaml --exp_name hierpyr --no_log_val_images"
+}

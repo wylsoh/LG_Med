@@ -1,0 +1,13 @@
+{
+  "finished_at": "2026-12-03T19:33:11",
+  "abbr": "hiercos",
+  "ckpt": "/root/LG_Med/outputs/runs/1203_1837_hiercos/checkpoints/best.ckpt",
+  "config": "./config/training_hier_cosine.yaml",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_loss": 0.34243637323379517,
+    "test_acc": 0.976070761680603,
+    "test_dice": 0.90314120054245,
+    "test_MIoU": 0.8233887553215027
+  }
+}

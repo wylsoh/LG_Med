@@ -1,0 +1,16 @@
+{
+  "run_name": "1203_2045_hierfull_bs32",
+  "experiment_name": "hierfull",
+  "created_at": "2026-12-03T20:45:17",
+  "batch_size": 32,
+  "lr": 0.0003,
+  "run_dir": "/root/LG_Med/outputs/runs/1203_2045_hierfull_bs32",
+  "git_head": "18d0b4061d17272714b4b681c3d1178eb188330b",
+  "phase": "train",
+  "config_path": "./config/training_hier_full.yaml",
+  "train_csv_path": "../autodl-tmp/data/QaTa-COV19-v2/prompt/train.csv",
+  "test_csv_path": "../autodl-tmp/data/QaTa-COV19-v2/prompt/test.csv",
+  "train_data_pct": 100,
+  "subset_seed": 42,
+  "cmdline": "train.py --config ./config/training_hier_full.yaml --exp_name hierfull --no_log_val_images"
+}

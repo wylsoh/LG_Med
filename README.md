@@ -72,7 +72,8 @@ To evaluate a model, please excute:
 
 **本仓库补充文档（中文）**  
 - 使用说明书：[`USAGE.md`](./USAGE.md)  
-- 实验归档与导师汇报：[`experiments/README.md`](./experiments/README.md)、[`experiments/docs/PROGRESS_REPORT.md`](./experiments/docs/PROGRESS_REPORT.md)
+- 实验结果 / 待跑 / 计划：[`experiments/RESULTS_TABLE.md`](./experiments/RESULTS_TABLE.md)、[`experiments/PENDING_RUNS.md`](./experiments/PENDING_RUNS.md)、[`experiments/FOLLOWON_RESEARCH_PLAN.md`](./experiments/FOLLOWON_RESEARCH_PLAN.md)  
+- 历史文档：[`experiments/archive/`](./experiments/archive/) · Agent 笔记：[`AGENTS.md`](./AGENTS.md)
 
 ## Result explain
 Some of you have expressed doubts about the results in *Table 1*, which are different from the std out on the results screen during training.  

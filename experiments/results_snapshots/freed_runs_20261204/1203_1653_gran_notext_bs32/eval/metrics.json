@@ -1,0 +1,13 @@
+{
+  "finished_at": "2026-12-03T18:15:17",
+  "abbr": "gran_notext",
+  "ckpt": "outputs/runs/1203_1653_gran_notext_bs32/checkpoints/best.ckpt",
+  "config": "./config/training_gran_no_text.yaml",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_loss": 0.20886792242527008,
+    "test_acc": 0.9695960879325867,
+    "test_dice": 0.8756007552146912,
+    "test_MIoU": 0.7787277102470398
+  }
+}

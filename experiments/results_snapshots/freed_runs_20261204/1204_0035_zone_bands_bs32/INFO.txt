@@ -1,0 +1,17 @@
+run: 1204_0035_zone_bands_bs32
+experiment: zone_bands
+phase: train
+created_at: 2026-12-04T00:35:02
+batch_size: 32
+lr: 3e-04
+ckpt_stem: zone_bands
+train_csv: ./data/qata_prompt_enriched/train_zone_bands.csv
+test_csv: ./data/qata_prompt_enriched/test_zone_bands.csv
+config: ./config/training_zone_bands.yaml
+git_head: bbe9b5154909b5ed45fd63c9275176e64e77cbb6
+log_val_images: False
+n_train: 5716
+n_valid: 1429
+subset_seed: 42
+train_data_pct: 100
+val_vis_num: 4

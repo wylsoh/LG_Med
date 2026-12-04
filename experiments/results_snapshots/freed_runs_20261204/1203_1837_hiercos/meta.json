@@ -1,0 +1,16 @@
+{
+  "run_name": "1203_1837_hiercos",
+  "experiment_name": "hiercos",
+  "created_at": "2026-12-03T18:37:03",
+  "batch_size": 16,
+  "lr": 0.0003,
+  "run_dir": "/root/LG_Med/outputs/runs/1203_1837_hiercos",
+  "git_head": "a7c44d8df8d8b27052b66742db0db7a4e09e3b78",
+  "phase": "train",
+  "config_path": "./config/training_hier_cosine.yaml",
+  "train_csv_path": "../autodl-tmp/data/QaTa-COV19-v2/prompt/train.csv",
+  "test_csv_path": "../autodl-tmp/data/QaTa-COV19-v2/prompt/test.csv",
+  "train_data_pct": 100,
+  "subset_seed": 42,
+  "cmdline": "train.py --config ./config/training_hier_cosine.yaml --exp_name hiercos --no_log_val_images"
+}

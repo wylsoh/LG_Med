@@ -1,0 +1,14 @@
+{
+  "finished_at": "2026-12-03T23:27:15",
+  "abbr": "sized_ext",
+  "ckpt": "/root/LG_Med/outputs/runs/1203_2230_sized_ext_bs32/checkpoints/best.ckpt",
+  "config": "./config/training_sized_ext.yaml",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_loss": 0.15553903579711914,
+    "test_acc": 0.97838294506073,
+    "test_dice": 0.9090047478675842,
+    "test_MIoU": 0.833188533782959
+  },
+  "note": "plan A: cm + extent; parallel with gran_nature"
+}

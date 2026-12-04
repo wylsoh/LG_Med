@@ -1,0 +1,13 @@
+{
+  "finished_at": "2026-12-03T19:20:11",
+  "abbr": "gran_full",
+  "ckpt": "/root/LG_Med/outputs/runs/1203_1820_gran_full_bs32/checkpoints/best.ckpt",
+  "config": "./config/training_gran_full.yaml",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_loss": 0.15720601379871368,
+    "test_acc": 0.9779292941093445,
+    "test_dice": 0.9084621071815491,
+    "test_MIoU": 0.8322771787643433
+  }
+}

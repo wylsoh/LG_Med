@@ -1,0 +1,16 @@
+{
+  "finished_at": "2026-12-04T01:38:49",
+  "abbr": "zone_bands",
+  "variant": "bands",
+  "protocol": "zone_partition_ablation_bs32_partial_epoch24",
+  "note": "train crashed DataLoader worker ~ep30; eval from best available ckpt",
+  "ckpt": "outputs/runs/1204_0035_zone_bands_bs32/checkpoints/epoch24_dice0.8723.ckpt",
+  "config": "./config/training_zone_bands.yaml",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_loss": 0.16105660796165466,
+    "test_acc": 0.9760579466819763,
+    "test_dice": 0.9004173874855042,
+    "test_MIoU": 0.8188719153404236
+  }
+}
