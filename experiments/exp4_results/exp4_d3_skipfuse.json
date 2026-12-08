@@ -1,0 +1,12 @@
+{
+  "exp": "exp4_d3_skipfuse",
+  "ckpt": "/root/autodl-tmp/LG_Med/runs/1208_0337_exp4_d3_skipfuse_bs32/checkpoints/epoch24_dice0.8815.ckpt",
+  "config": "./config/training_exp4_d3_skipfuse.yaml",
+  "test_metrics": {
+    "acc": 0.9786557555198669,
+    "dice": 0.9110150933265686,
+    "jaccard": 0.8365727663040161,
+    "hd95": 16.09677544525029,
+    "n": 2113
+  }
+}

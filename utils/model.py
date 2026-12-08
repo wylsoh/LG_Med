@@ -5,8 +5,32 @@ from einops import rearrange, repeat
 from .layers import GuideDecoder
 from monai.networks.blocks.dynunet_block import UnetOutBlock
 from monai.networks.blocks.upsample import SubpixelUpsample
-from transformers import AutoTokenizer, AutoModel
+from transformers import AutoConfig, AutoModel
 
+
+def _stat_matched_reinit(module: nn.Module, seed: int = 42) -> int:
+    """Re-init parameters with N(μ, σ) matching each tensor's pretrained stats.
+
+    Destroys spatial / channel structure while preserving first- and second-order
+    moments — Exp2 A3 probe for “are ImageNet weights only useful as statistics?”.
+    """
+    g = torch.Generator(device="cpu")
+    g.manual_seed(int(seed))
+    n = 0
+    with torch.no_grad():
+        for p in module.parameters():
+            if not torch.is_floating_point(p.data):
+                continue
+            flat = p.data.detach().float().cpu().view(-1)
+            if flat.numel() == 0:
+                continue
+            mu = flat.mean()
+            std = flat.std().clamp_min(1e-6)
+            noise = torch.randn(flat.shape, generator=g)
+            noise = (noise - noise.mean()) / noise.std().clamp_min(1e-6)
+            p.data.copy_((noise * std + mu).to(dtype=p.dtype).view_as(p.data))
+            n += 1
+    return n
 
 
 class BERTModel(nn.Module):
@@ -38,10 +62,55 @@ class BERTModel(nn.Module):
 
 class VisionModel(nn.Module):
 
-    def __init__(self, vision_type, project_dim):
+    def __init__(
+        self,
+        vision_type,
+        project_dim,
+        vision_init: str = "imagenet",
+        vision_init_seed: int = 42,
+    ):
         super(VisionModel, self).__init__()
 
-        self.model = AutoModel.from_pretrained(vision_type,output_hidden_states=True)   
+        init = str(vision_init or "imagenet").lower().strip()
+        seed = int(vision_init_seed if vision_init_seed is not None else 42)
+        self.vision_init = init
+
+        if init in ("random", "scratch", "none"):
+            # Build architecture from local config, then apply HF weight init (no IN load).
+            cfg = AutoConfig.from_pretrained(vision_type)
+            torch.manual_seed(seed)
+            self.model = AutoModel.from_config(cfg)
+            # Some transformers builds still attach name_or_path; force module re-init.
+            if hasattr(self.model, "_init_weights"):
+                self.model.apply(self.model._init_weights)
+            print(
+                f"[vision] init=random (from_config+_init_weights) seed={seed} path={vision_type}",
+                flush=True,
+            )
+        elif init in ("imagenet", "in", "pretrained", "default"):
+            self.model = AutoModel.from_pretrained(vision_type, output_hidden_states=True)
+            print(f"[vision] init=imagenet from_pretrained path={vision_type}", flush=True)
+        elif init in (
+            "imagenet_stat_shuffle",
+            "stat_shuffle",
+            "stat_reinit",
+            "a3",
+        ):
+            self.model = AutoModel.from_pretrained(vision_type, output_hidden_states=True)
+            n = _stat_matched_reinit(self.model, seed=seed)
+            print(
+                f"[vision] init=imagenet_stat_shuffle seed={seed} "
+                f"reinitialized_tensors={n} path={vision_type}",
+                flush=True,
+            )
+        elif init in ("medical", "radimagenet", "med"):
+            raise FileNotFoundError(
+                "vision_init=medical requested but no ConvNeXt-Tiny medical "
+                "checkpoint is wired. See experiments/EXP2_VISION_INIT.md (A2 skipped)."
+            )
+        else:
+            raise ValueError(f"Unknown vision_init={vision_init!r}")
+
         self.project_head = nn.Linear(768, project_dim)
         self.spatial_dim = 768
 
@@ -54,23 +123,116 @@ class VisionModel(nn.Module):
         return {"feature":output['hidden_states'], "project":project}
 
 
+class DiseasePromptBias(nn.Module):
+    """Lightweight additive bias for pneumonia vs opacity prompts.
+
+    Does not change the public forward signature: inspects ``input_ids`` for
+    known subword pieces and adds a learnable [B,1,C] shift to the last-layer
+    text hidden states. Missing keywords → zero contribution.
+    """
+
+    def __init__(self, bert_type: str, hidden_dim: int = 768):
+        super().__init__()
+        from transformers import AutoTokenizer
+
+        tok = AutoTokenizer.from_pretrained(bert_type, trust_remote_code=True)
+        pneu, opac = set(), set()
+        for w in ("pneumonia", "Pneumonia", "pneu"):
+            pneu.update(tok.encode(w, add_special_tokens=False))
+        for w in ("opacity", "Opacity", "opacities"):
+            opac.update(tok.encode(w, add_special_tokens=False))
+        self.register_buffer(
+            "pneumonia_ids", torch.tensor(sorted(pneu), dtype=torch.long)
+        )
+        self.register_buffer(
+            "opacity_ids", torch.tensor(sorted(opac), dtype=torch.long)
+        )
+        self.bias = nn.Parameter(torch.zeros(2, hidden_dim))
+        nn.init.normal_(self.bias, std=0.01)
+
+    def forward(self, text_hidden: torch.Tensor, input_ids: torch.Tensor) -> torch.Tensor:
+        # text_hidden: [B, L, C] (last BERT layer)
+        def _hit(ids_buf: torch.Tensor) -> torch.Tensor:
+            hits = torch.zeros(input_ids.size(0), device=input_ids.device, dtype=torch.bool)
+            if ids_buf.numel() == 0:
+                return hits.float()
+            for tid in ids_buf.tolist():
+                hits |= (input_ids == int(tid)).any(dim=1)
+            return hits.float()
+
+        p = _hit(self.pneumonia_ids).unsqueeze(-1).unsqueeze(-1)  # B,1,1
+        o = _hit(self.opacity_ids).unsqueeze(-1).unsqueeze(-1)
+        shift = p * self.bias[0].view(1, 1, -1) + o * self.bias[1].view(1, 1, -1)
+        return text_hidden + shift
+
+
 class LanGuideMedSeg(nn.Module):
 
-    def __init__(self, bert_type, vision_type, project_dim=512):
+    def __init__(
+        self,
+        bert_type,
+        vision_type,
+        project_dim=512,
+        vision_init: str = "imagenet",
+        vision_init_seed: int = 42,
+        n_guide_decoders: int = 3,
+        skip_fuse: str = "none",
+        disease_bias: bool = False,
+    ):
 
         super(LanGuideMedSeg, self).__init__()
 
-        self.encoder = VisionModel(vision_type, project_dim)
+        n = int(n_guide_decoders)
+        if n not in (1, 2, 3):
+            raise ValueError(f"n_guide_decoders must be 1/2/3, got {n_guide_decoders}")
+        self.n_guide_decoders = n
+        self.skip_fuse = str(skip_fuse or "none").lower().strip()
+        self.disease_bias_enabled = bool(disease_bias)
+
+        self.encoder = VisionModel(
+            vision_type,
+            project_dim,
+            vision_init=vision_init,
+            vision_init_seed=vision_init_seed,
+        )
         self.text_encoder = BERTModel(bert_type, project_dim)
 
         self.spatial_dim = [7,14,28,56]    # 224*224
         feature_dim = [768,384,192,96]
 
-        self.decoder16 = GuideDecoder(feature_dim[0],feature_dim[1],self.spatial_dim[0],24)
-        self.decoder8 = GuideDecoder(feature_dim[1],feature_dim[2],self.spatial_dim[1],12)
-        self.decoder4 = GuideDecoder(feature_dim[2],feature_dim[3],self.spatial_dim[2],9)
+        # Paper Table-2 style: guide the finest N stages; deeper stages stay UnetrUp-only.
+        # n=3 → all guided; n=2 → decoder8+4; n=1 → decoder4 only.
+        guide16 = n >= 3
+        guide8 = n >= 2
+        guide4 = n >= 1
+        # apply deep skip-fuse on the finest guided stage(s) for boundary detail
+        fuse16 = self.skip_fuse if guide16 else "none"
+        fuse8 = self.skip_fuse if guide8 else "none"
+        fuse4 = self.skip_fuse if guide4 else "none"
+
+        self.decoder16 = GuideDecoder(
+            feature_dim[0], feature_dim[1], self.spatial_dim[0], 24,
+            use_guide=guide16, skip_fuse=fuse16,
+        )
+        self.decoder8 = GuideDecoder(
+            feature_dim[1], feature_dim[2], self.spatial_dim[1], 12,
+            use_guide=guide8, skip_fuse=fuse8,
+        )
+        self.decoder4 = GuideDecoder(
+            feature_dim[2], feature_dim[3], self.spatial_dim[2], 9,
+            use_guide=guide4, skip_fuse=fuse4,
+        )
         self.decoder1 = SubpixelUpsample(2,feature_dim[3],24,4)
         self.out = UnetOutBlock(2, in_channels=24, out_channels=1)
+
+        self.disease_bias = (
+            DiseasePromptBias(bert_type, hidden_dim=768) if self.disease_bias_enabled else None
+        )
+        print(
+            f"[decoder] n_guide={n} skip_fuse={self.skip_fuse} "
+            f"disease_bias={self.disease_bias_enabled}",
+            flush=True,
+        )
 
     def forward(self, data):
 
@@ -83,14 +245,18 @@ class LanGuideMedSeg(nn.Module):
         text_output = self.text_encoder(text['input_ids'],text['attention_mask'])
         text_embeds, text_project = text_output['feature'],text_output['project']
 
+        txt = text_embeds[-1]
+        if self.disease_bias is not None:
+            txt = self.disease_bias(txt, text['input_ids'])
+
         if len(image_features[0].shape) == 4: 
             image_features = image_features[1:]  # 4 8 16 32   convnext: Embedding + 4 layers feature map
             image_features = [rearrange(item,'b c h w -> b (h w) c') for item in image_features] 
 
         os32 = image_features[3]
-        os16 = self.decoder16(os32,image_features[2], text_embeds[-1])
-        os8 = self.decoder8(os16,image_features[1], text_embeds[-1])
-        os4 = self.decoder4(os8,image_features[0], text_embeds[-1])
+        os16 = self.decoder16(os32,image_features[2], txt)
+        os8 = self.decoder8(os16,image_features[1], txt)
+        os4 = self.decoder4(os8,image_features[0], txt)
         os4 = rearrange(os4, 'B (H W) C -> B C H W',H=self.spatial_dim[-1],W=self.spatial_dim[-1])
         os1 = self.decoder1(os4)
 

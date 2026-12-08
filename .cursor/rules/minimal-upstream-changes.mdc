@@ -1,0 +1,27 @@
+---
+description: Prefer upstream features; keep diffs small; architecture cleanup only
+alwaysApply: true
+---
+
+# Minimal upstream-aligned changes
+
+## Before editing
+
+1. Inspect existing code/config/scripts and running jobs.
+2. Ask: can this be done with **already-supported** knobs (YAML keys, CLI flags, Lightning/Trainer callbacks, existing `train.py` / `evaluate.py` paths)?
+3. If yes → use those; **do not** invent parallel mechanisms.
+
+## Change budget
+
+- Prefer the **smallest diff** that solves the request.
+- Do not rewrite working training/eval paths for style alone.
+- Architecture work means **delete/dedupe/thin**, not new layers, wrappers, or frameworks.
+- No new root CLIs, no copy-paste `run_*.sh`, no near-duplicate YAML when CLI/config override exists.
+
+## Upstream first
+
+Base is LanGuideMedSeg (MICCAI 2023). Keep `train.py` / `evaluate.py` / Lightning wrapper close to upstream behavior. Local extras (run dirs, `train_data_pct`, matrix launcher) stay thin adapters—not a second training stack.
+
+## When unsure
+
+Stop and reuse the existing path; archive instead of inventing.

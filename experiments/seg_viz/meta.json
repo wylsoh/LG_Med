@@ -1,0 +1,10 @@
+{
+  "n_scanned": 128,
+  "worst_dice": 0.0,
+  "best_dice": 0.9762141202061758,
+  "mean_dice_scanned": 0.7871823135401108,
+  "display_rotation": "CW90",
+  "gallery": "experiments/seg_viz/gallery_exp4_d2.png",
+  "compare": "experiments/seg_viz/compare_exp4_vs_mix.png",
+  "ckpt": "./save_model/exp4_d2_best.ckpt"
+}

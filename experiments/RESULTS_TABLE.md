@@ -1,5 +1,8 @@
 # 实验结果对比总表
 
+
+> Exp1–Exp5 汇总报告：[`docs/FINAL_REPORT.md`](docs/FINAL_REPORT.md)
+
 > 指标与训练参数对齐原论文 Zhong et al., MICCAI 2023（[arXiv:2307.03942](https://arxiv.org/abs/2307.03942)）  
 > **指标**（论文 §3.2 / Table 1）：**Acc / Dice / Jaccard**（本仓库 `evaluate.py` 中 Jaccard ≡ `MIoU`）  
 > **数据**：QaTa-COV19-v2 · test **n=2113**（除非另行注明）  
@@ -66,6 +69,19 @@
 | stage1 + stage2 | 0.9648 | 0.8557 | 0.7479 | nature+quantity |
 | stage3（仅方位） | 0.9753 | **0.8981** | 0.8151 | E2 location |
 | stage1+2+3（full） | 0.9752 | 0.8978 | 0.8145 | E1 / L-Base |
+
+### 2.2b 官方仓库 Table3 同协议重训（2026-12-06，已全部完成）
+
+协议：`autodl-tmp/LanGuideMedSeg-MICCAI2023` · bs32 · `outputs/official_text_ablation/*/metrics.json`（n_test=2113）。
+
+| 文本条件 | Acc | Dice | mIoU | ckpt |
+|----------|----:|-----:|-----:|------|
+| notext | 0.9696 | 0.8752 | 0.7780 | `official_notext.ckpt` |
+| natqty（性质+数量） | 0.9702 | 0.8789 | 0.7840 | `official_natqty.ckpt` |
+| **loc（仅方位）** | **0.9786** | **0.9101** | **0.8350** | `official_loc.ckpt` |
+| full（全文） | 0.9781 | 0.9087 | 0.8327 | `official_full.ckpt` |
+
+解读：相对序与论文一致（loc ≈ full ≫ natqty > notext）；绝对 Dice/mIoU 系统性偏高约 +0.01～+0.05。
 
 ### 2.3 Table 4 — 训练数据量（论文）
 
@@ -351,7 +367,85 @@ ckpt=`gran_full_best` · `outputs/samples/slot_precision/gran_full_best/metrics.
 
 ---
 
-## 10. 更新说明
+## 12. Exp1 · 文本体系扩展（1a–1d 训练中）
+
+协议见 [`EXP1_TEXT_EXT.md`](EXP1_TEXT_EXT.md)。多族 CSV：`data/qata_prompt_exp1_families/`。  
+套件：`bash scripts/run_exp1_suite.sh`（串行 1a→1d）。主报 **location** Dice；另有按族分组 + NegEval。
+
+| Exp | prompt 族 | Acc | Dice | Jaccard | HD95 | NegEval | 状态 |
+|-----|-----------|----:|-----:|--------:|-----:|--------:|------|
+| **Exp1a** | location | **0.9779** | **0.9083** | **0.8320** | **18.22** | 0.00 | done · `exp1a_loc.json` |
+| Exp1b | location+disease | — | — | — | — | — | training（~ep43） |
+| Exp1c | location+opacity | — | — | — | — | — | training（并行） |
+| Exp1d | full+neg15% | — | — | — | — | — | 等显存空档启动 |
+| L-Base（旧对照） | location | 0.9780 | 0.9079 | 0.8314 | — | — | `base_best.ckpt` |
+
+并行：`MAX_PARALLEL=2` · `scripts/run_exp1_parallel.sh` · watcher `scripts/watch_exp1_parallel.sh`。
+
+---
+
+
+## 14. Exp2 · Vision 初始化对照（进行中）
+
+协议见 [`EXP2_VISION_INIT.md`](EXP2_VISION_INIT.md)。文本固定 **Exp1a location**；只改 `vision_init`。
+
+| ID | Init | Acc | Dice | Jaccard | HD95 | ΔDice vs A1 | 状态 |
+|----|------|----:|-----:|--------:|-----:|------------:|------|
+| A0 | random | — | — | — | — | — | 排队等 GPU |
+| **A1** | ImageNet | **0.9779** | **0.9083** | **0.8320** | **18.22** | 0 | = Exp1a 复用 |
+| A2 | medical | — | — | — | — | — | **跳过**（无 ConvNeXt-Tiny 医学权重） |
+| A3 | IN→stat-reinit | — | — | — | — | — | 排队等 GPU |
+
+并行入口：`bash scripts/run_exp2_parallel.sh`（与 Exp1 争用显存时自动等待）。
+
+
+
+## 15. Exp3 · 自然 referring 混合（排队）
+
+协议 [`EXP3_REFER_MIX.md`](EXP3_REFER_MIX.md)。固定 Exp1a 文本 + Exp2-A1 ImageNet。  
+数据：离线 **synth referring 最小包**（RefCOCO 外网不可达）；评估仅 QaTa test。
+
+| Mix | Acc | Dice | Jaccard | HD95 | Δ vs 0% | 状态 |
+|----:|----:|-----:|--------:|-----:|--------:|------|
+| 0% | 0.9779 | 0.9083 | 0.8320 | 18.22 | 0 | = Exp2-A1 |
+| 5% | — | — | — | — | — | 排队 |
+| 15% | — | — | — | — | — | 排队 |
+| 25% | — | — | — | — | — | 排队 |
+
+入口：`bash scripts/run_exp3_parallel.sh`
+
+
+
+## 16. Exp4 · GuideDecoder 消融（排队）
+
+协议 [`EXP4_DECODER.md`](EXP4_DECODER.md)。固定 Exp1a + ImageNet + mix00。
+
+| 变体 | #Guide | Params | Dice | HD95 | 状态 |
+|------|-------:|-------:|-----:|-----:|------|
+| D1 | 1 | 146,777,429 | — | — | 排队 |
+| D2 | 2 | 148,258,818 | — | — | 排队 |
+| D3 | 3 | 153,580,891 | 0.9083 | 18.22 | =Exp1a |
+| D3+skipfuse | 3 | 158,809,051 | — | — | 排队 |
+| D3+skipfuse+bias | 3 | 158,810,587 | — | — | 排队 |
+
+入口：`bash scripts/run_exp4_parallel.sh`
+
+
+## 17. Exp5 · 文本压力 / 可控性
+
+协议 [`EXP5_TEXT_STRESS.md`](EXP5_TEXT_STRESS.md) · 汇总 [`FINAL_RECOMMENDATION.md`](FINAL_RECOMMENDATION.md)
+
+| 指标 | Baseline Exp1a |
+|------|----------------|
+| cross-prompt IoU | 0.814 |
+| pneu↔airspace IoU | 0.972 |
+| Neg empty-acc | 0.000 |
+| failure_rate | 0.333 |
+| 结论 | 弱–中等文本敏感；负样本失效 → textfix 排队 |
+
+失败图：`experiments/figures/exp5/` · 修复：`bash scripts/run_exp5_textfix.sh`
+
+## 13. 更新说明
 
 - 2026-12-01：写入本总表；补跑 L-Base test；收录 L-Rich（best epoch 34 / stop 54）与 agent / 消融全量。
 - 2026-12-02：补全 `eval_prompt_variants` 全量 test（n=2113）；torch 升级为 1.12.1+cu113（适配 RTX 3090）。
@@ -359,5 +453,7 @@ ckpt=`gran_full_best` · `outputs/samples/slot_precision/gran_full_best/metrics.
 - 2026-12-03：并行跑剩余矩阵格（rich/ssl × pct + base_pct100）；已填 §7。
 - 2026-12-03：§8 新机 4080 gran+hier **已填**；本机 A4000 **gran_* 四格已填**；hier/hiercos **复用 4080、本机停跑**。
 - 2026-12-04：§9 收录 slot_precision / 单槽重训 / hierfull·hierpyr / sized·sized_ext / crop_ft·crop_swap；附 Dice 总览。
-- 2026-12-04：**P0 切少数据**；新增 §11；脚本收敛为 `launch_matrix.sh` + `eval_cxas_lung_gate.py`。
+- 2026-12-04：**P0 切少数据**；新增少数据节；脚本收敛为 `launch_matrix.sh` + `eval_cxas_lung_gate.py`。
+- 2026-12-07：启动 **Exp1 文本体系扩展**（§12 · `EXP1_TEXT_EXT.md`）。
+- 2026-12-07：启动 **Exp2 Vision 初始化对照**（§14 · `EXP2_VISION_INIT.md`）；A2 跳过。
 - 再生 CSV/JSON：`python scripts/export_results_table.py`。

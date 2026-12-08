@@ -42,6 +42,12 @@ torch.multiprocessing.set_sharing_strategy("file_system")
 if __name__ == "__main__":
     args = get_parser()
     print("cuda:", torch.cuda.is_available())
+    if torch.cuda.is_available():
+        # 4090: TF32 + cudnn autotune → faster without changing protocol metrics materially
+        torch.set_float32_matmul_precision("high")
+        torch.backends.cudnn.benchmark = True
+        torch.backends.cuda.matmul.allow_tf32 = True
+        torch.backends.cudnn.allow_tf32 = True
     if not hasattr(args, "lr"):
         args.lr = 0.0003
 

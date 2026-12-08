@@ -1,0 +1,13 @@
+---
+description: Do not queue GPU jobs behind waiters; launch train/eval immediately
+alwaysApply: true
+---
+
+# Run experiments immediately
+
+When the user asks to train, eval, or reproduce experiments:
+
+- **Do not** park jobs behind `WAIT_FOR_PID`, `WAIT_GPU=1`, or idle waiters unless they explicitly ask to queue.
+- **Do** start jobs right away (parallel when VRAM allows). Prefer packing over serial waiting.
+- If GPU is busy, still launch; rely on natural scheduling / OOM feedback rather than sleeping in a queue script.
+- Brief status after launch is enough; do not ask whether to wait.

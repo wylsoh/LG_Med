@@ -1,0 +1,66 @@
+{
+  "ckpt": "/root/autodl-tmp/LG_Med/runs/1207_1823_exp1a_loc_bs32/checkpoints/epoch13_dice0.8796.ckpt",
+  "config": "./config/training_exp1a_loc.yaml",
+  "overall": {
+    "acc": 0.9635418951511383,
+    "dice": 0.8322083055973053,
+    "jaccard": 0.7159620821475983,
+    "hd95": 32.951505696437806,
+    "n": 2113,
+    "primary_family": "location",
+    "primary": {
+      "n": 2113,
+      "acc": 0.9779468178749084,
+      "dice": 0.9083263874053955,
+      "jaccard": 0.8320493698120117,
+      "hd95": 18.216904179837826,
+      "empty_gt": 0,
+      "empty_mask_acc": null
+    }
+  },
+  "by_family": {
+    "location": {
+      "n": 2113,
+      "acc": 0.9779468178749084,
+      "dice": 0.9083263874053955,
+      "jaccard": 0.8320493698120117,
+      "hd95": 18.216904179837826,
+      "empty_gt": 0,
+      "empty_mask_acc": null
+    },
+    "disease": {
+      "n": 2113,
+      "acc": 0.9643712639808655,
+      "dice": 0.8389643430709839,
+      "jaccard": 0.7225999236106873,
+      "hd95": 35.60838592449129,
+      "empty_gt": 0,
+      "empty_mask_acc": null
+    },
+    "opacity": {
+      "n": 2113,
+      "acc": 0.9598801136016846,
+      "dice": 0.8147888779640198,
+      "jaccard": 0.6874630451202393,
+      "hd95": 34.83423849146568,
+      "empty_gt": 0,
+      "empty_mask_acc": null
+    },
+    "reason": {
+      "n": 2113,
+      "acc": 0.9519693851470947,
+      "dice": 0.766753613948822,
+      "jaccard": 0.6217359900474548,
+      "hd95": 43.14649418995642,
+      "empty_gt": 0,
+      "empty_mask_acc": null
+    }
+  },
+  "neg_eval": {
+    "n": 200,
+    "empty_mask_acc": 0.0,
+    "pred_fg_ratio_mean": 0.08954998194240034,
+    "pred_fg_ratio_p95": 0.18264607861638069,
+    "note": "NegEval on train images + negative text + empty-GT criterion; NOT official test"
+  }
+}

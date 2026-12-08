@@ -1,0 +1,15 @@
+{
+  "exp": "exp2_a1_imagenet",
+  "vision_init": "imagenet",
+  "note": "Protocol-identical to Exp1a (location text + ImageNet ConvNeXt); metrics reused.",
+  "ckpt": "/root/autodl-tmp/LG_Med/runs/1207_1823_exp1a_loc_bs32/checkpoints/epoch13_dice0.8796.ckpt",
+  "config": "./config/training_exp2_a1_imagenet.yaml",
+  "test_metrics": {
+    "acc": 0.9779468178749084,
+    "dice": 0.9083263874053955,
+    "jaccard": 0.8320493698120117,
+    "hd95": 18.216904179837826,
+    "n": 2113
+  },
+  "source_exp1a": "experiments/exp1_results/exp1a_loc.json"
+}

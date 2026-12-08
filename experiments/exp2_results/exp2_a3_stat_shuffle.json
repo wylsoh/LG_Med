@@ -1,0 +1,12 @@
+{
+  "exp": "exp2_a3_stat_shuffle",
+  "ckpt": "/root/autodl-tmp/LG_Med/runs/1207_2332_exp2_a3_stat_shuffle_bs32/checkpoints/epoch20_dice0.8570.ckpt",
+  "config": "./config/training_exp2_a3_stat_shuffle.yaml",
+  "test_metrics": {
+    "acc": 0.9726192951202393,
+    "dice": 0.8872994780540466,
+    "jaccard": 0.7974288463592529,
+    "hd95": 21.24052062509609,
+    "n": 2113
+  }
+}

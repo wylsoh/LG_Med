@@ -2,10 +2,15 @@
 
 ## Before any code change
 
-1. **Look first**: `ls` root / `config/` / `scripts/`; skim `AGENTS.md` + `experiments/PENDING_RUNS.md`.
-2. **Don’t add clutter**: no new root CLIs, no copy-paste `run_*.sh`, no near-duplicate YAML.
-3. **Don’t touch live runs**: pct locks under `outputs/matrix_logs/` and active `train.py` jobs.
-4. Prefer **CLI overrides** (`--exp_name`, `--train_csv`, `--train_data_pct`) over new files.
+1. **Look first**: `ls` root / `config/` / `scripts/`; skim this file + `experiments/PENDING_RUNS.md`.
+2. **Control diff size**: smallest change that works. Prefer **upstream / already-supported** YAML·CLI·Lightning 能力；能复用就不新写一套。
+3. **Architecture = thin/dedupe**, not new stacks, wrappers, or parallel train paths.
+4. **Don’t add clutter**: no new root CLIs, no copy-paste `run_*.sh`, no near-duplicate YAML.
+5. **Don’t touch live runs**: locks under `outputs/matrix_logs/` and active `train.py` jobs.
+6. Prefer **CLI overrides** (`--exp_name`, `--train_csv`, `--train_data_pct`) over new files.
+7. **Do not queue behind GPU waiters** — launch train/eval immediately (parallel when possible) unless the user explicitly asks to wait/queue.
+
+Hard rule also in `.cursor/rules/minimal-upstream-changes.mdc`.
 
 ## Layout (keep the root thin)
 

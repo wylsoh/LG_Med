@@ -1,0 +1,51 @@
+{
+  "n": 200,
+  "banks": {
+    "cotton": {
+      "n": 25,
+      "n_file": 9,
+      "n_synth": 16,
+      "cn": "棉絮影"
+    },
+    "ggo": {
+      "n": 16,
+      "n_file": 0,
+      "n_synth": 16,
+      "cn": "磨玻璃影(GGO)"
+    },
+    "consolidation": {
+      "n": 16,
+      "n_file": 0,
+      "n_synth": 16,
+      "cn": "实变/白肺"
+    }
+  },
+  "prototypes": {
+    "cotton": {
+      "cn": "棉絮影",
+      "mean_sim_lesion": 0.990502387482008,
+      "mean_sim_bg": 0.982603498354846,
+      "mean_delta": 0.007898889127162165,
+      "frac_lesion_gt_bg": 0.88
+    },
+    "ggo": {
+      "cn": "磨玻璃影(GGO)",
+      "mean_sim_lesion": 0.994841046937626,
+      "mean_sim_bg": 0.9903775836528402,
+      "mean_delta": 0.004463463284785907,
+      "frac_lesion_gt_bg": 0.835
+    },
+    "consolidation": {
+      "cn": "实变/白肺",
+      "mean_sim_lesion": 0.9923927835029619,
+      "mean_sim_bg": 0.9925874477057878,
+      "mean_delta": -0.00019466420282575282,
+      "frac_lesion_gt_bg": 0.5
+    }
+  },
+  "best_proto_share": {
+    "cotton": 0.895,
+    "consolidation": 0.06,
+    "ggo": 0.045
+  }
+}

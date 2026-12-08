@@ -112,29 +112,56 @@ class GuideDecoder(nn.Module):
         *,
         use_self_attn: bool = True,
         guide_scale_init: float = 1.421,
+        use_guide: bool = True,
+        skip_fuse: str = "none",
     ) -> None:
 
         super().__init__()
 
-        self.guide_layer = GuideDecoderLayer(
-            in_channels,
-            text_len,
-            use_self_attn=use_self_attn,
-            guide_scale_init=guide_scale_init,
+        self.use_guide = bool(use_guide)
+        self.skip_fuse_mode = str(skip_fuse or "none").lower().strip()
+        self.guide_layer = (
+            GuideDecoderLayer(
+                in_channels,
+                text_len,
+                use_self_attn=use_self_attn,
+                guide_scale_init=guide_scale_init,
+            )
+            if self.use_guide
+            else None
         )
         self.spatial_size = spatial_size
         self.decoder = UnetrUpBlock(2,in_channels,out_channels,3,2,norm_name='BATCH')
 
+        # Exp4: deeper conv fuse of high-res skip with post-upsample features
+        # (minimal alternative to an extra boundary head).
+        if self.skip_fuse_mode in ("deep", "conv", "fuse"):
+            self.skip_fuse = nn.Sequential(
+                nn.Conv2d(out_channels * 2, out_channels, kernel_size=3, padding=1, bias=False),
+                nn.BatchNorm2d(out_channels),
+                nn.GELU(),
+                nn.Conv2d(out_channels, out_channels, kernel_size=3, padding=1, bias=False),
+                nn.BatchNorm2d(out_channels),
+                nn.GELU(),
+            )
+            # residual starts near 0 so training stays stable
+            nn.init.zeros_(self.skip_fuse[3].weight)
+        else:
+            self.skip_fuse = None
+
     
     def forward(self, vis, skip_vis, txt):
 
-        if txt is not None:
-            vis =  self.guide_layer(vis, txt)
+        if self.guide_layer is not None and txt is not None:
+            vis = self.guide_layer(vis, txt)
 
         vis = rearrange(vis,'B (H W) C -> B C H W',H=self.spatial_size,W=self.spatial_size)
         skip_vis = rearrange(skip_vis,'B (H W) C -> B C H W',H=self.spatial_size*2,W=self.spatial_size*2)
 
         output = self.decoder(vis,skip_vis)
+        if self.skip_fuse is not None:
+            # skip_vis already at 2H with out_channels (ConvNeXt stage dims match UnetrUp)
+            output = output + self.skip_fuse(torch.cat([output, skip_vis], dim=1))
         output = rearrange(output,'B C H W -> B (H W) C')
 
         return output

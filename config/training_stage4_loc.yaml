@@ -1,0 +1,34 @@
+TRAIN:
+  # Fusion: stage4 decoder + location-only prompts (gran_loc)
+  # bs16 like stage4 (fine-stage cross-attn at 56×56)
+  train_batch_size: 16
+  lr: 0.0001
+  valid_batch_size: 8
+  image_size: [224,224]
+  min_epochs: 20
+  max_epochs: 100
+  patience: 20
+  device: 1
+  model_save_path: ./save_model
+  model_save_filename: stage4_loc
+  experiment_name: stage4_loc
+  log_val_images: false
+  val_vis_num: 4
+  model_variant: stage4
+  stage4_fine_self_attn: false
+  stage4_fine_guide_scale_init: 0.1
+  # Warm-start 3-stage weights from location model (not full-text)
+  init_ckpt: ./save_model/gran_loc_pct25_best.ckpt
+
+MODEL:
+  bert_type: ./lib/BiomedVLP-CXR-BERT-specialized
+  vision_type: ./lib/convnext-tiny-224
+  project_dim: 768
+
+DATA:
+  train_csv_path: ./data/qata_prompt_granularity/train_location.csv
+  train_root_path: ../autodl-tmp/data/QaTa-COV19-v2/Train
+  test_csv_path: ./data/qata_prompt_granularity/test_location.csv
+  test_root_path: ../autodl-tmp/data/QaTa-COV19-v2/Test
+  train_data_pct: 100
+  subset_seed: 42

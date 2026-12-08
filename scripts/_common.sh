@@ -34,8 +34,11 @@ lg_med_live_apps() {
 
 lg_med_has_metrics() {
   local abbr="$1" f
-  f=$(ls -1dt outputs/runs/*_"${abbr}"/eval/metrics.json \
-            outputs/runs/*_"${abbr}"_*/eval/metrics.json 2>/dev/null | head -1 || true)
+  # Prefer exact ..._${abbr}/ then ..._${abbr}_*/ (avoids pct15 matching pct15_rerun via loose globs)
+  f=$(ls -1dt outputs/runs/*_"${abbr}"/eval/metrics.json 2>/dev/null | head -1 || true)
+  if [[ -z "$f" ]]; then
+    f=$(ls -1dt outputs/runs/*_"${abbr}"_*/eval/metrics.json 2>/dev/null | head -1 || true)
+  fi
   [[ -n "$f" ]] || return 1
   python3 - "$f" <<'PY'
 import json, sys
@@ -68,16 +71,36 @@ lg_med_resolve_run() {
   return 1
 }
 
+lg_med_ckpt_ok() {
+  # Reject missing / broken / truncated torch zip checkpoints (<1MB or no PK header).
+  local f="$1"
+  [[ -e "$f" && -f "$f" ]] || return 1
+  local sz
+  sz=$(stat -c%s "$f" 2>/dev/null || echo 0)
+  [[ "$sz" -gt 1000000 ]] || return 1
+  # torch.save zip starts with PK
+  local magic
+  magic=$(head -c 2 "$f" 2>/dev/null || true)
+  [[ "$magic" == "PK" ]] || return 1
+  return 0
+}
+
 lg_med_best_ckpt() {
   local run_dir="$1" best
   best="$run_dir/checkpoints/best.ckpt"
-  if [[ -f "$best" ]]; then
+  if lg_med_ckpt_ok "$best"; then
     echo "$best"
     return 0
   fi
-  best=$(ls -1t "$run_dir"/checkpoints/epoch*.ckpt 2>/dev/null | head -1 || true)
-  [[ -n "$best" && -f "$best" ]] || return 1
-  echo "$best"
+  # Prefer newest epoch*.ckpt that validates
+  while IFS= read -r best; do
+    [[ -n "$best" ]] || continue
+    if lg_med_ckpt_ok "$best"; then
+      echo "$best"
+      return 0
+    fi
+  done < <(ls -1t "$run_dir"/checkpoints/epoch*.ckpt 2>/dev/null || true)
+  return 1
 }
 
 lg_med_lock_acquire() {
@@ -140,7 +163,9 @@ lg_med_active_locks() {
 }
 
 lg_med_wait_slot() {
-  # Wait until free VRAM, disk, and parallel slots allow one more job.
+  # Wait until free VRAM + disk + our lock budget allow one more job.
+  # Do NOT gate on total compute-apps — other queues may already be using the GPU;
+  # packing is decided by free MiB (and this queue's MAX_PARALLEL locks).
   local lock_glob="${1:-*.lock}"
   while true; do
     local free disk n live
@@ -148,11 +173,11 @@ lg_med_wait_slot() {
     disk=$(lg_med_disk_free_gib)
     n=$(lg_med_active_locks "$lock_glob")
     live=$(lg_med_live_apps)
-    if [[ "$n" -lt "$MAX_PARALLEL" && "$live" -lt "$MAX_PARALLEL" \
+    if [[ "$n" -lt "$MAX_PARALLEL" \
           && "$free" -ge "$MEM_PER_JOB_MIB" && "${disk:-0}" -ge "$DISK_MIN_GIB" ]]; then
       return 0
     fi
-    echo "[wait] free=${free}MiB disk=${disk:-?}G locks=$n apps=$live"
+    echo "[wait] free=${free}MiB disk=${disk:-?}G locks=$n/$MAX_PARALLEL apps=$live need=${MEM_PER_JOB_MIB}MiB"
     sleep 40
   done
 }
@@ -256,12 +281,18 @@ lg_med_train_eval() {
     best=$(lg_med_best_ckpt "$run_dir" || true)
   fi
 
-  if [[ -z "${best:-}" || ! -f "${best:-}" ]]; then
+  if [[ -z "${best:-}" ]]; then
     lg_med_wait_gpu_idle
     echo "======== TRAIN $abbr pct=$pct $(date -Iseconds) ========" | tee "$log"
     python -u train.py --config "$cfg" --exp_name "$abbr" \
       --train_data_pct "$pct" --subset_seed "$SUBSET_SEED" --no_log_val_images \
       2>&1 | tee -a "$log"
+    local train_rc=${PIPESTATUS[0]}
+    if [[ "$train_rc" -ne 0 ]]; then
+      echo "ERROR: train failed rc=$train_rc for $abbr" >&2
+      lg_med_lock_release
+      return "$train_rc"
+    fi
     run_dir=$(lg_med_resolve_run "$abbr" "$log" || true)
     if [[ -z "$run_dir" || ! -d "$run_dir" ]]; then
       echo "ERROR: no run_dir for $abbr" >&2
@@ -269,8 +300,8 @@ lg_med_train_eval() {
       return 1
     fi
     best=$(lg_med_best_ckpt "$run_dir" || true)
-    if [[ -z "${best:-}" || ! -f "$best" ]]; then
-      echo "ERROR: no ckpt in $run_dir" >&2
+    if [[ -z "${best:-}" ]]; then
+      echo "ERROR: no valid ckpt in $run_dir (missing/truncated)" >&2
       lg_med_lock_release
       return 1
     fi
@@ -288,7 +319,21 @@ lg_med_train_eval() {
   mkdir -p "$run_dir/eval"
   python -u evaluate.py --config "$cfg" --ckpt "$best" \
     2>&1 | tee "$run_dir/eval/evaluate.log" | tee -a "$log"
+  local eval_rc=${PIPESTATUS[0]}
+  if [[ "$eval_rc" -ne 0 ]]; then
+    echo "ERROR: eval failed rc=$eval_rc for $abbr" >&2
+    rm -f "$run_dir/eval/metrics.json"  # avoid empty metrics skipping future work incorrectly
+    lg_med_lock_release
+    return "$eval_rc"
+  fi
   lg_med_write_metrics "$run_dir" "$abbr" "$best" "$cfg" "$pct" "$protocol"
+  # Refuse "success" with empty parsed metrics
+  if ! lg_med_has_metrics "$abbr"; then
+    echo "ERROR: eval produced no test_dice for $abbr" >&2
+    rm -f "$run_dir/eval/metrics.json"
+    lg_med_lock_release
+    return 1
+  fi
   lg_med_prune_epochs "$abbr"
   lg_med_lock_release
   echo "[done] $abbr $(date -Iseconds)" | tee -a "$log"

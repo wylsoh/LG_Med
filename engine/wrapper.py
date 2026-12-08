@@ -66,7 +66,14 @@ class LanGuideMedSegWrapper(pl.LightningModule):
             )
         else:
             self.model = LanGuideMedSeg(
-                args.bert_type, args.vision_type, args.project_dim
+                args.bert_type,
+                args.vision_type,
+                args.project_dim,
+                vision_init=str(getattr(args, "vision_init", "imagenet") or "imagenet"),
+                vision_init_seed=int(getattr(args, "vision_init_seed", 42) or 42),
+                n_guide_decoders=int(getattr(args, "n_guide_decoders", 3) or 3),
+                skip_fuse=str(getattr(args, "skip_fuse", "none") or "none"),
+                disease_bias=bool(getattr(args, "disease_bias", False)),
             )
         self.lr = args.lr
         self.history = {}
@@ -79,6 +86,18 @@ class LanGuideMedSegWrapper(pl.LightningModule):
             ]
 
         self.loss_fn = DiceCELoss()
+        # Exp5: same-image negative-text contrast (0 = off)
+        self.text_contrast_weight = float(getattr(args, "text_contrast_weight", 0.0) or 0.0)
+        self._bert_type = str(getattr(args, "bert_type", "./lib/BiomedVLP-CXR-BERT-specialized"))
+        self._text_max_length = int(getattr(args, "text_max_length", 24) or 24)
+        self._neg_prompts = [
+            "No pneumonia or opacity.",
+            "Segment pleural effusion.",
+            "Segment pneumothorax.",
+            "Segment cardiomegaly.",
+            "No pulmonary infection.",
+        ]
+        self._contrast_tokenizer = None
 
         metrics_dict = {
             "acc": Accuracy(task="binary"),
@@ -154,8 +173,46 @@ class LanGuideMedSegWrapper(pl.LightningModule):
             ret["stages"] = {k: v.detach() for k, v in stages.items()}
         return ret
 
+    def _encode_neg_batch(self, batch_size: int, device):
+        """Tokenize a random instructional-negative prompt for the whole batch."""
+        if self._contrast_tokenizer is None:
+            from transformers import AutoTokenizer
+
+            self._contrast_tokenizer = AutoTokenizer.from_pretrained(
+                self._bert_type, trust_remote_code=True
+            )
+        prompt = self._neg_prompts[int(torch.randint(0, len(self._neg_prompts), (1,)).item())]
+        out = self._contrast_tokenizer.encode_plus(
+            prompt,
+            padding="max_length",
+            max_length=self._text_max_length,
+            truncation=True,
+            return_attention_mask=True,
+            return_tensors="pt",
+        )
+        ids = out["input_ids"].to(device).repeat(batch_size, 1)
+        mask = out["attention_mask"].to(device).repeat(batch_size, 1)
+        return {"input_ids": ids, "attention_mask": mask}
+
     def training_step(self, batch, batch_idx):
-        return self.shared_step(batch, batch_idx)
+        out = self.shared_step(batch, batch_idx)
+        w = float(self.text_contrast_weight or 0.0)
+        if w <= 0:
+            return out
+        # Minimal Exp5 fix: same image + negative prompt → empty GT + low overlap with pos
+        x, y = batch
+        image, _text = x
+        neg_text = self._encode_neg_batch(image.size(0), y.device)
+        preds_neg = self([image, neg_text])
+        if isinstance(preds_neg, (tuple, list)):
+            preds_neg = preds_neg[0]
+        empty = torch.zeros_like(y)
+        loss_neg = self.loss_fn(preds_neg, empty)
+        # preds already sigmoid'd; discourage overlap with positive prediction
+        pos = out["preds"].detach()
+        overlap = (preds_neg * pos).mean()
+        out["loss"] = out["loss"] + w * loss_neg + (0.5 * w) * overlap
+        return out
 
     def validation_step(self, batch, batch_idx):
         out = self.shared_step(batch, batch_idx)

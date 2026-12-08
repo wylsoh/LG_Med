@@ -1,0 +1,6 @@
+{
+  "exp": "exp2_a2_medical",
+  "vision_init": "medical",
+  "status": "skipped",
+  "reason": "No ConvNeXt-Tiny medical-domain checkpoint compatible with LanGuide AutoModel encoder. RadImageNet provides ResNet/DenseNet/Inception only; public CXR ConvNeXt checkpoints are Base/Large and non-drop-in without architecture changes (forbidden in Exp2)."
+}

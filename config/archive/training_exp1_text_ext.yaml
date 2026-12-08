@@ -1,0 +1,47 @@
+# Exp1 — text system extension (location + opacity/disease + train negatives)
+# Does NOT modify training.yaml. Reproduce:
+#   python scripts/generate_exp1_text_ext_csvs.py
+#   python train.py --config ./config/training_exp1_text_ext.yaml --no_log_val_images
+#   python evaluate.py --config ./config/training_exp1_text_ext.yaml \
+#     --ckpt <best.ckpt> --neg_eval_n 200
+
+TRAIN:
+  train_batch_size: 32
+  lr: 0.0003
+
+  valid_batch_size: 8
+
+  image_size: [224,224]
+
+  min_epochs: 20
+  max_epochs: 100
+  patience: 20
+
+  device: 1
+
+  model_save_path: ./save_model
+  model_save_filename: exp1_text_ext
+
+  experiment_name: exp1_text_ext
+  log_val_images: true
+  val_vis_num: 4
+
+MODEL:
+  bert_type: ./lib/BiomedVLP-CXR-BERT-specialized
+  vision_type: ./lib/convnext-tiny-224
+  project_dim: 768
+
+DATA:
+  train_csv_path: ./data/qata_prompt_exp1/train.csv
+  train_root_path: ../autodl-tmp/data/QaTa-COV19-v2/Train
+
+  # Official test images only; prompts rewritten (geometry-grounded), no synthetic rows
+  test_csv_path: ./data/qata_prompt_exp1/test.csv
+  test_root_path: ../autodl-tmp/data/QaTa-COV19-v2/Test
+
+  train_data_pct: 100
+  subset_seed: 42
+
+  # Train-only empty-mask + "No pulmonary infection." (see utils/dataset.py)
+  neg_sample_ratio: 0.10
+  neg_prompt: "No pulmonary infection."

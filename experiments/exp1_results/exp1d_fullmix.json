@@ -1,0 +1,33 @@
+{
+  "ckpt": "/root/autodl-tmp/LG_Med/runs/1207_2215_exp1d_fullmix_bs32/checkpoints/epoch16_dice0.8771.ckpt",
+  "config": "./config/training_exp1d_fullmix.yaml",
+  "overall": {
+    "acc": 0.9778554439544678,
+    "dice": 0.9068085551261902,
+    "jaccard": 0.8295058012008667,
+    "hd95": 17.397002486354356,
+    "n": 2113,
+    "primary_family": "location",
+    "primary": {
+      "n": 2113,
+      "acc": 0.9778554439544678,
+      "dice": 0.9068085551261902,
+      "jaccard": 0.8295058012008667,
+      "hd95": 17.397002486354356,
+      "empty_gt": 0,
+      "empty_mask_acc": null
+    }
+  },
+  "by_family": {
+    "location": {
+      "n": 2113,
+      "acc": 0.9778554439544678,
+      "dice": 0.9068085551261902,
+      "jaccard": 0.8295058012008667,
+      "hd95": 17.397002486354356,
+      "empty_gt": 0,
+      "empty_mask_acc": null
+    }
+  },
+  "neg_eval": null
+}

@@ -1,0 +1,13 @@
+{
+  "exp": "exp2_a0_random",
+  "vision_init": "random",
+  "ckpt": "/root/autodl-tmp/LG_Med/runs/1207_1954_exp2_a0_random_bs32/checkpoints/epoch57_dice0.8620.ckpt",
+  "config": "./config/training_exp2_a0_random.yaml",
+  "test_metrics": {
+    "acc": 0.9740206599235535,
+    "dice": 0.8927822113037109,
+    "jaccard": 0.8063293695449829,
+    "hd95": 18.853976574391165,
+    "n": 2113
+  }
+}

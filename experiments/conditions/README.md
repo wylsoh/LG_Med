@@ -9,4 +9,5 @@
 - 总表 → [`../RESULTS_TABLE.md`](../RESULTS_TABLE.md)
 - TensorBoard → `tensorboard --logdir outputs/runs/<run>/lightning_logs`
 
-本目录下已有 runs 仍可查阅；回溯旧快照：`python scripts/restore_code_snapshot.py <run_dir>`。
+本目录下已有 runs 仍可查阅（metrics/meta）；**ckpt 已于 2026-12-06 去重删除**（原 4× 同权重复），权威副本见 `experiments/models/QaTa/baseline_retrain_20261201/`。  
+回溯旧快照：`python misc/archive/scripts/restore_code_snapshot.py <run_dir>`。

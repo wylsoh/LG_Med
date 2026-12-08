@@ -1,0 +1,12 @@
+{
+  "exp": "exp4_d2",
+  "ckpt": "/root/autodl-tmp/LG_Med/runs/1208_0056_exp4_d2_bs32/checkpoints/epoch58_dice0.8833.ckpt",
+  "config": "./config/training_exp4_d2.yaml",
+  "test_metrics": {
+    "acc": 0.9786428213119507,
+    "dice": 0.9109675288200378,
+    "jaccard": 0.8364924788475037,
+    "hd95": 15.727800066626804,
+    "n": 2113
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "exp": "exp3_mix15_seed123",
+  "ckpt": "/root/autodl-tmp/LG_Med/runs/1208_0229_exp3_mix15_seed123_bs32/checkpoints/epoch19_dice0.8786.ckpt",
+  "config": "./config/training_exp3_mix15_seed123.yaml",
+  "test_metrics": {
+    "acc": 0.977916419506073,
+    "dice": 0.9080989360809326,
+    "jaccard": 0.8316677212715149,
+    "hd95": 15.901565569789746,
+    "n": 2113
+  }
+}

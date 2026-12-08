@@ -1,0 +1,14 @@
+{
+  "exp": "exp3_mix00",
+  "refer_mix_ratio": 0.0,
+  "note": "Identical to Exp1a/Exp2-A1 (no natural mix).",
+  "ckpt": "/root/autodl-tmp/LG_Med/runs/1207_1823_exp1a_loc_bs32/checkpoints/epoch13_dice0.8796.ckpt",
+  "config": "./config/training_exp3_mix00.yaml",
+  "test_metrics": {
+    "acc": 0.9779468178749084,
+    "dice": 0.9083263874053955,
+    "jaccard": 0.8320493698120117,
+    "hd95": 18.216904179837826,
+    "n": 2113
+  }
+}

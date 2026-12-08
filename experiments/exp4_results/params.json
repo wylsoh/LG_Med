@@ -1,0 +1,42 @@
+{
+  "exp4_d1": {
+    "n_guide_decoders": 1,
+    "skip_fuse": "none",
+    "disease_bias": false,
+    "total": 146777429,
+    "trainable": 37147931,
+    "decoder_block": 7554491
+  },
+  "exp4_d2": {
+    "n_guide_decoders": 2,
+    "skip_fuse": "none",
+    "disease_bias": false,
+    "total": 148258818,
+    "trainable": 38629320,
+    "decoder_block": 9035880
+  },
+  "exp4_d3": {
+    "n_guide_decoders": 3,
+    "skip_fuse": "none",
+    "disease_bias": false,
+    "total": 153580891,
+    "trainable": 43951393,
+    "decoder_block": 14357953
+  },
+  "exp4_d3_skipfuse": {
+    "n_guide_decoders": 3,
+    "skip_fuse": "deep",
+    "disease_bias": false,
+    "total": 158809051,
+    "trainable": 49179553,
+    "decoder_block": 19586113
+  },
+  "exp4_d3_skipfuse_bias": {
+    "n_guide_decoders": 3,
+    "skip_fuse": "deep",
+    "disease_bias": true,
+    "total": 158810587,
+    "trainable": 49181089,
+    "decoder_block": 19587649
+  }
+}

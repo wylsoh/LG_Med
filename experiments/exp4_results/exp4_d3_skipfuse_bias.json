@@ -1,0 +1,12 @@
+{
+  "exp": "exp4_d3_skipfuse_bias",
+  "ckpt": "/root/autodl-tmp/LG_Med/runs/1208_0344_exp4_d3_skipfuse_bias_bs32/checkpoints/epoch20_dice0.8810.ckpt",
+  "config": "./config/training_exp4_d3_skipfuse_bias.yaml",
+  "test_metrics": {
+    "acc": 0.9783616662025452,
+    "dice": 0.9097273945808411,
+    "jaccard": 0.8344035744667053,
+    "hd95": 16.333764667471534,
+    "n": 2113
+  }
+}

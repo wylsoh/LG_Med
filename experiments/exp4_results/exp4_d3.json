@@ -1,0 +1,17 @@
+{
+  "exp": "exp4_d3",
+  "n_guide_decoders": 3,
+  "skip_fuse": "none",
+  "disease_bias": false,
+  "note": "Identical to Exp1a/Exp2-A1 (3\u00d7GuideDecoder paper default).",
+  "ckpt": "/root/autodl-tmp/LG_Med/runs/1207_1823_exp1a_loc_bs32/checkpoints/epoch13_dice0.8796.ckpt",
+  "config": "./config/training_exp4_d3.yaml",
+  "test_metrics": {
+    "acc": 0.9779468178749084,
+    "dice": 0.9083263874053955,
+    "jaccard": 0.8320493698120117,
+    "hd95": 18.216904179837826,
+    "n": 2113
+  },
+  "params": 153580891
+}

@@ -67,6 +67,12 @@ def get_parser():
         type=str,
         help="override DATA.test_csv_path",
     )
+    parser.add_argument(
+        "--train_batch_size",
+        default=None,
+        type=int,
+        help="override TRAIN.train_batch_size (e.g. 16 to match legacy remote)",
+    )
     args = parser.parse_args()
     assert args.config is not None
     cfg = config.load_cfg_from_cfg_file(args.config)
@@ -85,6 +91,8 @@ def get_parser():
         cfg.train_csv_path = args.train_csv
     if args.test_csv:
         cfg.test_csv_path = args.test_csv
+    if args.train_batch_size is not None:
+        cfg.train_batch_size = int(args.train_batch_size)
     if args.train_data_pct is not None:
         cfg.train_data_pct = int(args.train_data_pct)
     elif not hasattr(cfg, "train_data_pct") or cfg.train_data_pct is None:
@@ -96,8 +104,22 @@ def get_parser():
     return cfg
 
 
+def _prompt_kwargs(args: Any) -> dict:
+    fam = getattr(args, "prompt_families", None)
+    if fam is None:
+        fam = getattr(args, "prompt_family", None)
+    return dict(
+        text_slots=bool(getattr(args, "text_slots", False)),
+        neg_sample_ratio=float(getattr(args, "neg_sample_ratio", 0.0) or 0.0),
+        neg_prompt=getattr(args, "neg_prompt", None),
+        neg_prompts=getattr(args, "neg_prompts", None),
+        prompt_families=fam,
+        text_max_length=int(getattr(args, "text_max_length", 24) or 24),
+    )
+
+
 def full_train_ds(args: Any):
-    return QaTa(
+    med = QaTa(
         csv_path=args.train_csv_path,
         root_path=args.train_root_path,
         tokenizer=args.bert_type,
@@ -105,7 +127,35 @@ def full_train_ds(args: Any):
         mode="train",
         train_data_pct=getattr(args, "train_data_pct", 100),
         subset_seed=getattr(args, "subset_seed", 42),
-        text_slots=bool(getattr(args, "text_slots", False)),
+        **_prompt_kwargs(args),
+    )
+    mix_ratio = float(getattr(args, "refer_mix_ratio", 0.0) or 0.0)
+    manifest = getattr(args, "refer_manifest", None) or getattr(
+        args, "refer_manifest_path", None
+    )
+    if mix_ratio <= 0.0 or not manifest:
+        return med
+    from utils.dataset_mix import MixedReferQaTa, ReferManifest
+
+    refer = ReferManifest(
+        manifest_path=str(manifest),
+        tokenizer=args.bert_type,
+        image_size=args.image_size,
+        text_max_length=int(getattr(args, "text_max_length", 24) or 24),
+        mode="train",
+    )
+    print(
+        f"[exp] refer mix_ratio={mix_ratio:.3f} manifest={manifest} "
+        f"n_refer={len(refer)} natural_loss_weight="
+        f"{float(getattr(args, 'natural_loss_weight', 1.0) or 1.0)}",
+        flush=True,
+    )
+    return MixedReferQaTa(
+        medical=med,
+        refer=refer,
+        mix_ratio=mix_ratio,
+        mix_seed=int(getattr(args, "subset_seed", 42) or 42),
+        natural_loss_weight=float(getattr(args, "natural_loss_weight", 1.0) or 1.0),
     )
 
 
@@ -131,6 +181,9 @@ def crop_train_ds(args: Any, swap_prob: float):
 
 
 def valid_ds(args: Any):
+    # Val: same prompt families as train, but never negatives
+    kw = _prompt_kwargs(args)
+    kw["neg_sample_ratio"] = 0.0
     return QaTa(
         csv_path=args.train_csv_path,
         root_path=args.train_root_path,
@@ -139,29 +192,34 @@ def valid_ds(args: Any):
         mode="valid",
         train_data_pct=100,
         subset_seed=getattr(args, "subset_seed", 42),
-        text_slots=bool(getattr(args, "text_slots", False)),
+        **kw,
     )
 
 
 def make_loaders(
     args: Any, ds_train, ds_valid, *, crop_workers: bool = False
 ) -> Tuple[DataLoader, DataLoader]:
-    nw_train = int(args.train_batch_size)
-    nw_valid = int(args.valid_batch_size)
+    # Cap workers so multi-job GPU parallel does not fork 32+ procs per train.
+    nw_train = min(8, int(args.train_batch_size))
+    nw_valid = min(4, int(args.valid_batch_size))
     if crop_workers:
-        nw_train = min(8, nw_train)
-        nw_valid = min(4, nw_valid)
+        nw_train = min(4, nw_train)
+        nw_valid = min(2, nw_valid)
     return (
         DataLoader(
             ds_train,
             batch_size=args.train_batch_size,
             shuffle=True,
             num_workers=nw_train,
+            pin_memory=True,
+            persistent_workers=nw_train > 0,
         ),
         DataLoader(
             ds_valid,
             batch_size=args.valid_batch_size,
             shuffle=False,
             num_workers=nw_valid,
+            pin_memory=True,
+            persistent_workers=nw_valid > 0,
         ),
     )

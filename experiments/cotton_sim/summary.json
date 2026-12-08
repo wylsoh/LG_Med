@@ -1,0 +1,10 @@
+{
+  "n": 200,
+  "cotton_bank_size": 32,
+  "mean_sim_lesion_cotton": 0.9735553796506194,
+  "mean_sim_bg_cotton": 0.9542681975980674,
+  "mean_delta_lesion_minus_bg": 0.019287182052552008,
+  "std_delta": 0.019379517026170526,
+  "frac_lesion_more_cottonlike": 0.93,
+  "note": "Higher sim_lesion_cotton vs sim_bg_cotton means pneumonia regions are closer to fluffy/cotton texture prototype than nearby background."
+}

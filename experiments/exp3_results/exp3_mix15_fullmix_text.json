@@ -1,0 +1,12 @@
+{
+  "exp": "exp3_mix15_fullmix_text",
+  "ckpt": "/root/autodl-tmp/LG_Med/runs/1208_0308_exp3_mix15_fullmix_text_bs32/checkpoints/epoch08_dice0.8691.ckpt",
+  "config": "./config/training_exp3_mix15_fullmix_text.yaml",
+  "test_metrics": {
+    "acc": 0.976900041103363,
+    "dice": 0.9036906361579895,
+    "jaccard": 0.8243025541305542,
+    "hd95": 17.882671545859136,
+    "n": 2113
+  }
+}

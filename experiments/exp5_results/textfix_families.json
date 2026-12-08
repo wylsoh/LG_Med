@@ -1,0 +1,39 @@
+{
+  "ckpt": "/root/autodl-tmp/LG_Med/runs/1207_2143_exp5_textfix_bs32/checkpoints/epoch15_dice0.8781.ckpt",
+  "config": "./config/training_exp5_textfix.yaml",
+  "overall": {
+    "acc": 0.9770318865776062,
+    "dice": 0.9040682315826416,
+    "jaccard": 0.8249310255050659,
+    "hd95": 18.003445744502972,
+    "n": 2113,
+    "primary_family": "location",
+    "primary": {
+      "n": 2113,
+      "acc": 0.9770318865776062,
+      "dice": 0.9040682315826416,
+      "jaccard": 0.8249310255050659,
+      "hd95": 18.003445744502972,
+      "empty_gt": 0,
+      "empty_mask_acc": null
+    }
+  },
+  "by_family": {
+    "location": {
+      "n": 2113,
+      "acc": 0.9770318865776062,
+      "dice": 0.9040682315826416,
+      "jaccard": 0.8249310255050659,
+      "hd95": 18.003445744502972,
+      "empty_gt": 0,
+      "empty_mask_acc": null
+    }
+  },
+  "neg_eval": {
+    "n": 200,
+    "empty_mask_acc": 1.0,
+    "pred_fg_ratio_mean": 0.0,
+    "pred_fg_ratio_p95": 0.0,
+    "note": "NegEval on train images + negative text + empty-GT criterion; NOT official test"
+  }
+}
