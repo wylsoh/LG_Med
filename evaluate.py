@@ -58,6 +58,12 @@ def get_parser():
         type=float,
         help="pred foreground ratio < thresh ⇒ counted as empty (NegEval)",
     )
+    parser.add_argument(
+        "--model_variant",
+        default=None,
+        type=str,
+        help="override MODEL.model_variant (e.g. bound_prior)",
+    )
 
     args = parser.parse_args()
     assert args.config is not None
@@ -69,6 +75,8 @@ def get_parser():
     cfg._empty_thresh = float(args.empty_thresh)
     if args.test_csv:
         cfg.test_csv_path = args.test_csv
+    if args.model_variant:
+        cfg.model_variant = args.model_variant
 
     return cfg
 

@@ -74,11 +74,12 @@ class GuideDecoderLayer(nn.Module):
         self.scale = nn.Parameter(torch.tensor(float(guide_scale_init)), requires_grad=True)
 
 
-    def forward(self,x,txt):
+    def forward(self, x, txt, gate=None):
 
         '''
         x:[B N C1]
         txt:[B,L,C]
+        gate:[B,1,1] optional trust gate in [0,1]
         '''
         txt = self.text_project(txt)
 
@@ -97,7 +98,10 @@ class GuideDecoderLayer(nn.Module):
                                    key=self.txt_pos(txt),
                                    value=txt)
         vis2 = self.cross_attn_norm(vis2)
-        vis = vis + self.scale*vis2
+        if gate is not None:
+            vis = vis + gate * self.scale * vis2
+        else:
+            vis = vis + self.scale * vis2
 
         return vis
 
@@ -150,10 +154,10 @@ class GuideDecoder(nn.Module):
             self.skip_fuse = None
 
     
-    def forward(self, vis, skip_vis, txt):
+    def forward(self, vis, skip_vis, txt, gate=None):
 
         if self.guide_layer is not None and txt is not None:
-            vis = self.guide_layer(vis, txt)
+            vis = self.guide_layer(vis, txt, gate=gate)
 
         vis = rearrange(vis,'B (H W) C -> B C H W',H=self.spatial_size,W=self.spatial_size)
         skip_vis = rearrange(skip_vis,'B (H W) C -> B C H W',H=self.spatial_size*2,W=self.spatial_size*2)

@@ -73,6 +73,34 @@ def get_parser():
         type=int,
         help="override TRAIN.train_batch_size (e.g. 16 to match legacy remote)",
     )
+    # SpaLex overrides (avoid near-duplicate YAMLs for ablations)
+    parser.add_argument("--spalex_lexicon_path", default=None, type=str)
+    parser.add_argument("--spalex_spatial_mode", default=None, type=str,
+                        help="spatial | global (global = ProLearn-lite global pooling)")
+    parser.add_argument("--spalex_use_lexicon", default=None, type=int, choices=[0, 1])
+    parser.add_argument("--spalex_learnable_lexicon", default=None, type=int, choices=[0, 1])
+    parser.add_argument("--spalex_tau", default=None, type=float)
+    parser.add_argument("--spalex_distill", default=None, type=int, choices=[0, 1])
+    parser.add_argument("--spalex_cotrain_teacher", default=None, type=int, choices=[0, 1])
+    parser.add_argument("--spalex_freeze_seg", default=None, type=int, choices=[0, 1])
+    # General overrides (avoid copying YAMLs for small tests)
+    parser.add_argument("--lr", default=None, type=float)
+    parser.add_argument("--max_epochs", default=None, type=int)
+    parser.add_argument("--min_epochs", default=None, type=int)
+    parser.add_argument("--patience", default=None, type=int)
+    parser.add_argument("--init_ckpt", default=None, type=str)
+    parser.add_argument("--monitor", default=None, type=str)
+    parser.add_argument("--monitor_mode", default=None, type=str)
+    parser.add_argument("--loc_con_gate", default=None, type=int, choices=[0, 1])
+    parser.add_argument("--loc_gate_off", default=None, type=int, choices=[0, 1])
+    parser.add_argument("--loc_con_weight", default=None, type=float)
+    parser.add_argument("--loc_gate_weight", default=None, type=float)
+    parser.add_argument("--loc_vis_weight", default=None, type=float)
+    parser.add_argument("--loc_wrong_weight", default=None, type=float)
+    parser.add_argument("--loc_con_tau", default=None, type=float)
+    parser.add_argument("--model_variant", default=None, type=str)
+    parser.add_argument("--bound_loss_weight", default=None, type=float)
+    parser.add_argument("--bound_kl_weight", default=None, type=float)
     args = parser.parse_args()
     assert args.config is not None
     cfg = config.load_cfg_from_cfg_file(args.config)
@@ -93,6 +121,41 @@ def get_parser():
         cfg.test_csv_path = args.test_csv
     if args.train_batch_size is not None:
         cfg.train_batch_size = int(args.train_batch_size)
+    for _k in (
+        "spalex_lexicon_path",
+        "spalex_spatial_mode",
+        "spalex_use_lexicon",
+        "spalex_learnable_lexicon",
+        "spalex_tau",
+        "spalex_distill",
+        "spalex_cotrain_teacher",
+        "spalex_freeze_seg",
+    ):
+        _v = getattr(args, _k, None)
+        if _v is not None:
+            setattr(cfg, _k, bool(_v) if _k.startswith(("spalex_use", "spalex_learnable", "spalex_distill", "spalex_cotrain", "spalex_freeze")) else _v)
+    for _k in (
+        "lr",
+        "max_epochs",
+        "min_epochs",
+        "patience",
+        "init_ckpt",
+        "monitor",
+        "monitor_mode",
+        "loc_con_gate",
+        "loc_gate_off",
+        "loc_con_weight",
+        "loc_gate_weight",
+        "loc_vis_weight",
+        "loc_wrong_weight",
+        "loc_con_tau",
+        "model_variant",
+        "bound_loss_weight",
+        "bound_kl_weight",
+    ):
+        _v = getattr(args, _k, None)
+        if _v is not None:
+            setattr(cfg, _k, bool(_v) if _k in ("loc_con_gate", "loc_gate_off") else _v)
     if args.train_data_pct is not None:
         cfg.train_data_pct = int(args.train_data_pct)
     elif not hasattr(cfg, "train_data_pct") or cfg.train_data_pct is None:

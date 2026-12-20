@@ -1,0 +1,43 @@
+TRAIN:
+  train_batch_size: 32
+  lr: 0.0003
+  valid_batch_size: 16
+  image_size: [224,224]
+
+  min_epochs: 15
+  max_epochs: 40
+  patience: 10
+  monitor: val_dice
+  monitor_mode: max
+
+  device: 1
+
+  model_save_path: ./save_model
+  model_save_filename: spalex_e2e
+  experiment_name: spalex_e2e
+  log_val_images: false
+
+  # End-to-end from ImageNet ConvNeXt + frozen CXR-BERT (fair start vs official_notext)
+  spalex_freeze_seg: false
+  cosine_loss_weight: 0.5
+
+MODEL:
+  model_variant: spalex
+  bert_type: ./lib/BiomedVLP-CXR-BERT-specialized
+  vision_type: ./lib/convnext-tiny-224
+  project_dim: 768
+  spalex_lexicon_path: ./data/spalex_lexicon_p64.pt
+  spalex_use_lexicon: true
+  spalex_learnable_lexicon: false
+  spalex_spatial_mode: spatial
+  spalex_tau: 0.1
+  spalex_distill: true
+  spalex_cotrain_teacher: true
+
+DATA:
+  train_csv_path: ./data/prompt_gran/train_location.csv
+  train_root_path: ../autodl-tmp/data/QaTa-COV19-v2/Train
+  test_csv_path: ./data/prompt_gran/test_location.csv
+  test_root_path: ../autodl-tmp/data/QaTa-COV19-v2/Test
+  train_data_pct: 100
+  subset_seed: 42

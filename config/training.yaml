@@ -27,10 +27,10 @@ MODEL:
   project_dim: 768
 
 DATA:
-  train_csv_path: ../autodl-tmp/data/QaTa-COV19-v2/prompt/train.csv
+  train_csv_path: ./data/prompt_gran/train_location.csv
   train_root_path: ../autodl-tmp/data/QaTa-COV19-v2/Train
 
-  test_csv_path: ../autodl-tmp/data/QaTa-COV19-v2/prompt/test.csv
+  test_csv_path: ./data/prompt_gran/test_location.csv
   test_root_path: ../autodl-tmp/data/QaTa-COV19-v2/Test
 
   # Paper-style data-amount ablation (subsample train after 80/20; val/test fixed)
