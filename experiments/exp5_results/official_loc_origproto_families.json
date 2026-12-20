@@ -1,0 +1,33 @@
+{
+  "ckpt": "./save_model/official_loc.ckpt",
+  "config": "./config/eval_official_loc_protocol.yaml",
+  "overall": {
+    "acc": 0.9785585403442383,
+    "dice": 0.9101002216339111,
+    "jaccard": 0.8350312113761902,
+    "hd95": 16.31689998402169,
+    "n": 2113,
+    "primary_family": "location",
+    "primary": {
+      "n": 2113,
+      "acc": 0.9785585403442383,
+      "dice": 0.9101002216339111,
+      "jaccard": 0.8350312113761902,
+      "hd95": 16.31689998402169,
+      "empty_gt": 0,
+      "empty_mask_acc": null
+    }
+  },
+  "by_family": {
+    "location": {
+      "n": 2113,
+      "acc": 0.9785585403442383,
+      "dice": 0.9101002216339111,
+      "jaccard": 0.8350312113761902,
+      "hd95": 16.31689998402169,
+      "empty_gt": 0,
+      "empty_mask_acc": null
+    }
+  },
+  "neg_eval": null
+}

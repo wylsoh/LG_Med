@@ -1,0 +1,33 @@
+{
+  "ckpt": "./save_model/exp5_orig_lgmed_best.ckpt",
+  "config": "./config/eval_official_loc_protocol.yaml",
+  "overall": {
+    "acc": 0.9778223633766174,
+    "dice": 0.9055450558662415,
+    "jaccard": 0.827393651008606,
+    "hd95": 17.339318968772428,
+    "n": 2113,
+    "primary_family": "location",
+    "primary": {
+      "n": 2113,
+      "acc": 0.9778223633766174,
+      "dice": 0.9055450558662415,
+      "jaccard": 0.827393651008606,
+      "hd95": 17.339318968772428,
+      "empty_gt": 0,
+      "empty_mask_acc": null
+    }
+  },
+  "by_family": {
+    "location": {
+      "n": 2113,
+      "acc": 0.9778223633766174,
+      "dice": 0.9055450558662415,
+      "jaccard": 0.827393651008606,
+      "hd95": 17.339318968772428,
+      "empty_gt": 0,
+      "empty_mask_acc": null
+    }
+  },
+  "neg_eval": null
+}

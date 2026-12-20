@@ -1,0 +1,16 @@
+{
+  "ckpt": "./outputs/runs/1220_0810_loc_lung3_scope_gentext_bs32/checkpoints/best.ckpt",
+  "config": null,
+  "test_csv": "./data/prompt_gran/test_location_lung3_scope_from_notext.csv",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_acc": 0.9702345132827759,
+    "test_dice": 0.8761894702911377,
+    "test_MIoU": 0.7796594500541687,
+    "test_hd95": 30.246643514744818,
+    "n_test": 2113,
+    "n_empty_gt": 0,
+    "empty_mask_acc": null
+  },
+  "neg_eval": null
+}

@@ -1,0 +1,65 @@
+{
+  "pixels": {
+    "tp": 11282799,
+    "fp": 1891903,
+    "fn": 1326869,
+    "iso": 342956,
+    "ext": 551860,
+    "fringe": 997087,
+    "fp_out_lung": 95840,
+    "fp_out_lung_d5": 38173,
+    "tp_out_lung": 146458,
+    "tp_out_lung_d5": 52190,
+    "iso_no_gt_side": 251785
+  },
+  "fp_share": {
+    "iso": 0.181,
+    "ext": 0.292,
+    "fringe": 0.527,
+    "fp_out_lung": 0.051,
+    "fp_out_lung_d5": 0.02
+  },
+  "base": {
+    "dice": 0.8752,
+    "iou": 0.778
+  },
+  "ceiling_remove_iso": {
+    "dice": 0.887,
+    "iou": 0.7969
+  },
+  "ceiling_remove_ext": {
+    "dice": 0.8943,
+    "iou": 0.8088
+  },
+  "ceiling_remove_iso_ext": {
+    "dice": 0.9066,
+    "iou": 0.8292
+  },
+  "ceiling_remove_all_fp": {
+    "dice": 0.9445,
+    "iou": 0.8948
+  },
+  "ceiling_remove_all_fn": {
+    "dice": 0.9302,
+    "iou": 0.8695
+  },
+  "lung_gate": {
+    "dice": 0.872,
+    "iou": 0.773
+  },
+  "lung_gate_dil5": {
+    "dice": 0.8742,
+    "iou": 0.7765
+  },
+  "iso_components": {
+    "n": 450,
+    "images": 390,
+    "area_median": 480.5,
+    "area_p90": 1817.9,
+    "frac_mostly_out_lung": 0.076
+  },
+  "true_components": {
+    "n": 3766,
+    "area_median": 3234.5
+  }
+}

@@ -1,0 +1,1173 @@
+{
+  "train": {
+    "orig": {
+      "n": 7145,
+      "uniq": 176,
+      "mean_bits": 3.475017547607422,
+      "allall_frac": 0.30300909727081876,
+      "laterality": {
+        "bilat": 5634,
+        "right": 779,
+        "left": 722,
+        "none": 10
+      },
+      "pattern_left": {
+        "all": 2860,
+        "lower": 2184,
+        "multi": 1588,
+        "middle": 333,
+        "upper": 180
+      },
+      "pattern_right": {
+        "multi": 1389,
+        "all": 2442,
+        "lower": 2902,
+        "middle": 307,
+        "upper": 105
+      },
+      "zone_rate": {
+        "upper_left": 0.4627012014389038,
+        "upper_right": 0.3946816027164459,
+        "middle_left": 0.5321203470230103,
+        "middle_right": 0.4481455683708191,
+        "lower_left": 0.8071378469467163,
+        "lower_right": 0.8302309513092041
+      },
+      "top_caps": {
+        "all left lung and all right lung.": 1984,
+        "lower left lung and lower right lung.": 1502,
+        "lower right lung.": 548,
+        "lower left lung.": 395,
+        "all left lung and lower right lung.": 281,
+        "middle lower left lung and lower right lung.": 228,
+        "middle left lung.": 147,
+        "middle right lung.": 136
+      }
+    },
+    "lung3": {
+      "n": 7145,
+      "uniq": 51,
+      "mean_bits": 4.305948257446289,
+      "allall_frac": 0.32330300909727083,
+      "laterality": {
+        "bilat": 5631,
+        "right": 767,
+        "left": 712,
+        "none": 35
+      },
+      "pattern_left": {
+        "all": 3312,
+        "multi": 3303,
+        "middle": 382,
+        "upper": 89,
+        "lower": 59
+      },
+      "pattern_right": {
+        "all": 2904,
+        "multi": 3839,
+        "middle": 261,
+        "upper": 56,
+        "lower": 85
+      },
+      "zone_rate": {
+        "upper_left": 0.5687893629074097,
+        "upper_right": 0.45920222997665405,
+        "middle_left": 0.8663401007652283,
+        "middle_right": 0.875017523765564,
+        "lower_left": 0.729741096496582,
+        "lower_right": 0.8068579435348511
+      },
+      "top_caps": {
+        "all left lung and all right lung.": 2310,
+        "middle left lung and lower left lung and middle right lung and lower right lung.": 1131,
+        "all left lung and middle right lung and lower right lung.": 686,
+        "middle right lung and lower right lung.": 547,
+        "middle left lung and lower left lung.": 368,
+        "upper left lung and middle left lung and all right lung.": 280,
+        "middle left lung and lower left lung and all right lung.": 191,
+        "middle left lung and middle right lung and lower right lung.": 182
+      }
+    },
+    "mass40": {
+      "n": 7145,
+      "uniq": 39,
+      "mean_bits": 2.3102869987487793,
+      "allall_frac": 0.0,
+      "laterality": {
+        "bilat": 5657,
+        "right": 763,
+        "left": 691,
+        "none": 34
+      },
+      "pattern_left": {
+        "multi": 2485,
+        "middle": 4021,
+        "lower": 330,
+        "upper": 309
+      },
+      "pattern_right": {
+        "middle": 3619,
+        "multi": 2776,
+        "lower": 344,
+        "upper": 406
+      },
+      "zone_rate": {
+        "upper_left": 0.2071378529071808,
+        "upper_right": 0.2526242136955261,
+        "middle_left": 0.7990202903747559,
+        "middle_right": 0.7931420803070068,
+        "lower_left": 0.11854443699121475,
+        "lower_right": 0.13981805741786957
+      },
+      "top_caps": {
+        "middle left lung and middle right lung.": 2262,
+        "middle left lung and upper right lung and middle right lung.": 774,
+        "upper left lung and middle left lung and upper right lung and middle right lung.": 533,
+        "middle right lung.": 480,
+        "middle left lung.": 436,
+        "upper left lung and middle left lung and middle right lung.": 399,
+        "middle left lung and middle right lung and lower right lung.": 292,
+        "middle left lung and lower left lung and middle right lung.": 247
+      }
+    },
+    "orig_vs_lung3": {
+      "tag": "orig_vs_lung3",
+      "n": 7145,
+      "same_text": 0.2688593421973408,
+      "bit_acc": 0.7908327501749475,
+      "exact": 0.3216235129461162,
+      "laterality_agree": 0.9806857942617215,
+      "mean_bits_orig": 3.475017547607422,
+      "mean_bits_new": 4.305948257446289,
+      "zone": {
+        "UL": {
+          "agree": 0.8754373687893632,
+          "orig_on": 0.4627012014389038,
+          "new_on": 0.5687893629074097,
+          "orig1_new0": 0.009237228831350594,
+          "orig0_new1": 0.11532540237928622
+        },
+        "UR": {
+          "agree": 0.9144856543037089,
+          "orig_on": 0.3946816027164459,
+          "new_on": 0.45920222997665405,
+          "orig1_new0": 0.010496850944716585,
+          "orig0_new1": 0.07501749475157453
+        },
+        "ML": {
+          "agree": 0.6512246326102169,
+          "orig_on": 0.5321203470230103,
+          "new_on": 0.8663401007652283,
+          "orig1_new0": 0.007277816655003499,
+          "orig0_new1": 0.34149755073477955
+        },
+        "MR": {
+          "agree": 0.5596920923722883,
+          "orig_on": 0.4481455683708191,
+          "new_on": 0.875017523765564,
+          "orig1_new0": 0.0067179846046186145,
+          "orig0_new1": 0.43358992302309307
+        },
+        "LL": {
+          "agree": 0.8562631210636809,
+          "orig_on": 0.8071378469467163,
+          "new_on": 0.729741096496582,
+          "orig1_new0": 0.11056682995101469,
+          "orig0_new1": 0.03317004898530441
+        },
+        "LR": {
+          "agree": 0.8878936319104269,
+          "orig_on": 0.8302309513092041,
+          "new_on": 0.8068579435348511,
+          "orig1_new0": 0.06773967809657103,
+          "orig0_new1": 0.0443666899930021
+        }
+      },
+      "trans_left_top": [
+        [
+          "all -> all",
+          2525
+        ],
+        [
+          "lower -> multi",
+          1632
+        ],
+        [
+          "multi -> multi",
+          1075
+        ],
+        [
+          "multi -> all",
+          495
+        ],
+        [
+          "all -> multi",
+          334
+        ],
+        [
+          "lower -> middle",
+          255
+        ],
+        [
+          "lower -> all",
+          245
+        ],
+        [
+          "middle -> multi",
+          178
+        ],
+        [
+          "middle -> middle",
+          109
+        ],
+        [
+          "upper -> multi",
+          84
+        ],
+        [
+          "upper -> upper",
+          80
+        ],
+        [
+          "lower -> lower",
+          52
+        ]
+      ],
+      "trans_right_top": [
+        [
+          "lower -> multi",
+          2381
+        ],
+        [
+          "all -> all",
+          2232
+        ],
+        [
+          "multi -> multi",
+          988
+        ],
+        [
+          "multi -> all",
+          388
+        ],
+        [
+          "lower -> all",
+          247
+        ],
+        [
+          "middle -> multi",
+          222
+        ],
+        [
+          "all -> multi",
+          209
+        ],
+        [
+          "lower -> middle",
+          193
+        ],
+        [
+          "lower -> lower",
+          80
+        ],
+        [
+          "middle -> middle",
+          59
+        ],
+        [
+          "upper -> upper",
+          47
+        ],
+        [
+          "upper -> multi",
+          39
+        ]
+      ]
+    },
+    "orig_vs_mass40": {
+      "tag": "orig_vs_mass40",
+      "n": 7145,
+      "same_text": 0.07333799860041987,
+      "bit_acc": 0.5638441800793096,
+      "exact": 0.08033589923023093,
+      "laterality_agree": 0.977886634009797,
+      "mean_bits_orig": 3.475017547607422,
+      "mean_bits_new": 2.3102869987487793,
+      "zone": {
+        "UL": {
+          "agree": 0.7186843946815955,
+          "orig_on": 0.4627012014389038,
+          "new_on": 0.2071378529071808,
+          "orig1_new0": 0.2684394681595521,
+          "orig0_new1": 0.012876137158852344
+        },
+        "UR": {
+          "agree": 0.8363890832750175,
+          "orig_on": 0.3946816027164459,
+          "new_on": 0.2526242136955261,
+          "orig1_new0": 0.15283414975507348,
+          "orig0_new1": 0.010776766969909026
+        },
+        "ML": {
+          "agree": 0.6745976207137858,
+          "orig_on": 0.5321203470230103,
+          "new_on": 0.7990202903747559,
+          "orig1_new0": 0.029251224632610217,
+          "orig0_new1": 0.2961511546536039
+        },
+        "MR": {
+          "agree": 0.5629111266620014,
+          "orig_on": 0.4481455683708191,
+          "new_on": 0.7931420803070068,
+          "orig1_new0": 0.04604618614415675,
+          "orig0_new1": 0.39104268719384183
+        },
+        "LL": {
+          "agree": 0.2982505248425472,
+          "orig_on": 0.8071378469467163,
+          "new_on": 0.11854443699121475,
+          "orig1_new0": 0.6951714485654303,
+          "orig0_new1": 0.006578026592022394
+        },
+        "LR": {
+          "agree": 0.2922323303009097,
+          "orig_on": 0.8302309513092041,
+          "new_on": 0.13981805741786957,
+          "orig1_new0": 0.6990902729181245,
+          "orig0_new1": 0.008677396780965711
+        }
+      },
+      "trans_left_top": [
+        [
+          "all -> middle",
+          1691
+        ],
+        [
+          "lower -> middle",
+          1453
+        ],
+        [
+          "all -> multi",
+          1073
+        ],
+        [
+          "multi -> multi",
+          880
+        ],
+        [
+          "multi -> middle",
+          596
+        ],
+        [
+          "lower -> multi",
+          455
+        ],
+        [
+          "lower -> lower",
+          268
+        ],
+        [
+          "middle -> middle",
+          261
+        ],
+        [
+          "upper -> upper",
+          123
+        ],
+        [
+          "all -> upper",
+          84
+        ],
+        [
+          "multi -> upper",
+          75
+        ],
+        [
+          "middle -> multi",
+          40
+        ]
+      ],
+      "trans_right_top": [
+        [
+          "lower -> middle",
+          2006
+        ],
+        [
+          "all -> multi",
+          1318
+        ],
+        [
+          "all -> middle",
+          877
+        ],
+        [
+          "multi -> multi",
+          803
+        ],
+        [
+          "lower -> multi",
+          588
+        ],
+        [
+          "multi -> middle",
+          481
+        ],
+        [
+          "lower -> lower",
+          303
+        ],
+        [
+          "all -> upper",
+          244
+        ],
+        [
+          "middle -> middle",
+          241
+        ],
+        [
+          "multi -> upper",
+          83
+        ],
+        [
+          "upper -> upper",
+          70
+        ],
+        [
+          "middle -> multi",
+          47
+        ]
+      ]
+    },
+    "lung3_vs_mass40": {
+      "tag": "lung3_vs_mass40",
+      "n": 7145,
+      "same_text": 0.12106368089573127,
+      "bit_acc": 0.6659902029391183,
+      "exact": 0.12106368089573127,
+      "laterality_agree": 0.9962211336599021,
+      "mean_bits_orig": 4.305948257446289,
+      "mean_bits_new": 2.3102869987487793,
+      "zone": {
+        "UL": {
+          "agree": 0.6377886634009797,
+          "orig_on": 0.5687893629074097,
+          "new_on": 0.2071378529071808,
+          "orig1_new0": 0.3619314205738279,
+          "orig0_new1": 0.00027991602519244227
+        },
+        "UR": {
+          "agree": 0.7895031490552834,
+          "orig_on": 0.45920222997665405,
+          "new_on": 0.2526242136955261,
+          "orig1_new0": 0.2085374387683695,
+          "orig0_new1": 0.001959412176347096
+        },
+        "ML": {
+          "agree": 0.9321203638908327,
+          "orig_on": 0.8663401007652283,
+          "new_on": 0.7990202903747559,
+          "orig1_new0": 0.0675997200839748,
+          "orig0_new1": 0.00027991602519244227
+        },
+        "MR": {
+          "agree": 0.9158852344296711,
+          "orig_on": 0.875017523765564,
+          "new_on": 0.7931420803070068,
+          "orig1_new0": 0.08299510146955913,
+          "orig0_new1": 0.001119664100769769
+        },
+        "LL": {
+          "agree": 0.3885234429671099,
+          "orig_on": 0.729741096496582,
+          "new_on": 0.11854443699121475,
+          "orig1_new0": 0.6113365990202939,
+          "orig0_new1": 0.00013995801259622114
+        },
+        "LR": {
+          "agree": 0.33212036389083277,
+          "orig_on": 0.8068579435348511,
+          "new_on": 0.13981805741786957,
+          "orig1_new0": 0.6674597620713786,
+          "orig0_new1": 0.0004198740377886634
+        }
+      },
+      "trans_left_top": [
+        [
+          "all -> middle",
+          2329
+        ],
+        [
+          "multi -> multi",
+          1620
+        ],
+        [
+          "multi -> middle",
+          1310
+        ],
+        [
+          "all -> multi",
+          865
+        ],
+        [
+          "middle -> middle",
+          382
+        ],
+        [
+          "multi -> lower",
+          240
+        ],
+        [
+          "multi -> upper",
+          133
+        ],
+        [
+          "upper -> upper",
+          89
+        ],
+        [
+          "all -> upper",
+          87
+        ],
+        [
+          "lower -> lower",
+          59
+        ],
+        [
+          "all -> lower",
+          31
+        ]
+      ],
+      "trans_right_top": [
+        [
+          "multi -> middle",
+          1964
+        ],
+        [
+          "multi -> multi",
+          1495
+        ],
+        [
+          "all -> middle",
+          1394
+        ],
+        [
+          "all -> multi",
+          1281
+        ],
+        [
+          "middle -> middle",
+          261
+        ],
+        [
+          "multi -> lower",
+          248
+        ],
+        [
+          "all -> upper",
+          218
+        ],
+        [
+          "multi -> upper",
+          132
+        ],
+        [
+          "lower -> lower",
+          85
+        ],
+        [
+          "upper -> upper",
+          56
+        ],
+        [
+          "all -> lower",
+          11
+        ]
+      ]
+    }
+  },
+  "test": {
+    "orig": {
+      "n": 2113,
+      "uniq": 122,
+      "mean_bits": 3.647420644760132,
+      "allall_frac": 0.31803123521060106,
+      "laterality": {
+        "bilat": 1653,
+        "left": 248,
+        "right": 209,
+        "none": 3
+      },
+      "pattern_left": {
+        "all": 865,
+        "lower": 441,
+        "upper": 76,
+        "multi": 537,
+        "middle": 194
+      },
+      "pattern_right": {
+        "all": 785,
+        "lower": 608,
+        "upper": 40,
+        "multi": 570,
+        "middle": 110
+      },
+      "zone_rate": {
+        "upper_left": 0.5139611959457397,
+        "upper_right": 0.4467581510543823,
+        "middle_left": 0.6313298344612122,
+        "middle_right": 0.5551348924636841,
+        "lower_left": 0.7269285321235657,
+        "lower_right": 0.7733080983161926
+      },
+      "top_caps": {
+        "all left lung and all right lung.": 648,
+        "lower left lung and lower right lung.": 267,
+        "lower right lung.": 134,
+        "lower left lung.": 82,
+        "middle left lung.": 67,
+        "middle lower left lung and middle lower right lung.": 62,
+        "all left lung and lower right lung.": 59,
+        "middle lower left lung and lower right lung.": 43
+      }
+    },
+    "lung3": {
+      "n": 2113,
+      "uniq": 45,
+      "mean_bits": 4.420255661010742,
+      "allall_frac": 0.36299100804543305,
+      "laterality": {
+        "bilat": 1677,
+        "left": 231,
+        "right": 204,
+        "none": 1
+      },
+      "pattern_left": {
+        "all": 1056,
+        "multi": 915,
+        "upper": 42,
+        "middle": 88,
+        "lower": 12
+      },
+      "pattern_right": {
+        "all": 962,
+        "multi": 1037,
+        "upper": 23,
+        "lower": 28,
+        "middle": 63
+      },
+      "zone_rate": {
+        "upper_left": 0.5982016324996948,
+        "upper_right": 0.5215333700180054,
+        "middle_left": 0.8774254322052002,
+        "middle_right": 0.8651207089424133,
+        "lower_left": 0.7628963589668274,
+        "lower_right": 0.7950780987739563
+      },
+      "top_caps": {
+        "all left lung and all right lung.": 767,
+        "middle left lung and lower left lung and middle right lung and lower right lung.": 310,
+        "all left lung and middle right lung and lower right lung.": 164,
+        "middle right lung and lower right lung.": 141,
+        "middle left lung and lower left lung.": 114,
+        "upper left lung and middle left lung and all right lung.": 75,
+        "middle left lung and lower left lung and all right lung.": 74,
+        "all left lung and upper right lung and middle right lung.": 50
+      }
+    },
+    "mass40": {
+      "n": 2113,
+      "uniq": 36,
+      "mean_bits": 2.3530526161193848,
+      "allall_frac": 0.0,
+      "laterality": {
+        "bilat": 1690,
+        "left": 219,
+        "right": 204
+      },
+      "pattern_left": {
+        "middle": 1193,
+        "multi": 699,
+        "upper": 97,
+        "lower": 124
+      },
+      "pattern_right": {
+        "middle": 950,
+        "multi": 893,
+        "upper": 129,
+        "lower": 141
+      },
+      "zone_rate": {
+        "upper_left": 0.21722669899463654,
+        "upper_right": 0.292475163936615,
+        "middle_left": 0.7983909249305725,
+        "middle_right": 0.7685754895210266,
+        "lower_left": 0.12210127711296082,
+        "lower_right": 0.15428301692008972
+      },
+      "top_caps": {
+        "middle left lung and middle right lung.": 609,
+        "middle left lung and upper right lung and middle right lung.": 278,
+        "upper left lung and middle left lung and upper right lung and middle right lung.": 183,
+        "middle left lung.": 135,
+        "upper left lung and middle left lung and middle right lung.": 115,
+        "middle right lung.": 105,
+        "middle left lung and middle right lung and lower right lung.": 81,
+        "middle left lung and lower left lung and middle right lung.": 54
+      }
+    },
+    "orig_vs_lung3": {
+      "tag": "orig_vs_lung3",
+      "n": 2113,
+      "same_text": 0.3170847136772362,
+      "bit_acc": 0.8290739864331913,
+      "exact": 0.3819214387127307,
+      "laterality_agree": 0.9777567439659253,
+      "mean_bits_orig": 3.647420644760132,
+      "mean_bits_new": 4.420255661010742,
+      "zone": {
+        "UL": {
+          "agree": 0.9015617605300521,
+          "orig_on": 0.5139611959457397,
+          "new_on": 0.5982016324996948,
+          "orig1_new0": 0.00709891150023663,
+          "orig0_new1": 0.09133932796971131
+        },
+        "UR": {
+          "agree": 0.9167061050638902,
+          "orig_on": 0.4467581510543823,
+          "new_on": 0.5215333700180054,
+          "orig1_new0": 0.004259346900141978,
+          "orig0_new1": 0.07903454803596782
+        },
+        "ML": {
+          "agree": 0.7453857075248462,
+          "orig_on": 0.6313298344612122,
+          "new_on": 0.8774254322052002,
+          "orig1_new0": 0.004259346900141978,
+          "orig0_new1": 0.2503549455750118
+        },
+        "MR": {
+          "agree": 0.6833885470894463,
+          "orig_on": 0.5551348924636841,
+          "new_on": 0.8651207089424133,
+          "orig1_new0": 0.003312825366777094,
+          "orig0_new1": 0.31329862754377663
+        },
+        "LL": {
+          "agree": 0.8419309039280644,
+          "orig_on": 0.7269285321235657,
+          "new_on": 0.7628963589668274,
+          "orig1_new0": 0.06105063890203502,
+          "orig0_new1": 0.09701845716990061
+        },
+        "LR": {
+          "agree": 0.885470894462849,
+          "orig_on": 0.7733080983161926,
+          "new_on": 0.7950780987739563,
+          "orig1_new0": 0.04637955513487932,
+          "orig0_new1": 0.06814955040227165
+        }
+      },
+      "trans_left_top": [
+        [
+          "all -> all",
+          801
+        ],
+        [
+          "lower -> multi",
+          369
+        ],
+        [
+          "multi -> multi",
+          334
+        ],
+        [
+          "multi -> all",
+          199
+        ],
+        [
+          "middle -> multi",
+          117
+        ],
+        [
+          "all -> multi",
+          64
+        ],
+        [
+          "middle -> middle",
+          45
+        ],
+        [
+          "lower -> middle",
+          42
+        ],
+        [
+          "upper -> upper",
+          36
+        ],
+        [
+          "upper -> multi",
+          31
+        ],
+        [
+          "middle -> all",
+          28
+        ],
+        [
+          "lower -> all",
+          19
+        ]
+      ],
+      "trans_right_top": [
+        [
+          "all -> all",
+          738
+        ],
+        [
+          "lower -> multi",
+          520
+        ],
+        [
+          "multi -> multi",
+          392
+        ],
+        [
+          "multi -> all",
+          176
+        ],
+        [
+          "middle -> multi",
+          64
+        ],
+        [
+          "all -> multi",
+          47
+        ],
+        [
+          "lower -> middle",
+          31
+        ],
+        [
+          "lower -> all",
+          31
+        ],
+        [
+          "middle -> middle",
+          29
+        ],
+        [
+          "lower -> lower",
+          26
+        ],
+        [
+          "upper -> upper",
+          22
+        ],
+        [
+          "middle -> all",
+          14
+        ]
+      ]
+    },
+    "orig_vs_mass40": {
+      "tag": "orig_vs_mass40",
+      "n": 2113,
+      "same_text": 0.08755324183625178,
+      "bit_acc": 0.6116895409370563,
+      "exact": 0.1069569332702319,
+      "laterality_agree": 0.9725508755324184,
+      "mean_bits_orig": 3.647420644760132,
+      "mean_bits_new": 2.3530526161193848,
+      "zone": {
+        "UL": {
+          "agree": 0.6720302886890677,
+          "orig_on": 0.5139611959457397,
+          "new_on": 0.21722669899463654,
+          "orig1_new0": 0.31235210601041175,
+          "orig0_new1": 0.015617605300520587
+        },
+        "UR": {
+          "agree": 0.8031235210601041,
+          "orig_on": 0.4467581510543823,
+          "new_on": 0.292475163936615,
+          "orig1_new0": 0.175579744439186,
+          "orig0_new1": 0.02129673450070989
+        },
+        "ML": {
+          "agree": 0.7799337434926644,
+          "orig_on": 0.6313298344612122,
+          "new_on": 0.7983909249305725,
+          "orig1_new0": 0.026502602934216753,
+          "orig0_new1": 0.19356365357311878
+        },
+        "MR": {
+          "agree": 0.7004259346900142,
+          "orig_on": 0.5551348924636841,
+          "new_on": 0.7685754895210266,
+          "orig1_new0": 0.043066729768102226,
+          "orig0_new1": 0.2565073355418836
+        },
+        "LL": {
+          "agree": 0.3592049219119735,
+          "orig_on": 0.7269285321235657,
+          "new_on": 0.12210127711296082,
+          "orig1_new0": 0.6228111689540937,
+          "orig0_new1": 0.017983909133932798
+        },
+        "LR": {
+          "agree": 0.35541883577851396,
+          "orig_on": 0.7733080983161926,
+          "new_on": 0.15428301692008972,
+          "orig1_new0": 0.63180312352106,
+          "orig0_new1": 0.012778040700425935
+        }
+      },
+      "trans_left_top": [
+        [
+          "all -> middle",
+          570
+        ],
+        [
+          "all -> multi",
+          285
+        ],
+        [
+          "multi -> multi",
+          277
+        ],
+        [
+          "lower -> middle",
+          260
+        ],
+        [
+          "multi -> middle",
+          215
+        ],
+        [
+          "middle -> middle",
+          135
+        ],
+        [
+          "lower -> lower",
+          91
+        ],
+        [
+          "lower -> multi",
+          90
+        ],
+        [
+          "upper -> upper",
+          55
+        ],
+        [
+          "middle -> multi",
+          39
+        ],
+        [
+          "multi -> upper",
+          26
+        ],
+        [
+          "multi -> lower",
+          19
+        ]
+      ],
+      "trans_right_top": [
+        [
+          "all -> multi",
+          406
+        ],
+        [
+          "lower -> middle",
+          331
+        ],
+        [
+          "all -> middle",
+          326
+        ],
+        [
+          "multi -> multi",
+          314
+        ],
+        [
+          "multi -> middle",
+          213
+        ],
+        [
+          "lower -> multi",
+          153
+        ],
+        [
+          "lower -> lower",
+          123
+        ],
+        [
+          "middle -> middle",
+          78
+        ],
+        [
+          "all -> upper",
+          53
+        ],
+        [
+          "multi -> upper",
+          36
+        ],
+        [
+          "upper -> upper",
+          33
+        ],
+        [
+          "middle -> multi",
+          15
+        ]
+      ]
+    },
+    "lung3_vs_mass40": {
+      "tag": "lung3_vs_mass40",
+      "n": 2113,
+      "same_text": 0.09843823946994794,
+      "bit_acc": 0.6529421044328758,
+      "exact": 0.09843823946994794,
+      "laterality_agree": 0.9938476100331283,
+      "mean_bits_orig": 4.420255661010742,
+      "mean_bits_new": 2.3530526161193848,
+      "zone": {
+        "UL": {
+          "agree": 0.6190250828206342,
+          "orig_on": 0.5982016324996948,
+          "new_on": 0.21722669899463654,
+          "orig1_new0": 0.3809749171793658,
+          "orig0_new1": 0.0
+        },
+        "UR": {
+          "agree": 0.7624230951254141,
+          "orig_on": 0.5215333700180054,
+          "new_on": 0.292475163936615,
+          "orig1_new0": 0.23331755797444392,
+          "orig0_new1": 0.004259346900141978
+        },
+        "ML": {
+          "agree": 0.9200189304306673,
+          "orig_on": 0.8774254322052002,
+          "new_on": 0.7983909249305725,
+          "orig1_new0": 0.07950780880265026,
+          "orig0_new1": 0.000473260766682442
+        },
+        "MR": {
+          "agree": 0.8996687174633223,
+          "orig_on": 0.8651207089424133,
+          "new_on": 0.7685754895210266,
+          "orig1_new0": 0.09843823946994794,
+          "orig0_new1": 0.001893043066729768
+        },
+        "LL": {
+          "agree": 0.3592049219119735,
+          "orig_on": 0.7628963589668274,
+          "new_on": 0.12210127711296082,
+          "orig1_new0": 0.6407950780880265,
+          "orig0_new1": 0.0
+        },
+        "LR": {
+          "agree": 0.35731187884524374,
+          "orig_on": 0.7950780987739563,
+          "new_on": 0.15428301692008972,
+          "orig1_new0": 0.6417415996213914,
+          "orig0_new1": 0.000946521533364884
+        }
+      },
+      "trans_left_top": [
+        [
+          "all -> middle",
+          749
+        ],
+        [
+          "multi -> multi",
+          422
+        ],
+        [
+          "multi -> middle",
+          356
+        ],
+        [
+          "all -> multi",
+          277
+        ],
+        [
+          "multi -> lower",
+          99
+        ],
+        [
+          "middle -> middle",
+          88
+        ],
+        [
+          "upper -> upper",
+          42
+        ],
+        [
+          "multi -> upper",
+          38
+        ],
+        [
+          "all -> upper",
+          17
+        ],
+        [
+          "all -> lower",
+          13
+        ],
+        [
+          "lower -> lower",
+          12
+        ]
+      ],
+      "trans_right_top": [
+        [
+          "all -> middle",
+          468
+        ],
+        [
+          "multi -> multi",
+          453
+        ],
+        [
+          "all -> multi",
+          440
+        ],
+        [
+          "multi -> middle",
+          419
+        ],
+        [
+          "multi -> lower",
+          110
+        ],
+        [
+          "middle -> middle",
+          63
+        ],
+        [
+          "multi -> upper",
+          55
+        ],
+        [
+          "all -> upper",
+          51
+        ],
+        [
+          "lower -> lower",
+          28
+        ],
+        [
+          "upper -> upper",
+          23
+        ],
+        [
+          "all -> lower",
+          3
+        ]
+      ]
+    }
+  }
+}

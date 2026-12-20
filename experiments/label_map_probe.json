@@ -1,0 +1,110 @@
+{
+  "n_val_sides": 2858,
+  "n_test_sides": 4226,
+  "pca_explained": [
+    0.711,
+    0.8335,
+    0.898,
+    0.9315,
+    0.9536,
+    0.9675,
+    0.9768,
+    0.9829
+  ],
+  "val": {
+    "hard": {
+      "side_acc": 0.6784,
+      "caption_exact": 0.4773,
+      "kl_to_gt": 0.0307
+    },
+    "prof_rule_raw": {
+      "side_acc": 0.6763,
+      "caption_exact": 0.4745,
+      "kl_to_gt": 0.0304
+    },
+    "map_ln": {
+      "side_acc": 0.6459,
+      "caption_exact": 0.4318,
+      "kl_to_gt": 0.0812
+    },
+    "pca_rule_k2": {
+      "side_acc": 0.5451,
+      "caption_exact": 0.3233,
+      "kl_to_gt": 0.2209
+    },
+    "map_pca_k2": {
+      "side_acc": 0.6207,
+      "caption_exact": 0.3989,
+      "kl_to_gt": 0.1346
+    },
+    "pca_rule_k3": {
+      "side_acc": 0.5129,
+      "caption_exact": 0.2953,
+      "kl_to_gt": 0.2812
+    },
+    "map_pca_k3": {
+      "side_acc": 0.6375,
+      "caption_exact": 0.4199,
+      "kl_to_gt": 0.0563
+    },
+    "pca_rule_k4": {
+      "side_acc": 0.5735,
+      "caption_exact": 0.3576,
+      "kl_to_gt": 0.1539
+    },
+    "map_pca_k4": {
+      "side_acc": 0.6473,
+      "caption_exact": 0.4346,
+      "kl_to_gt": 0.0476
+    },
+    "pca_rule_k6": {
+      "side_acc": 0.5416,
+      "caption_exact": 0.3184,
+      "kl_to_gt": 0.1884
+    },
+    "map_pca_k6": {
+      "side_acc": 0.6536,
+      "caption_exact": 0.4409,
+      "kl_to_gt": 0.0336
+    },
+    "pca_rule_k8": {
+      "side_acc": 0.5973,
+      "caption_exact": 0.3821,
+      "kl_to_gt": 0.0781
+    },
+    "map_pca_k8": {
+      "side_acc": 0.6491,
+      "caption_exact": 0.4332,
+      "kl_to_gt": 0.0464
+    }
+  },
+  "test": {
+    "hard": {
+      "side_acc": 0.7127,
+      "caption_exact": 0.5334,
+      "kl_to_gt": 0.0195
+    },
+    "prof_rule_raw": {
+      "side_acc": 0.7127,
+      "caption_exact": 0.5338,
+      "kl_to_gt": 0.0196
+    },
+    "map_ln": {
+      "side_acc": 0.6756,
+      "caption_exact": 0.4894,
+      "kl_to_gt": 0.0553
+    },
+    "pca_rule": {
+      "side_acc": 0.6645,
+      "caption_exact": 0.469,
+      "kl_to_gt": 0.0593
+    },
+    "map_pca": {
+      "side_acc": 0.668,
+      "caption_exact": 0.4714,
+      "kl_to_gt": 0.019
+    }
+  },
+  "k_pca_rule": 8,
+  "k_map_pca": 6
+}

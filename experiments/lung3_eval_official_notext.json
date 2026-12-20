@@ -1,0 +1,16 @@
+{
+  "ckpt": "./save_model/official_notext.ckpt",
+  "config": null,
+  "test_csv": "./data/prompt_gran/test_no_text.csv",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_acc": 0.9696404337882996,
+    "test_dice": 0.8751656413078308,
+    "test_MIoU": 0.7780395746231079,
+    "test_hd95": 31.628654031916398,
+    "n_test": 2113,
+    "n_empty_gt": 0,
+    "empty_mask_acc": null
+  },
+  "neg_eval": null
+}

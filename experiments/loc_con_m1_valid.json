@@ -1,0 +1,43 @@
+{
+  "ckpt": "/root/LG_Med/outputs/runs/1219_0133_loc_con_m1_bs32/checkpoints/epoch04_dice0.8584.ckpt",
+  "results": {
+    "true": {
+      "micro": 0.8584,
+      "mean": 0.7799,
+      "gate_mean": 0.7058,
+      "cos_mean": 0.2863
+    },
+    "true_gate1": {
+      "micro": 0.8689,
+      "mean": 0.789,
+      "gate_mean": 1.0,
+      "cos_mean": 0.2863
+    },
+    "shuffle": {
+      "micro": 0.8114,
+      "mean": 0.7308,
+      "gate_mean": 0.3853,
+      "cos_mean": -0.1089
+    },
+    "shuffle_gate1": {
+      "micro": 0.7191,
+      "mean": 0.6346,
+      "gate_mean": 1.0,
+      "cos_mean": -0.1089
+    },
+    "all_left": {
+      "micro": 0.742,
+      "mean": 0.6921,
+      "gate_mean": 0.2827,
+      "cos_mean": -0.2746
+    },
+    "empty": {
+      "micro": 0.8179,
+      "mean": 0.7365,
+      "gate_mean": 0.0,
+      "cos_mean": -0.2087
+    }
+  },
+  "auroc_all": 0.7598432156846998,
+  "auroc_changed": 0.7902594996396896
+}

@@ -1,0 +1,21 @@
+{
+  "ckpt": "/root/LG_Med/outputs/runs/1219_0151_loc_con_b1_bs32/checkpoints/best.ckpt",
+  "results": {
+    "true": {
+      "micro": 0.8759,
+      "mean": 0.8065
+    },
+    "shuffle": {
+      "micro": 0.7768,
+      "mean": 0.6996
+    },
+    "all_left": {
+      "micro": 0.7937,
+      "mean": 0.6846
+    },
+    "empty": {
+      "micro": 0.8161,
+      "mean": 0.7461
+    }
+  }
+}

@@ -1,0 +1,362 @@
+[
+  {
+    "split": "train",
+    "image": "mask_covid_1109.png",
+    "mode": "whole_split",
+    "gt": 23281,
+    "overlap": 23061,
+    "recall": 0.9905502340964735,
+    "left": 13604,
+    "right": 16803
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_1383.png",
+    "mode": "whole_split",
+    "gt": 20945,
+    "overlap": 20783,
+    "recall": 0.9922654571496777,
+    "left": 9194,
+    "right": 15596
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_1517.png",
+    "mode": "whole_split",
+    "gt": 21808,
+    "overlap": 21147,
+    "recall": 0.9696900220102714,
+    "left": 9149,
+    "right": 17730
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_155.png",
+    "mode": "whole_split",
+    "gt": 19774,
+    "overlap": 19299,
+    "recall": 0.975978557702033,
+    "left": 8122,
+    "right": 15734
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_1642.png",
+    "mode": "whole_split",
+    "gt": 22162,
+    "overlap": 22121,
+    "recall": 0.9981499864633155,
+    "left": 20058,
+    "right": 11828
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_1690.png",
+    "mode": "whole_split",
+    "gt": 21560,
+    "overlap": 21230,
+    "recall": 0.9846938775510204,
+    "left": 8607,
+    "right": 17175
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_1706.png",
+    "mode": "whole_split",
+    "gt": 11134,
+    "overlap": 11126,
+    "recall": 0.9992814801508891,
+    "left": 9645,
+    "right": 13515
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_1770.png",
+    "mode": "whole_split",
+    "gt": 25072,
+    "overlap": 24955,
+    "recall": 0.9953334396936822,
+    "left": 13387,
+    "right": 20329
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_1797.png",
+    "mode": "whole_split",
+    "gt": 21426,
+    "overlap": 21077,
+    "recall": 0.9837113786987772,
+    "left": 9692,
+    "right": 18400
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_2047.png",
+    "mode": "whole_split",
+    "gt": 8764,
+    "overlap": 8722,
+    "recall": 0.9952076677316294,
+    "left": 18844,
+    "right": 15791
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_2084.png",
+    "mode": "whole_split",
+    "gt": 15338,
+    "overlap": 15232,
+    "recall": 0.9930890598513495,
+    "left": 6375,
+    "right": 15144
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_2155.png",
+    "mode": "whole_split",
+    "gt": 23911,
+    "overlap": 23706,
+    "recall": 0.9914265400861528,
+    "left": 12086,
+    "right": 18761
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_2353.png",
+    "mode": "whole_split",
+    "gt": 23789,
+    "overlap": 23737,
+    "recall": 0.9978141157677919,
+    "left": 9346,
+    "right": 19224
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_2693.png",
+    "mode": "whole_split",
+    "gt": 9409,
+    "overlap": 9388,
+    "recall": 0.9977680943777234,
+    "left": 17893,
+    "right": 7478
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_2739.png",
+    "mode": "whole_split",
+    "gt": 20572,
+    "overlap": 20379,
+    "recall": 0.9906183161578845,
+    "left": 16055,
+    "right": 14381
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_2783.png",
+    "mode": "whole_split",
+    "gt": 21746,
+    "overlap": 21587,
+    "recall": 0.992688310493884,
+    "left": 11615,
+    "right": 18862
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_2848.png",
+    "mode": "whole_split",
+    "gt": 6671,
+    "overlap": 6576,
+    "recall": 0.9857592564832859,
+    "left": 13020,
+    "right": 19335
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_3023.png",
+    "mode": "whole_split",
+    "gt": 9782,
+    "overlap": 9458,
+    "recall": 0.9668779390717644,
+    "left": 17810,
+    "right": 9018
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_3197.png",
+    "mode": "whole_split",
+    "gt": 18762,
+    "overlap": 18518,
+    "recall": 0.9869949898731478,
+    "left": 8059,
+    "right": 13846
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_3225.png",
+    "mode": "whole_split",
+    "gt": 10131,
+    "overlap": 9633,
+    "recall": 0.9508439443292863,
+    "left": 19115,
+    "right": 9909
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_3227.png",
+    "mode": "whole_split",
+    "gt": 24823,
+    "overlap": 24768,
+    "recall": 0.9977843129355839,
+    "left": 12025,
+    "right": 18162
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_3443.png",
+    "mode": "whole_split",
+    "gt": 21062,
+    "overlap": 20734,
+    "recall": 0.9844269300161428,
+    "left": 17613,
+    "right": 18012
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_3446.png",
+    "mode": "whole_split",
+    "gt": 19245,
+    "overlap": 18871,
+    "recall": 0.9805663808781502,
+    "left": 19766,
+    "right": 7834
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_3550.png",
+    "mode": "whole_split",
+    "gt": 19372,
+    "overlap": 19237,
+    "recall": 0.9930311790212678,
+    "left": 7783,
+    "right": 16636
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_3570.png",
+    "mode": "whole_split",
+    "gt": 14958,
+    "overlap": 14906,
+    "recall": 0.996523599411686,
+    "left": 8510,
+    "right": 18376
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_3833.png",
+    "mode": "whole_split",
+    "gt": 4102,
+    "overlap": 4073,
+    "recall": 0.9929302779132131,
+    "left": 9777,
+    "right": 17402
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_391.png",
+    "mode": "whole_split",
+    "gt": 11061,
+    "overlap": 11023,
+    "recall": 0.9965645059217069,
+    "left": 7421,
+    "right": 11680
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_4010.png",
+    "mode": "whole_split",
+    "gt": 25716,
+    "overlap": 25688,
+    "recall": 0.9989111836988646,
+    "left": 12811,
+    "right": 20046
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_4559.png",
+    "mode": "whole_split",
+    "gt": 25868,
+    "overlap": 25770,
+    "recall": 0.9962115354878615,
+    "left": 21786,
+    "right": 10976
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_659.png",
+    "mode": "whole_split",
+    "gt": 21899,
+    "overlap": 21514,
+    "recall": 0.9824192885519887,
+    "left": 11266,
+    "right": 18537
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_891.png",
+    "mode": "whole_split",
+    "gt": 16778,
+    "overlap": 16735,
+    "recall": 0.9974371200381452,
+    "left": 9351,
+    "right": 14040
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_898.png",
+    "mode": "whole_split",
+    "gt": 25162,
+    "overlap": 25021,
+    "recall": 0.9943963118988952,
+    "left": 14387,
+    "right": 20722
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_899.png",
+    "mode": "whole_split",
+    "gt": 23616,
+    "overlap": 23465,
+    "recall": 0.9936060298102981,
+    "left": 20757,
+    "right": 9007
+  },
+  {
+    "split": "train",
+    "image": "mask_covid_923.png",
+    "mode": "whole_split",
+    "gt": 25570,
+    "overlap": 25378,
+    "recall": 0.9924912006257333,
+    "left": 18868,
+    "right": 19176
+  },
+  {
+    "split": "train",
+    "image": "mask_sub-S10691_ses-E18522_run-1_bp-chest_vp-ap_dx.png",
+    "mode": "raw",
+    "gt": 390,
+    "overlap": 390,
+    "recall": 1.0,
+    "left": 8817,
+    "right": 8572
+  },
+  {
+    "split": "test",
+    "image": "mask_sub-S09377_ses-E20007_run-1_bp-chest_vp-ap_cr.png",
+    "mode": "raw",
+    "gt": 10244,
+    "overlap": 9973,
+    "recall": 0.973545490042952,
+    "left": 16402,
+    "right": 10421
+  }
+]

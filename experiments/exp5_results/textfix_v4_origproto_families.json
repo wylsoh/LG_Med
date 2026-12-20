@@ -1,0 +1,33 @@
+{
+  "ckpt": "./save_model/exp5_textfix_v4_best.ckpt",
+  "config": "./config/eval_official_loc_protocol.yaml",
+  "overall": {
+    "acc": 0.9668040871620178,
+    "dice": 0.8444559574127197,
+    "jaccard": 0.7307863831520081,
+    "hd95": 31.645939006848227,
+    "n": 2113,
+    "primary_family": "location",
+    "primary": {
+      "n": 2113,
+      "acc": 0.9668040871620178,
+      "dice": 0.8444559574127197,
+      "jaccard": 0.7307863831520081,
+      "hd95": 31.645939006848227,
+      "empty_gt": 0,
+      "empty_mask_acc": null
+    }
+  },
+  "by_family": {
+    "location": {
+      "n": 2113,
+      "acc": 0.9668040871620178,
+      "dice": 0.8444559574127197,
+      "jaccard": 0.7307863831520081,
+      "hd95": 31.645939006848227,
+      "empty_gt": 0,
+      "empty_mask_acc": null
+    }
+  },
+  "neg_eval": null
+}

@@ -1,0 +1,90 @@
+{
+  "best_val_auroc_changed": 0.8198,
+  "operating_points": {
+    "q05_conservative": {
+      "tau": -0.2589,
+      "scale": 10.0,
+      "true": {
+        "micro": 0.8715,
+        "mean": 0.8023,
+        "gate_mean": 0.9392,
+        "cos_mean": 0.4493
+      },
+      "shuffle": {
+        "micro": 0.8073,
+        "mean": 0.7298,
+        "gate_mean": 0.6837,
+        "cos_mean": 0.0043
+      },
+      "all_left": {
+        "micro": 0.8172,
+        "mean": 0.73,
+        "gate_mean": 0.666,
+        "cos_mean": -0.1138
+      },
+      "empty": {
+        "micro": 0.8161,
+        "mean": 0.7461,
+        "gate_mean": 0.0,
+        "cos_mean": 0.043
+      }
+    },
+    "q10_balanced": {
+      "tau": -0.0935,
+      "scale": 10.0,
+      "true": {
+        "micro": 0.8681,
+        "mean": 0.7976,
+        "gate_mean": 0.8806,
+        "cos_mean": 0.4493
+      },
+      "shuffle": {
+        "micro": 0.8142,
+        "mean": 0.7381,
+        "gate_mean": 0.5194,
+        "cos_mean": 0.0043
+      },
+      "all_left": {
+        "micro": 0.8233,
+        "mean": 0.7427,
+        "gate_mean": 0.5006,
+        "cos_mean": -0.1138
+      },
+      "empty": {
+        "micro": 0.8161,
+        "mean": 0.7461,
+        "gate_mean": 0.0,
+        "cos_mean": 0.043
+      }
+    },
+    "youden": {
+      "tau": 0.12,
+      "scale": 10.0,
+      "true": {
+        "micro": 0.8627,
+        "mean": 0.7896,
+        "gate_mean": 0.7698,
+        "cos_mean": 0.4493
+      },
+      "shuffle": {
+        "micro": 0.8177,
+        "mean": 0.7425,
+        "gate_mean": 0.3513,
+        "cos_mean": 0.0043
+      },
+      "all_left": {
+        "micro": 0.8237,
+        "mean": 0.7491,
+        "gate_mean": 0.2524,
+        "cos_mean": -0.1138
+      },
+      "empty": {
+        "micro": 0.8161,
+        "mean": 0.7461,
+        "gate_mean": 0.0,
+        "cos_mean": 0.043
+      }
+    }
+  },
+  "ckpt": "/root/LG_Med/outputs/runs/1219_loc_con_m2/checkpoints/best.ckpt"
+}

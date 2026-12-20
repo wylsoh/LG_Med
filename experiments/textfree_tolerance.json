@@ -1,0 +1,30 @@
+{
+  "k0": {
+    "micro_dice": 0.87467,
+    "mean_dice": 0.80588
+  },
+  "k1": {
+    "micro_dice": 0.80161,
+    "mean_dice": 0.72053
+  },
+  "k2": {
+    "micro_dice": 0.77572,
+    "mean_dice": 0.69067
+  },
+  "k3": {
+    "micro_dice": 0.74781,
+    "mean_dice": 0.67745
+  },
+  "k4": {
+    "micro_dice": 0.72229,
+    "mean_dice": 0.66171
+  },
+  "k5": {
+    "micro_dice": 0.64079,
+    "mean_dice": 0.60994
+  },
+  "k6": {
+    "micro_dice": 0.72668,
+    "mean_dice": 0.66024
+  }
+}

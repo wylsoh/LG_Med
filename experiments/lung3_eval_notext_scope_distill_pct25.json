@@ -1,0 +1,16 @@
+{
+  "ckpt": "./outputs/runs/1220_1634_notext_scope_distill_pct25_bs32/checkpoints/best.ckpt",
+  "config": null,
+  "test_csv": "./data/prompt_gran/test_no_text.csv",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_acc": 0.9672287106513977,
+    "test_dice": 0.8665176033973694,
+    "test_MIoU": 0.7644737958908081,
+    "test_hd95": 33.21084245868641,
+    "n_test": 2113,
+    "n_empty_gt": 0,
+    "empty_mask_acc": null
+  },
+  "neg_eval": null
+}

@@ -1,0 +1,153 @@
+{
+  "n": 2113,
+  "cut": 0.5,
+  "floor": 0.35,
+  "prior_coverage": {
+    "k2_hard": {
+      "mean_dice": 0.4924590983231045,
+      "mean_recall": 0.8713835599916261
+    },
+    "k2_soft": {
+      "mean_dice": 0.49380116453982625,
+      "mean_recall": 0.8694338801756423
+    },
+    "cap_bound_hard": {
+      "mean_dice": 0.5089741037457997,
+      "mean_recall": 0.8833172020889504
+    },
+    "cap_bound_soft": {
+      "mean_dice": 0.5102678625260086,
+      "mean_recall": 0.8812189721026858
+    },
+    "notext_bound": {
+      "mean_dice": 0.573241643810815,
+      "mean_recall": 0.9182009388570298
+    },
+    "loc_bound": {
+      "mean_dice": 0.5986568626882883,
+      "mean_recall": 0.9389483941552259
+    },
+    "gt_bound": {
+      "mean_dice": 0.6298217395623964,
+      "mean_recall": 0.9819480147625848
+    }
+  },
+  "runs": {
+    "official_notext": {
+      "base": {
+        "micro_dice": 0.8751657350881276,
+        "mean_dice": 0.7976975298873752,
+        "mean_iou": 0.7033468769633727,
+        "n": 2113
+      },
+      "gated": {
+        "k2_soft_hard": {
+          "micro_dice": 0.8710680919001779,
+          "mean_dice": 0.7798788864080175,
+          "mean_iou": 0.6819347170512636,
+          "n": 2113
+        },
+        "k2_soft_soft": {
+          "micro_dice": 0.8753057040693687,
+          "mean_dice": 0.7890478639266277,
+          "mean_iou": 0.6928253312906383,
+          "n": 2113
+        },
+        "cap_bound_soft_hard": {
+          "micro_dice": 0.8741778005909743,
+          "mean_dice": 0.782966678311789,
+          "mean_iou": 0.6868777429588151,
+          "n": 2113
+        },
+        "cap_bound_soft_soft": {
+          "micro_dice": 0.8778585372134022,
+          "mean_dice": 0.7918299236744838,
+          "mean_iou": 0.6968389771592617,
+          "n": 2113
+        },
+        "notext_bound_hard": {
+          "micro_dice": 0.8716215041284742,
+          "mean_dice": 0.7944094138424553,
+          "mean_iou": 0.6989129377247645,
+          "n": 2113
+        },
+        "notext_bound_soft": {
+          "micro_dice": 0.8716215041284742,
+          "mean_dice": 0.7944094138424553,
+          "mean_iou": 0.6989129377247645,
+          "n": 2113
+        },
+        "gt_bound_hard": {
+          "micro_dice": 0.9028715096812543,
+          "mean_dice": 0.842551419898349,
+          "mean_iou": 0.7561580713073491,
+          "n": 2113
+        },
+        "gt_bound_soft": {
+          "micro_dice": 0.9028715096812543,
+          "mean_dice": 0.842551419898349,
+          "mean_iou": 0.7561580713073491,
+          "n": 2113
+        }
+      }
+    },
+    "official_loc": {
+      "base": {
+        "micro_dice": 0.9101003231899677,
+        "mean_dice": 0.8422661793547495,
+        "mean_iou": 0.7571510792536069,
+        "n": 2113
+      },
+      "gated": {
+        "k2_soft_hard": {
+          "micro_dice": 0.8876882593544856,
+          "mean_dice": 0.8007620973608813,
+          "mean_iou": 0.7066804104017794,
+          "n": 2113
+        },
+        "k2_soft_soft": {
+          "micro_dice": 0.8918868264220919,
+          "mean_dice": 0.8098492909162371,
+          "mean_iou": 0.717569799653813,
+          "n": 2113
+        },
+        "cap_bound_soft_hard": {
+          "micro_dice": 0.890821027527729,
+          "mean_dice": 0.8020435303430381,
+          "mean_iou": 0.71013407139948,
+          "n": 2113
+        },
+        "cap_bound_soft_soft": {
+          "micro_dice": 0.894632048736004,
+          "mean_dice": 0.8114809214394209,
+          "mean_iou": 0.720707989706047,
+          "n": 2113
+        },
+        "loc_bound_hard": {
+          "micro_dice": 0.9054366497550439,
+          "mean_dice": 0.8380134410609384,
+          "mean_iou": 0.7512331458215109,
+          "n": 2113
+        },
+        "loc_bound_soft": {
+          "micro_dice": 0.9054366497550439,
+          "mean_dice": 0.8380134410609384,
+          "mean_iou": 0.7512331458215109,
+          "n": 2113
+        },
+        "gt_bound_hard": {
+          "micro_dice": 0.9174108848289185,
+          "mean_dice": 0.8582450788407584,
+          "mean_iou": 0.7755678188410918,
+          "n": 2113
+        },
+        "gt_bound_soft": {
+          "micro_dice": 0.9174108848289185,
+          "mean_dice": 0.8582450788407584,
+          "mean_iou": 0.7755678188410918,
+          "n": 2113
+        }
+      }
+    }
+  }
+}

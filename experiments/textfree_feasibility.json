@@ -1,0 +1,37 @@
+{
+  "P1_full": {
+    "micro_dice": 0.88011,
+    "mean_dice": 0.80988,
+    "n": 1429
+  },
+  "P1_location": {
+    "micro_dice": 0.75145,
+    "mean_dice": 0.68085,
+    "n": 1429
+  },
+  "P1_nature_quantity": {
+    "micro_dice": 0.76543,
+    "mean_dice": 0.68252,
+    "n": 1429
+  },
+  "P1_no_text": {
+    "micro_dice": 0.77591,
+    "mean_dice": 0.72141,
+    "n": 1429
+  },
+  "P2_oracle_gt_mask_tr0": {
+    "micro_dice": 0.75839,
+    "mean_dice": 0.67406,
+    "n": 1429
+  },
+  "P2_oracle_gt_mask_tr1": {
+    "micro_dice": 0.75742,
+    "mean_dice": 0.66982,
+    "n": 1429
+  },
+  "P3_self_from_pred": {
+    "micro_dice": 0.76204,
+    "mean_dice": 0.68385,
+    "n": 1429
+  }
+}

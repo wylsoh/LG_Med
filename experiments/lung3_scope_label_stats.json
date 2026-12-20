@@ -1,0 +1,167 @@
+{
+  "train": {
+    "n": 7145,
+    "n_lateral_kept": 41,
+    "uniq_caption": 66,
+    "empty_or_none": 0,
+    "left": {
+      "all": 2106,
+      "none": 769,
+      "midlower": 1838,
+      "upper_midlower": 1290,
+      "middle": 383,
+      "upper_middle": 600,
+      "upper": 92,
+      "lower": 62,
+      "upper_lower": 5
+    },
+    "right": {
+      "upper_midlower": 1707,
+      "all": 1227,
+      "midlower": 2771,
+      "none": 717,
+      "upper_middle": 312,
+      "middle": 262,
+      "upper": 58,
+      "lower": 86,
+      "upper_lower": 5
+    },
+    "pair_top": [
+      [
+        "midlower|midlower",
+        1131
+      ],
+      [
+        "all|all",
+        1054
+      ],
+      [
+        "all|upper_midlower",
+        740
+      ],
+      [
+        "none|midlower",
+        547
+      ],
+      [
+        "upper_midlower|midlower",
+        490
+      ],
+      [
+        "upper_midlower|upper_midlower",
+        475
+      ],
+      [
+        "midlower|none",
+        368
+      ],
+      [
+        "upper_middle|upper_midlower",
+        206
+      ],
+      [
+        "all|midlower",
+        197
+      ],
+      [
+        "middle|midlower",
+        182
+      ]
+    ],
+    "caption_top": {
+      "middle lower left lung and middle lower right lung.": 1131,
+      "all left lung and all right lung.": 1054,
+      "all left lung and upper middle lower right lung.": 740,
+      "middle lower right lung.": 547,
+      "upper middle lower left lung and middle lower right lung.": 490,
+      "upper middle lower left lung and upper middle lower right lung.": 475,
+      "middle lower left lung.": 368,
+      "upper middle left lung and upper middle lower right lung.": 206,
+      "all left lung and middle lower right lung.": 197,
+      "middle left lung and middle lower right lung.": 182
+    },
+    "dst": "/root/LG_Med/data/prompt_gran/train_location_lung3_scope.csv"
+  },
+  "test": {
+    "n": 2113,
+    "n_lateral_kept": 0,
+    "uniq_caption": 57,
+    "empty_or_none": 0,
+    "left": {
+      "all": 770,
+      "midlower": 544,
+      "upper_middle": 139,
+      "none": 204,
+      "upper_midlower": 314,
+      "upper": 42,
+      "middle": 88,
+      "lower": 12
+    },
+    "right": {
+      "all": 463,
+      "upper_midlower": 499,
+      "midlower": 688,
+      "upper": 23,
+      "none": 232,
+      "upper_middle": 115,
+      "lower": 28,
+      "middle": 63,
+      "upper_lower": 2
+    },
+    "pair_top": [
+      [
+        "all|all",
+        400
+      ],
+      [
+        "midlower|midlower",
+        310
+      ],
+      [
+        "all|upper_midlower",
+        254
+      ],
+      [
+        "none|midlower",
+        141
+      ],
+      [
+        "midlower|none",
+        114
+      ],
+      [
+        "upper_midlower|midlower",
+        108
+      ],
+      [
+        "upper_midlower|upper_midlower",
+        96
+      ],
+      [
+        "midlower|upper_midlower",
+        64
+      ],
+      [
+        "all|midlower",
+        56
+      ],
+      [
+        "upper_middle|upper_midlower",
+        42
+      ]
+    ],
+    "caption_top": {
+      "all left lung and all right lung.": 400,
+      "middle lower left lung and middle lower right lung.": 310,
+      "all left lung and upper middle lower right lung.": 254,
+      "middle lower right lung.": 141,
+      "middle lower left lung.": 114,
+      "upper middle lower left lung and middle lower right lung.": 108,
+      "upper middle lower left lung and upper middle lower right lung.": 96,
+      "middle lower left lung and upper middle lower right lung.": 64,
+      "all left lung and middle lower right lung.": 56,
+      "upper middle left lung and upper middle lower right lung.": 42
+    },
+    "dst": "/root/LG_Med/data/prompt_gran/test_location_lung3_scope.csv"
+  }
+}

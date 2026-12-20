@@ -1,0 +1,27 @@
+{
+  "A_original": {
+    "micro_dice": 0.88011,
+    "mean_dice": 0.80988,
+    "n": 1429
+  },
+  "B_shuffled_location": {
+    "micro_dice": 0.68201,
+    "mean_dice": 0.61285,
+    "n": 1429
+  },
+  "C_constant_location": {
+    "micro_dice": 0.61255,
+    "mean_dice": 0.512,
+    "n": 1429
+  },
+  "D_no_location_clause": {
+    "micro_dice": 0.76559,
+    "mean_dice": 0.68234,
+    "n": 1429
+  },
+  "E_generic_prefix": {
+    "micro_dice": 0.87839,
+    "mean_dice": 0.80894,
+    "n": 1429
+  }
+}

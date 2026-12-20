@@ -1,0 +1,31 @@
+{
+  "ckpt": "/root/LG_Med/outputs/runs/1219_0120_loc_con_gate_pilot_bs32/checkpoints/epoch00_dice0.8608.ckpt",
+  "results": {
+    "true": {
+      "micro": 0.8608,
+      "mean": 0.7872,
+      "gate_mean": 0.768,
+      "cos_mean": 0.1006
+    },
+    "shuffle": {
+      "micro": 0.8227,
+      "mean": 0.7439,
+      "gate_mean": 0.4922,
+      "cos_mean": -0.1973
+    },
+    "all_left": {
+      "micro": 0.816,
+      "mean": 0.7379,
+      "gate_mean": 0.4431,
+      "cos_mean": -0.2564
+    },
+    "empty": {
+      "micro": 0.8273,
+      "mean": 0.7491,
+      "gate_mean": 0.0,
+      "cos_mean": -0.1314
+    }
+  },
+  "auroc_all": 0.7817634415763445,
+  "auroc_changed": 0.8133023932693653
+}

@@ -1,0 +1,17 @@
+{
+  "tag": "textfix_v4_gran",
+  "ckpt": "/root/LG_Med/outputs/runs/1210_2159_exp5_textfix_v4_gran_bs32/checkpoints/epoch03_dice0.8469.ckpt",
+  "n": 400,
+  "dice_ok_mean": 0.014593719979258478,
+  "dice_bad_mean": 4.2481507380951594e-10,
+  "delta_dice_ok_minus_bad": 0.014593719554443404,
+  "mask_iou_ok_bad_mean": 0.9025000028214011,
+  "bad_empty_rate": 1.0,
+  "readme": {
+    "dice_ok": "Dice(true location text, GT) \u2014 higher better",
+    "dice_bad": "Dice(corrupted location text, GT) \u2014 should DROP if model listens",
+    "delta": "ok - bad \u2014 larger = more location control",
+    "mask_iou_ok_bad": "IoU between ok/bad masks \u2014 LOWER = more spatial change when loc flips",
+    "bad_empty_rate": "fraction of flipped-loc preds that are nearly empty"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "ckpt": "./save_model/official_loc.ckpt",
+  "config": null,
+  "test_csv": "./data/prompt_gran/test_location.csv",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_acc": 0.9785585403442383,
+    "test_dice": 0.9101002216339111,
+    "test_MIoU": 0.8350312113761902,
+    "test_hd95": 16.31689998402169,
+    "n_test": 2113,
+    "n_empty_gt": 0,
+    "empty_mask_acc": null
+  },
+  "neg_eval": null
+}

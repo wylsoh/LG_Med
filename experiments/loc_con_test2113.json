@@ -1,0 +1,117 @@
+{
+  "split": "test",
+  "n": 2113,
+  "csv": "./data/prompt_gran/test_location.csv",
+  "note": "ckpts and M2 taus locked on valid; test evaluated once",
+  "results": {
+    "official_notext": {
+      "empty": {
+        "micro": 0.87517,
+        "mean": 0.7977,
+        "n": 2113
+      }
+    },
+    "official_loc": {
+      "true": {
+        "micro": 0.9101,
+        "mean": 0.84227,
+        "n": 2113
+      },
+      "shuffle": {
+        "micro": 0.74027,
+        "mean": 0.66713,
+        "n": 2113
+      },
+      "all_left": {
+        "micro": 0.71806,
+        "mean": 0.6226,
+        "n": 2113
+      },
+      "empty": {
+        "micro": 0.71873,
+        "mean": 0.68219,
+        "n": 2113
+      }
+    },
+    "B1": {
+      "true": {
+        "micro": 0.90616,
+        "mean": 0.83652,
+        "n": 2113,
+        "gate_mean": 1.0
+      },
+      "shuffle": {
+        "micro": 0.82643,
+        "mean": 0.74722,
+        "n": 2113,
+        "gate_mean": 1.0
+      },
+      "all_left": {
+        "micro": 0.85192,
+        "mean": 0.74974,
+        "n": 2113,
+        "gate_mean": 1.0
+      },
+      "empty": {
+        "micro": 0.86127,
+        "mean": 0.78533,
+        "n": 2113,
+        "gate_mean": 0.0
+      }
+    },
+    "M2_q05": {
+      "tau": -0.2589,
+      "true": {
+        "micro": 0.90383,
+        "mean": 0.83317,
+        "n": 2113,
+        "gate_mean": 0.9492
+      },
+      "shuffle": {
+        "micro": 0.85397,
+        "mean": 0.77349,
+        "n": 2113,
+        "gate_mean": 0.6899
+      },
+      "all_left": {
+        "micro": 0.86542,
+        "mean": 0.77595,
+        "n": 2113,
+        "gate_mean": 0.7186
+      },
+      "empty": {
+        "micro": 0.86127,
+        "mean": 0.78533,
+        "n": 2113,
+        "gate_mean": 0.0
+      }
+    },
+    "M2_q10": {
+      "tau": -0.0935,
+      "true": {
+        "micro": 0.90166,
+        "mean": 0.82972,
+        "n": 2113,
+        "gate_mean": 0.8989
+      },
+      "shuffle": {
+        "micro": 0.8602,
+        "mean": 0.78045,
+        "n": 2113,
+        "gate_mean": 0.531
+      },
+      "all_left": {
+        "micro": 0.87012,
+        "mean": 0.78631,
+        "n": 2113,
+        "gate_mean": 0.5249
+      },
+      "empty": {
+        "micro": 0.86127,
+        "mean": 0.78533,
+        "n": 2113,
+        "gate_mean": 0.0
+      }
+    }
+  }
+}

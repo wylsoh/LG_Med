@@ -1,0 +1,180 @@
+{
+  "caption_centroid_overlap": {
+    "left": 0.6461163769849151,
+    "right": 0.7372032217072123
+  },
+  "sweep": [
+    {
+      "rule": "img",
+      "cut": 0.5,
+      "bit_acc": 0.8533240027991602,
+      "mid_lower_bit_acc": 0.8145906228131561
+    },
+    {
+      "rule": "img",
+      "cut": 0.55,
+      "bit_acc": 0.8197340797760672,
+      "mid_lower_bit_acc": 0.7642057382785165
+    },
+    {
+      "rule": "img",
+      "cut": 0.6,
+      "bit_acc": 0.7788896664334033,
+      "mid_lower_bit_acc": 0.7029391182645206
+    },
+    {
+      "rule": "img",
+      "cut": 0.65,
+      "bit_acc": 0.7329834383018428,
+      "mid_lower_bit_acc": 0.6340797760671798
+    },
+    {
+      "rule": "img",
+      "cut": 0.667,
+      "bit_acc": 0.7162351294611616,
+      "mid_lower_bit_acc": 0.6089573128061582
+    },
+    {
+      "rule": "img",
+      "cut": 0.7,
+      "bit_acc": 0.6886167483088407,
+      "mid_lower_bit_acc": 0.5675297410776767
+    },
+    {
+      "rule": "img",
+      "cut": 0.75,
+      "bit_acc": 0.648308840681129,
+      "mid_lower_bit_acc": 0.5070678796361092
+    },
+    {
+      "rule": "img",
+      "cut": 0.8,
+      "bit_acc": 0.6209703755540005,
+      "mid_lower_bit_acc": 0.4660601819454164
+    },
+    {
+      "rule": "img",
+      "cut": 0.85,
+      "bit_acc": 0.6001399580125962,
+      "mid_lower_bit_acc": 0.43481455563331
+    },
+    {
+      "rule": "lung",
+      "cut": 0.5,
+      "bit_acc": 0.840681128994635,
+      "mid_lower_bit_acc": 0.8135409377186844
+    },
+    {
+      "rule": "lung",
+      "cut": 0.55,
+      "bit_acc": 0.8246092838815022,
+      "mid_lower_bit_acc": 0.7894331700489853
+    },
+    {
+      "rule": "lung",
+      "cut": 0.6,
+      "bit_acc": 0.8113365990202939,
+      "mid_lower_bit_acc": 0.7695241427571728
+    },
+    {
+      "rule": "lung",
+      "cut": 0.65,
+      "bit_acc": 0.7974341031024026,
+      "mid_lower_bit_acc": 0.7486703988803359
+    },
+    {
+      "rule": "lung",
+      "cut": 0.667,
+      "bit_acc": 0.7908327501749475,
+      "mid_lower_bit_acc": 0.7387683694891533
+    },
+    {
+      "rule": "lung",
+      "cut": 0.7,
+      "bit_acc": 0.7749941684161418,
+      "mid_lower_bit_acc": 0.7150104968509448
+    },
+    {
+      "rule": "lung",
+      "cut": 0.75,
+      "bit_acc": 0.7351061348262188,
+      "mid_lower_bit_acc": 0.6551784464660602
+    },
+    {
+      "rule": "lung",
+      "cut": 0.8,
+      "bit_acc": 0.6806158152554234,
+      "mid_lower_bit_acc": 0.5734429671098671
+    },
+    {
+      "rule": "lung",
+      "cut": 0.85,
+      "bit_acc": 0.6277350128294845,
+      "mid_lower_bit_acc": 0.4941217634709587
+    }
+  ],
+  "best": {
+    "img": {
+      "rule": "img",
+      "cut": 0.5,
+      "bit_acc": 0.8533240027991602,
+      "mid_lower_bit_acc": 0.8145906228131561
+    },
+    "lung": {
+      "rule": "lung",
+      "cut": 0.5,
+      "bit_acc": 0.840681128994635,
+      "mid_lower_bit_acc": 0.8135409377186844
+    }
+  },
+  "rewritten_mask_label_overlap": {
+    "img_default": {
+      "left": {
+        "n_middle": 1320,
+        "n_lower": 163,
+        "overlap": 0.006134969325153365,
+        "med_middle": 0.5237468467266665,
+        "med_lower": 0.760829207920792
+      },
+      "right": {
+        "n_middle": 1732,
+        "n_lower": 183,
+        "overlap": 0.00777394969648784,
+        "med_middle": 0.5259710249244869,
+        "med_lower": 0.7503757072135785
+      }
+    },
+    "img_best": {
+      "left": {
+        "n_middle": 209,
+        "n_lower": 1119,
+        "overlap": 0.005678344044366342,
+        "med_middle": 0.43785440708316753,
+        "med_lower": 0.6574031166479869
+      },
+      "right": {
+        "n_middle": 238,
+        "n_lower": 1420,
+        "overlap": 0.016901408450704244,
+        "med_middle": 0.452878554675562,
+        "med_lower": 0.645622153924361
+      }
+    },
+    "lung_best": {
+      "left": {
+        "n_middle": 25,
+        "n_lower": 681,
+        "overlap": 0.12516886930983828,
+        "med_middle": 0.4430159684065934,
+        "med_lower": 0.6368236881747427
+      },
+      "right": {
+        "n_middle": 14,
+        "n_lower": 1100,
+        "overlap": 0.24272727272727296,
+        "med_middle": 0.4601424054700903,
+        "med_lower": 0.6046968603786786
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "ckpt": "./save_model/official_loc.ckpt",
+  "config": "./config/training_exp5_textfix_v4.yaml",
+  "overall": {
+    "acc": 0.96663898229599,
+    "dice": 0.8567501306533813,
+    "jaccard": 0.7493987679481506,
+    "hd95": 36.08887559984653,
+    "n": 2113,
+    "primary_family": "location",
+    "primary": {
+      "n": 2113,
+      "acc": 0.96663898229599,
+      "dice": 0.8567501306533813,
+      "jaccard": 0.7493987679481506,
+      "hd95": 36.08887559984653,
+      "empty_gt": 0,
+      "empty_mask_acc": null
+    }
+  },
+  "by_family": {
+    "location": {
+      "n": 2113,
+      "acc": 0.96663898229599,
+      "dice": 0.8567501306533813,
+      "jaccard": 0.7493987679481506,
+      "hd95": 36.08887559984653,
+      "empty_gt": 0,
+      "empty_mask_acc": null
+    }
+  },
+  "neg_eval": {
+    "n": 200,
+    "empty_mask_acc": 0.0,
+    "pred_fg_ratio_mean": 0.08640584945213049,
+    "pred_fg_ratio_p95": 0.1796326950192451,
+    "note": "NegEval on train images + negative text + empty-GT criterion; NOT official test"
+  }
+}

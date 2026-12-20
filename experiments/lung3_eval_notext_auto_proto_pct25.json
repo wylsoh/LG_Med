@@ -1,0 +1,16 @@
+{
+  "ckpt": "./outputs/runs/1220_1542_notext_auto_proto_pct25_bs32/checkpoints/best.ckpt",
+  "config": null,
+  "test_csv": "./data/prompt_gran/test_no_text.csv",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_acc": 0.9670956134796143,
+    "test_dice": 0.8634287714958191,
+    "test_MIoU": 0.7596784830093384,
+    "test_hd95": 34.28121762380974,
+    "n_test": 2113,
+    "n_empty_gt": 0,
+    "empty_mask_acc": null
+  },
+  "neg_eval": null
+}

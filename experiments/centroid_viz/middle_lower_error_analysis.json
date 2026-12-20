@@ -1,0 +1,158 @@
+{
+  "n": 7145,
+  "overlap_band": [
+    0.45,
+    0.7
+  ],
+  "methods": {
+    "img": {
+      "bit_acc": 0.7162351294611616,
+      "exact": 0.22491252624212738,
+      "merged_bit_acc": 0.9534989503149055,
+      "error_share": {
+        "total_bit_errors": 12165,
+        "by_zone": {
+          "upper": {
+            "errors": 989,
+            "share": 0.08129880805589806
+          },
+          "middle": {
+            "errors": 5378,
+            "share": 0.4420879572544184
+          },
+          "lower": {
+            "errors": 5798,
+            "share": 0.47661323468968353
+          }
+        }
+      },
+      "strata": {
+        "overlap": {
+          "n_sides": 6698,
+          "middle_bit_err": 0.6728874290833085,
+          "lower_bit_err": 0.42699313227829205,
+          "lower_only_as_middle": 2322,
+          "n_lower_only": 4564,
+          "lower_only_as_middle_rate": 0.5087642418930762
+        },
+        "outside": {
+          "n_sides": 6064,
+          "middle_bit_err": 0.13753298153034302,
+          "lower_bit_err": 0.475098944591029,
+          "lower_only_as_middle": 432,
+          "n_lower_only": 889,
+          "lower_only_as_middle_rate": 0.4859392575928009
+        }
+      }
+    },
+    "lung": {
+      "bit_acc": 0.7908327501749475,
+      "exact": 0.3216235129461162,
+      "merged_bit_acc": 0.9350944716585025,
+      "error_share": {
+        "total_bit_errors": 8967,
+        "by_zone": {
+          "upper": {
+            "errors": 1501,
+            "share": 0.16739154678264748
+          },
+          "middle": {
+            "errors": 5638,
+            "share": 0.6287498605999777
+          },
+          "lower": {
+            "errors": 1828,
+            "share": 0.20385859261737482
+          }
+        }
+      },
+      "strata": {
+        "overlap": {
+          "n_sides": 6698,
+          "middle_bit_err": 0.6922962078232309,
+          "lower_bit_err": 0.13705583756345177,
+          "lower_only_as_middle": 488,
+          "n_lower_only": 4564,
+          "lower_only_as_middle_rate": 0.10692375109553023
+        },
+        "outside": {
+          "n_sides": 6064,
+          "middle_bit_err": 0.15204485488126648,
+          "lower_bit_err": 0.13439973614775724,
+          "lower_only_as_middle": 187,
+          "n_lower_only": 889,
+          "lower_only_as_middle_rate": 0.21034870641169853
+        }
+      }
+    },
+    "cxas": {
+      "bit_acc": 0.796850944716585,
+      "exact": 0.3325402379286214,
+      "merged_bit_acc": 0.9319104268719384,
+      "error_share": {
+        "total_bit_errors": 8709,
+        "by_zone": {
+          "upper": {
+            "errors": 1587,
+            "share": 0.18222528418877024
+          },
+          "middle": {
+            "errors": 5668,
+            "share": 0.6508209897806867
+          },
+          "lower": {
+            "errors": 1454,
+            "share": 0.16695372603054312
+          }
+        }
+      }
+    }
+  },
+  "priors": {
+    "hard": {
+      "dice": 0.4129389251122971,
+      "precision": 0.313789704396488,
+      "recall": 0.6614088011927529,
+      "area": 0.2391454382881564
+    },
+    "soft": {
+      "dice": 0.43144646488131,
+      "precision": 0.3230914859289225,
+      "recall": 0.7230649981419445,
+      "area": 0.25000232073235173
+    },
+    "bound": {
+      "dice": 0.5726081254820721,
+      "precision": 0.42517342136031044,
+      "recall": 0.9750477068052322,
+      "area": 0.24132250559207238
+    }
+  },
+  "n_sides": 12762,
+  "n_sides_overlap": 6698,
+  "strata_revised": {
+    "lower_only_n": 5453,
+    "lower_only_img_as_middle": 2754,
+    "lower_only_img_as_middle_cy_in_image_mid_third": 0.9731299927378358,
+    "strata_img_middle_third": {
+      "n": 10433,
+      "middle_bit_err": 0.4323780312470047,
+      "lower_bit_err": 0.46266653886705644
+    },
+    "strata_img_lower_third": {
+      "n": 1141,
+      "middle_bit_err": 0.5740578439964943,
+      "lower_bit_err": 0.03418054338299737
+    },
+    "strata_bot_lt_075": {
+      "n": 3496,
+      "middle_bit_err": 0.4582379862700229,
+      "lower_bit_err": 0.6507437070938215
+    },
+    "strata_bot_ge_075": {
+      "n": 9266,
+      "middle_bit_err": 0.4035182387222102,
+      "lower_bit_err": 0.37405568745952944
+    }
+  }
+}

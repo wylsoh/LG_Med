@@ -1,0 +1,345 @@
+{
+  "ckpt": "/root/LG_Med/outputs/runs/1209_2115_exp5_textfix_v4_bs32/checkpoints/epoch01_dice0.8735.ckpt",
+  "config": "./config/training_exp5_textfix_v4.yaml",
+  "n_images": 400,
+  "dice_by_prompt": {
+    "location": {
+      "mean": 0.8283360203110195,
+      "std": 0.17317372803930867,
+      "n": 400
+    },
+    "disease": {
+      "mean": 0.7299857685143644,
+      "std": 0.2839387848888773,
+      "n": 400
+    },
+    "opacity": {
+      "mean": 0.7320772600568762,
+      "std": 0.2789376293348159,
+      "n": 400
+    },
+    "airspace": {
+      "mean": 0.7019627107718324,
+      "std": 0.3029406252665699,
+      "n": 400
+    },
+    "reason": {
+      "mean": 0.6645109631320182,
+      "std": 0.3351240721206417,
+      "n": 400
+    },
+    "neg0": {
+      "mean": 4.2481507380951594e-10,
+      "std": 6.932505407026409e-10,
+      "n": 400
+    },
+    "neg1": {
+      "mean": 4.2481507380951594e-10,
+      "std": 6.932505407026409e-10,
+      "n": 400
+    }
+  },
+  "pairwise_mask_iou": {
+    "location|disease": {
+      "mean": 0.7205211323809347,
+      "std": 0.2912131895083441
+    },
+    "location|opacity": {
+      "mean": 0.7299064031099006,
+      "std": 0.2824320423407888
+    },
+    "location|airspace": {
+      "mean": 0.6780991626955141,
+      "std": 0.30976557645336017
+    },
+    "location|reason": {
+      "mean": 0.6363804763184239,
+      "std": 0.33413660215634317
+    },
+    "disease|opacity": {
+      "mean": 0.8329955413874136,
+      "std": 0.21448753283608557
+    },
+    "disease|airspace": {
+      "mean": 0.8556422737844138,
+      "std": 0.23327759614887092
+    },
+    "disease|reason": {
+      "mean": 0.7552034631772893,
+      "std": 0.3058430146429537
+    },
+    "opacity|airspace": {
+      "mean": 0.7996540261996352,
+      "std": 0.2511308726902928
+    },
+    "opacity|reason": {
+      "mean": 0.7527520385282394,
+      "std": 0.29181520665285454
+    },
+    "airspace|reason": {
+      "mean": 0.7829299249634503,
+      "std": 0.3024854842235038
+    }
+  },
+  "cross_prompt_iou_mean": 0.7544084442545215,
+  "pneumonia_vs_opacity": {
+    "mask_iou_pneu_fluffy_mean": 0.8329955413874136,
+    "mask_iou_pneu_airspace_mean": 0.8556422737844138,
+    "mask_iou_fluffy_airspace_mean": 0.7996540261996352,
+    "dice_bias_pneu_minus_fluffy": -0.0020914915425119403,
+    "dice_bias_pneu_minus_airspace": 0.028023057742531828
+  },
+  "neg_eval": {
+    "n": 400,
+    "empty_acc_neg0": 1.0,
+    "empty_acc_neg1": 1.0
+  },
+  "text_ignored_flag": false,
+  "ignore_iou_thresh": 0.92,
+  "n_failure_cases": 145,
+  "failure_rate": 0.3625,
+  "failures_top": [
+    {
+      "image": "mask_sub-S09687_ses-E17027_run-1_bp-chest_cr.png",
+      "idx": 1421,
+      "mean_prompt_iou": 0.9823438286781311,
+      "dice_location": 0.9748811377130104,
+      "dice_disease": 0.9735396060540392,
+      "dice_opacity": 0.9702243835862885
+    },
+    {
+      "image": "mask_sub-S09676_ses-E19073_run-1_bp-chest_vp-ap_cr.png",
+      "idx": 1302,
+      "mean_prompt_iou": 0.9813603758811951,
+      "dice_location": 0.9797813951315953,
+      "dice_disease": 0.9784612490604561,
+      "dice_opacity": 0.979537451223968
+    },
+    {
+      "image": "mask_sub-S09687_ses-E16601_run-1_bp-chest_cr.png",
+      "idx": 1420,
+      "mean_prompt_iou": 0.9804381728172302,
+      "dice_location": 0.9775085772384469,
+      "dice_disease": 0.9765638316014759,
+      "dice_opacity": 0.973301179916747
+    },
+    {
+      "image": "mask_sub-S09376_ses-E21166_run-1_bp-chest_cr.png",
+      "idx": 420,
+      "mean_prompt_iou": 0.9798409104347229,
+      "dice_location": 0.9737013859571658,
+      "dice_disease": 0.9725520431776195,
+      "dice_opacity": 0.9723868954768959
+    },
+    {
+      "image": "mask_sub-S09555_ses-E26402_run-1_bp-chest_cr.png",
+      "idx": 1010,
+      "mean_prompt_iou": 0.9796553730964661,
+      "dice_location": 0.9750760527312229,
+      "dice_disease": 0.9750401713993015,
+      "dice_opacity": 0.9750527625967286
+    },
+    {
+      "image": "mask_sub-S09799_ses-E24670_run-1_bp-chest_vp-ap_dx.png",
+      "idx": 1713,
+      "mean_prompt_iou": 0.9795754194259644,
+      "dice_location": 0.9784475594227687,
+      "dice_disease": 0.9776514518208966,
+      "dice_opacity": 0.9795895354093601
+    },
+    {
+      "image": "mask_sub-S09426_ses-E24799_run-2_bp-chest_vp-ap_dx.png",
+      "idx": 630,
+      "mean_prompt_iou": 0.9789344787597656,
+      "dice_location": 0.9793056137818017,
+      "dice_disease": 0.9739891045816776,
+      "dice_opacity": 0.9771855753969405
+    },
+    {
+      "image": "mask_sub-S09687_ses-E18404_run-1_bp-chest_cr.png",
+      "idx": 1428,
+      "mean_prompt_iou": 0.9786197304725647,
+      "dice_location": 0.9761074293697197,
+      "dice_disease": 0.9776436102735423,
+      "dice_opacity": 0.9709021657305061
+    },
+    {
+      "image": "mask_sub-S09382_ses-E16637_run-1_bp-chest_vp-ap_cr.png",
+      "idx": 483,
+      "mean_prompt_iou": 0.9785848498344422,
+      "dice_location": 0.9753826798081199,
+      "dice_disease": 0.9756611083048821,
+      "dice_opacity": 0.969446456727769
+    },
+    {
+      "image": "mask_sub-S09348_ses-E20223_run-1_bp-chest_vp-ap_dx.png",
+      "idx": 233,
+      "mean_prompt_iou": 0.9777715682983399,
+      "dice_location": 0.9755371756170174,
+      "dice_disease": 0.977215856711128,
+      "dice_opacity": 0.974698741608133
+    },
+    {
+      "image": "mask_sub-S09603_ses-E16466_run-1_bp-chest_vp-ap_dx.png",
+      "idx": 1102,
+      "mean_prompt_iou": 0.9769959449768066,
+      "dice_location": 0.9711039541970342,
+      "dice_disease": 0.9729027634714514,
+      "dice_opacity": 0.9694160418100697
+    },
+    {
+      "image": "mask_sub-S09382_ses-E23033_run-1_bp-chest_vp-ap_cr.png",
+      "idx": 507,
+      "mean_prompt_iou": 0.9768970489501954,
+      "dice_location": 0.966098864396873,
+      "dice_disease": 0.9674328696908252,
+      "dice_opacity": 0.9708911396727001
+    },
+    {
+      "image": "mask_sub-S09673_ses-E22399_run-1_bp-chest_cr.png",
+      "idx": 1286,
+      "mean_prompt_iou": 0.9766444444656373,
+      "dice_location": 0.9616749113095651,
+      "dice_disease": 0.9621307117438868,
+      "dice_opacity": 0.9568579568601517
+    },
+    {
+      "image": "mask_sub-S09681_ses-E18333_run-1_bp-chest_vp-ap_dx.png",
+      "idx": 1380,
+      "mean_prompt_iou": 0.9765684962272644,
+      "dice_location": 0.9730180227121045,
+      "dice_disease": 0.9742003146316622,
+      "dice_opacity": 0.9731508012324551
+    },
+    {
+      "image": "mask_sub-S09499_ses-E19184_run-2_bp-chest_vp-ap_dx.png",
+      "idx": 819,
+      "mean_prompt_iou": 0.9764250040054321,
+      "dice_location": 0.971693735500034,
+      "dice_disease": 0.9702660406898336,
+      "dice_opacity": 0.9678972022876833
+    },
+    {
+      "image": "mask_sub-S09426_ses-E19083_run-2_bp-chest_vp-ap_dx.png",
+      "idx": 620,
+      "mean_prompt_iou": 0.9763365626335144,
+      "dice_location": 0.9735445753218099,
+      "dice_disease": 0.9676124095621951,
+      "dice_opacity": 0.9644856945629944
+    },
+    {
+      "image": "mask_sub-S09376_ses-E21843_run-1_bp-chest_cr.png",
+      "idx": 422,
+      "mean_prompt_iou": 0.9762682676315307,
+      "dice_location": 0.9726112391432099,
+      "dice_disease": 0.9763512003229312,
+      "dice_opacity": 0.974850732767557
+    },
+    {
+      "image": "mask_sub-S09340_ses-E22201_run-1_bp-chest_vp-ap_cr.png",
+      "idx": 173,
+      "mean_prompt_iou": 0.9762620449066162,
+      "dice_location": 0.9222649944168468,
+      "dice_disease": 0.9250854833742564,
+      "dice_opacity": 0.9126543987955221
+    },
+    {
+      "image": "mask_sub-S09678_ses-E21613_run-1_bp-chest_vp-ap_dx.png",
+      "idx": 1335,
+      "mean_prompt_iou": 0.9760755300521851,
+      "dice_location": 0.9709880030583568,
+      "dice_disease": 0.9720377258245205,
+      "dice_opacity": 0.9668175981629108
+    },
+    {
+      "image": "mask_sub-S09670_ses-E22086_run-1_bp-chest_vp-ap_cr.png",
+      "idx": 1263,
+      "mean_prompt_iou": 0.9759723544120789,
+      "dice_location": 0.9677808494612827,
+      "dice_disease": 0.9683102156541303,
+      "dice_opacity": 0.9662321666855059
+    },
+    {
+      "image": "mask_sub-S09382_ses-E17142_run-1_bp-chest_vp-pa_cr.png",
+      "idx": 485,
+      "mean_prompt_iou": 0.9755713462829589,
+      "dice_location": 0.9604086845483591,
+      "dice_disease": 0.9632032708220067,
+      "dice_opacity": 0.963276327634416
+    },
+    {
+      "image": "mask_sub-S09867_ses-E26100_run-1_bp-chest_vp-ap_dx.png",
+      "idx": 1901,
+      "mean_prompt_iou": 0.975022292137146,
+      "dice_location": 0.9620607758381304,
+      "dice_disease": 0.961035773457628,
+      "dice_opacity": 0.9535576803704484
+    },
+    {
+      "image": "mask_sub-S09703_ses-E19461_run-1_bp-chest_vp-ap_cr.png",
+      "idx": 1503,
+      "mean_prompt_iou": 0.9749408721923828,
+      "dice_location": 0.9699570815464361,
+      "dice_disease": 0.9681664427057056,
+      "dice_opacity": 0.9700934579453228
+    },
+    {
+      "image": "mask_sub-S09683_ses-E20627_run-1_bp-chest_vp-ap_cr.png",
+      "idx": 1404,
+      "mean_prompt_iou": 0.9748234033584595,
+      "dice_location": 0.9809269690690322,
+      "dice_disease": 0.9772084016099504,
+      "dice_opacity": 0.9717542620815215
+    },
+    {
+      "image": "mask_sub-S09817_ses-E22215_run-1_bp-chest_vp-ap_cr.png",
+      "idx": 1755,
+      "mean_prompt_iou": 0.9746678113937378,
+      "dice_location": 0.9724305696344805,
+      "dice_disease": 0.9702839084576032,
+      "dice_opacity": 0.9655243814077272
+    },
+    {
+      "image": "mask_sub-S10013_ses-E26373_run-1_bp-chest_vp-ap_cr.png",
+      "idx": 2095,
+      "mean_prompt_iou": 0.974197793006897,
+      "dice_location": 0.9585336153330428,
+      "dice_disease": 0.9609520746245769,
+      "dice_opacity": 0.9590995353733983
+    },
+    {
+      "image": "mask_sub-S09678_ses-E22732_run-1_bp-chest_vp-ap_cr.png",
+      "idx": 1338,
+      "mean_prompt_iou": 0.9740038990974427,
+      "dice_location": 0.9640981157551878,
+      "dice_disease": 0.9637425771272272,
+      "dice_opacity": 0.9567182510460959
+    },
+    {
+      "image": "mask_sub-S09678_ses-E22133_run-1_bp-chest_vp-ap_dx.png",
+      "idx": 1336,
+      "mean_prompt_iou": 0.9738491535186767,
+      "dice_location": 0.9593032667478453,
+      "dice_disease": 0.9602691859725551,
+      "dice_opacity": 0.9578561763652073
+    },
+    {
+      "image": "mask_sub-S09348_ses-E22658_run-1_bp-chest_vp-ap_dx.png",
+      "idx": 240,
+      "mean_prompt_iou": 0.973598039150238,
+      "dice_location": 0.981844984095669,
+      "dice_disease": 0.9803570036643403,
+      "dice_opacity": 0.9738834066510568
+    },
+    {
+      "image": "mask_sub-S09376_ses-E23127_run-1_bp-chest_cr.png",
+      "idx": 426,
+      "mean_prompt_iou": 0.9735972166061402,
+      "dice_location": 0.9659634697064121,
+      "dice_disease": 0.9667776343524168,
+      "dice_opacity": 0.9666574814021316
+    }
+  ],
+  "fig_dir": "experiments/figures/exp5_textfix_v4",
+  "conclusion": "TEXT_SENSITIVE: prompts change predictions (mean pairwise IoU=0.754). Pneu\u2212fluffy Dice bias=-0.0021."
+}

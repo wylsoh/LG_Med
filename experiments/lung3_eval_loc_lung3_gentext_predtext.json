@@ -1,0 +1,16 @@
+{
+  "ckpt": "/root/LG_Med/outputs/runs/1220_0137_loc_lung3_gentext_bs32/checkpoints/best.ckpt",
+  "config": null,
+  "test_csv": "./data/prompt_gran/test_location_lung3_from_notext.csv",
+  "n_test": 2113,
+  "test_metrics": {
+    "test_acc": 0.9696239829063416,
+    "test_dice": 0.8773463368415833,
+    "test_MIoU": 0.7814933061599731,
+    "test_hd95": 30.503523216154395,
+    "n_test": 2113,
+    "n_empty_gt": 0,
+    "empty_mask_acc": null
+  },
+  "neg_eval": null
+}
